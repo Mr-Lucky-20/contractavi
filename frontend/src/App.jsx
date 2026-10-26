@@ -6,6 +6,7 @@ import FilterBar from './components/marketplace/FilterBar';
 import VendorCard from './components/marketplace/VendorCard';
 import MaterialCompareMatrix from './components/marketplace/MaterialCompareMatrix';
 import RfqModal from './components/marketplace/RfqModal';
+import MaterialEstimatorChatbot from './components/common/MaterialEstimatorChatbot';
 import OwnerAuthModal from './components/portal/OwnerAuthModal';
 import OwnerInventoryView from './components/portal/OwnerInventoryView';
 import { useGeo } from './context/GeoContext';
@@ -29,6 +30,7 @@ export function AppContent() {
   // Navigation & View State
   const [activeView, setActiveView] = useState('marketplace'); // 'marketplace' | 'portal'
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isEstimatorOpen, setIsEstimatorOpen] = useState(false);
 
   // Marketplace State
   const [vendors, setVendors] = useState([]);
@@ -43,6 +45,7 @@ export function AppContent() {
 
   // Modals
   const [rfqVendor, setRfqVendor] = useState(null);
+  const [rfqInitialData, setRfqInitialData] = useState(null);
   const [compareVendor, setCompareVendor] = useState(null);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
 
@@ -97,6 +100,7 @@ export function AppContent() {
           }
         }}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenEstimator={() => setIsEstimatorOpen(true)}
       />
 
       {/* Geolocation Fallback Bar */}
@@ -267,7 +271,32 @@ export function AppContent() {
       <RfqModal
         isOpen={!!rfqVendor}
         vendor={rfqVendor}
-        onClose={() => setRfqVendor(null)}
+        initialData={rfqInitialData}
+        onClose={() => {
+          setRfqVendor(null);
+          setRfqInitialData(null);
+        }}
+      />
+
+      {/* Multilingual Civil Construction Material Estimator Chatbot */}
+      <MaterialEstimatorChatbot
+        isOpen={isEstimatorOpen}
+        onToggle={setIsEstimatorOpen}
+        onSelectMaterialFilter={(material) => {
+          setActiveView('marketplace');
+          setSelectedMaterial(material);
+          setIsEstimatorOpen(false);
+        }}
+        onRequestRfq={(estimateData) => {
+          setRfqInitialData(estimateData);
+          setIsEstimatorOpen(false);
+          setActiveView('marketplace');
+          if (vendors && vendors.length > 0) {
+            setRfqVendor(vendors[0]);
+          } else {
+            setSelectedMaterial(estimateData.materialType);
+          }
+        }}
       />
 
       <MaterialCompareMatrix

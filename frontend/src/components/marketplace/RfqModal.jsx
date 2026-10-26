@@ -1,19 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Send, CheckCircle2, Building, AlertCircle } from 'lucide-react';
 import { validatePhone } from '../../utils/validation';
 
-export const RfqModal = ({ isOpen, onClose, vendor }) => {
+export const RfqModal = ({ isOpen, onClose, vendor, initialData }) => {
   const [formData, setFormData] = useState({
     contractorName: '',
     phone: '',
     siteAddress: '',
-    materialType: 'Cement',
-    quantity: 100,
+    materialType: initialData?.materialType || 'Cement',
+    quantity: initialData?.quantity || 100,
     deliveryDate: '',
-    projectNotes: '',
+    projectNotes: initialData?.projectNotes || '',
   });
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (initialData) {
+      setFormData((prev) => ({
+        ...prev,
+        materialType: initialData.materialType || prev.materialType,
+        quantity: initialData.quantity !== undefined ? initialData.quantity : prev.quantity,
+        projectNotes: initialData.projectNotes || prev.projectNotes,
+      }));
+    }
+  }, [initialData, isOpen]);
 
   if (!isOpen || !vendor) return null;
 

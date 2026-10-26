@@ -3,13 +3,14 @@ import {
   MapPin,
   Building2,
   HardHat,
+  Calculator,
   LogIn,
   LogOut,
 } from 'lucide-react';
 import { useGeo } from '../../context/GeoContext';
 import { useAuth } from '../../context/AuthContext';
 
-export const Header = ({ activeView, setActiveView, onOpenAuthModal }) => {
+export const Header = ({ activeView, setActiveView, onOpenAuthModal, onOpenEstimator }) => {
   const { locationName, setIsModalOpen, isGpsActive } = useGeo();
   const { owner, isAuthenticated, logout } = useAuth();
 
@@ -59,7 +60,20 @@ export const Header = ({ activeView, setActiveView, onOpenAuthModal }) => {
           </div>
         </button>
 
-        <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+          {/* Material Estimator Quick Launcher */}
+          {onOpenEstimator && (
+            <button
+              onClick={onOpenEstimator}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F2EFE9] border border-cement hover:border-raw-umber text-charcoal rounded-xl text-xs font-mono font-medium transition-colors shadow-xs"
+              title="Civil Construction Material Estimator (IS 456)"
+            >
+              <Calculator className="w-3.5 h-3.5 text-raw-umber" />
+              <span className="hidden md:inline">Estimator</span>
+              <span className="text-[10px] text-raw-umber font-bold uppercase">IS 456</span>
+            </button>
+          )}
+
           <div className="flex items-center border border-cement p-1 bg-[#F2EFE9] rounded-xl">
             <button
               onClick={() => setActiveView('marketplace')}

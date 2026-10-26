@@ -13,8 +13,10 @@ import time
 import signal
 import subprocess
 import webbrowser
-import urllib.request
-import urllib.error
+import http.client
+
+# Remove any erroneous or unauthorized SSL key log file configured in Windows env
+os.environ.pop("SSLKEYLOGFILE", None)
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKEND_DIR = os.path.join(ROOT_DIR, "backend")
@@ -51,10 +53,14 @@ def wait_for_server(timeout=30):
     start = time.time()
     while time.time() - start < timeout:
         try:
-            with urllib.request.urlopen(HEALTH_URL, timeout=2) as res:
-                if res.status == 200:
-                    return True
-        except (urllib.error.URLError, ConnectionRefusedError, TimeoutError):
+            conn = http.client.HTTPConnection("127.0.0.1", 5000, timeout=2)
+            conn.request("GET", "/api/health")
+            res = conn.getresponse()
+            if res.status == 200:
+                conn.close()
+                return True
+            conn.close()
+        except Exception:
             pass
         time.sleep(0.5)
     return False

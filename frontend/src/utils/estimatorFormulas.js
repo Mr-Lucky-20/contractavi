@@ -223,22 +223,22 @@ export const ESTIMATOR_TRANSLATIONS = {
       fullHouse: {
         label: 'Full House Construction',
         desc: 'Complete foundation, RCC structure, brick walls, and plaster',
-        icon: '🏠',
+        icon: 'home',
       },
       slabCasting: {
         label: 'Roof Slab Casting (Chhat)',
         desc: 'M20 grade RCC roof casting with beam reinforcement',
-        icon: '🏗️',
+        icon: 'layers',
       },
       brickwork: {
         label: 'Brickwork / Masonry Walls',
         desc: 'Standard burnt clay or fly-ash brick masonry in 1:6 mortar',
-        icon: '🧱',
+        icon: 'wall',
       },
       plaster: {
         label: 'Wall Plastering',
         desc: 'Internal 12mm or external 18mm smooth cement plaster',
-        icon: '🪣',
+        icon: 'plaster',
       },
     },
 
@@ -303,22 +303,22 @@ export const ESTIMATOR_TRANSLATIONS = {
       fullHouse: {
         label: 'पूरा नया मकान निर्माण',
         desc: 'नींव, बीम, कॉलम, छत ढलाई, ईंट चुनाई एवं संपूर्ण प्लास्टर',
-        icon: '🏠',
+        icon: 'home',
       },
       slabCasting: {
         label: 'छत ढलाई (RCC Roof Slab)',
         desc: 'M20 ग्रेड 5 इंच कंक्रीट छत एवं बीम का सरिया व मसाला',
-        icon: '🏗️',
+        icon: 'layers',
       },
       brickwork: {
         label: 'दीवार की ईंट चुनाई',
         desc: 'लाल भट्ठा ईंट या फ्लाई-ऐश ईंट की जोड़ाई (1:6 सीमेंट मसाला)',
-        icon: '🧱',
+        icon: 'wall',
       },
       plaster: {
         label: 'दीवार प्लास्टर कार्य',
         desc: 'अंदरूनी 12mm या बाहरी 18mm वाटरप्रूफ प्लास्टर',
-        icon: '🪣',
+        icon: 'plaster',
       },
     },
 
@@ -381,22 +381,22 @@ export const ESTIMATOR_TRANSLATIONS = {
       fullHouse: {
         label: 'Pura Makaan Banana Hai',
         desc: 'Foundation, RCC pillars, Chhat, Eent chunaai aur Plaster pura',
-        icon: '🏠',
+        icon: 'home',
       },
       slabCasting: {
         label: 'Chhat Dhalai (Roof Slab)',
         desc: '5 inch moti chhat ke liye cement, saria, reti aur gitti ka hisab',
-        icon: '🏗️',
+        icon: 'layers',
       },
       brickwork: {
         label: 'Deewar Chunaai (Brickwork)',
         desc: 'Bhatta eent ya fly-ash block ki deewar jodai',
-        icon: '🧱',
+        icon: 'wall',
       },
       plaster: {
         label: 'Plaster Work',
         desc: 'Ghar ke andar ya bahar ka cement plaster',
-        icon: '🪣',
+        icon: 'plaster',
       },
     },
 

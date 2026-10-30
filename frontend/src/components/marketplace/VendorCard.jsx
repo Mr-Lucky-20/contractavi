@@ -69,50 +69,59 @@ export const VendorCard = ({
   };
 
   return (
-    <div className="w-full bg-white border border-cement rounded-2xl shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-cement bg-[#FDFBF7]">
+    <article
+      aria-labelledby={`vendor-${_id}-name`}
+      className="w-full bg-white border border-cement rounded-lg shadow-sm hover:border-charcoal/50 transition-colors flex flex-col justify-between overflow-hidden"
+    >
+      {/* Depot Identity Header */}
+      <header className="p-4 sm:p-5 border-b border-cement bg-[#FDFBF7]">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 bg-[#F2EFE9] border border-cement rounded-md text-charcoal">
+              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 bg-[#F2EFE9] border border-cement rounded text-charcoal font-semibold">
                 ID://{_id ? _id.slice(-6).toUpperCase() : '000000'}
               </span>
 
               {distanceKm !== undefined && (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-raw-umber bg-[#F7F2EB] px-2.5 py-0.5 border border-[#B48A63]/30 rounded-full">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-raw-umber bg-[#F7F2EB] px-2 py-0.5 border border-[#B48A63]/30 rounded">
                   <MapPin className="w-3 h-3 text-raw-umber" />
                   {distanceKm} km
                 </span>
               )}
 
               {deliveryVehicleAvailable && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-charcoal-muted bg-[#F2EFE9] px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-charcoal-muted bg-[#F2EFE9] px-2 py-0.5 rounded border border-cement">
                   <Truck className="w-3 h-3 text-charcoal-muted" />
-                  Delivery Available
+                  Fleet Available
                 </span>
               )}
 
               {hasFlashDeal && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#FFF4E5] border border-[#FF9800]/40 text-[#E65100] text-[10px] font-mono font-bold uppercase rounded-full">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFF4E5] border border-[#FF9800]/40 text-[#E65100] text-[10px] font-mono font-bold uppercase rounded">
                   <Zap className="w-3 h-3 fill-[#E65100]" />
                   Flash Deal
                 </span>
               )}
             </div>
 
-            <h3 className="font-headline font-bold text-lg sm:text-xl text-charcoal tracking-tight pt-1">
+            <h3
+              id={`vendor-${_id}-name`}
+              className="font-headline font-bold text-lg sm:text-xl text-charcoal tracking-tight"
+            >
               {storeName}
             </h3>
-            <p className="text-xs text-charcoal-muted font-mono">
+
+            <address className="text-xs text-charcoal-muted font-mono not-italic">
               {contactPerson} • {physicalAddress}, {city} ({pincode})
-            </p>
+            </address>
           </div>
 
           <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-cement/60">
             {currentReviewCount > 0 && currentRating > 0 ? (
               <button
+                type="button"
                 onClick={() => setIsRatingOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F9F8F6] border border-cement rounded-lg hover:border-raw-umber transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F9F8F6] border border-cement rounded hover:border-raw-umber transition-colors"
                 title="Click to submit a rating"
               >
                 <Star className="w-3.5 h-3.5 fill-[#8B5A2B] text-[#8B5A2B]" />
@@ -125,8 +134,9 @@ export const VendorCard = ({
               </button>
             ) : (
               <button
+                type="button"
                 onClick={() => setIsRatingOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#F9F8F6] border border-cement rounded-lg hover:border-raw-umber text-charcoal-muted hover:text-charcoal text-[10px] font-mono transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#F9F8F6] border border-cement rounded hover:border-raw-umber text-charcoal-muted hover:text-charcoal text-[10px] font-mono transition-colors"
                 title="New supplier - be the first to rate"
               >
                 <Star className="w-3 h-3 text-cement-dark" />
@@ -138,11 +148,19 @@ export const VendorCard = ({
           </div>
         </div>
 
+        {/* Inline Rating Drawer */}
         {isRatingOpen && (
-          <div className="mt-3 p-3 bg-white border border-cement rounded-xl font-mono text-xs space-y-2 shadow-sm">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleRateSubmit();
+            }}
+            className="mt-3 p-3 bg-white border border-cement rounded font-mono text-xs space-y-2"
+          >
             <div className="flex items-center justify-between">
               <span className="font-bold text-charcoal">Rate this supplier:</span>
               <button
+                type="button"
                 onClick={() => setIsRatingOpen(false)}
                 className="text-charcoal-muted hover:text-charcoal"
               >
@@ -155,7 +173,7 @@ export const VendorCard = ({
                   key={star}
                   type="button"
                   onClick={() => setSelectedScore(star)}
-                  className="p-1 hover:scale-110 transition-transform"
+                  className="p-1 hover:scale-105 transition-transform"
                 >
                   <Star
                     className={`w-5 h-5 ${
@@ -172,27 +190,28 @@ export const VendorCard = ({
             </div>
             <div className="flex justify-end gap-2 pt-1">
               <button
+                type="button"
                 onClick={() => setIsRatingOpen(false)}
-                className="px-2.5 py-1 text-[11px] border border-cement rounded-lg hover:bg-[#F2EFE9] transition-colors"
+                className="px-2.5 py-1 text-[11px] border border-cement rounded hover:bg-[#F2EFE9] transition-colors"
               >
                 Cancel
               </button>
               <button
-                onClick={handleRateSubmit}
+                type="submit"
                 disabled={isSubmittingRating}
-                className="px-3 py-1 text-[11px] bg-charcoal text-white font-bold hover:bg-raw-umber transition-colors rounded-lg"
+                className="px-3 py-1 text-[11px] bg-charcoal text-white font-bold hover:bg-raw-umber transition-colors rounded"
               >
                 {isSubmittingRating ? 'Saving...' : 'Submit Rating'}
               </button>
             </div>
-          </div>
+          </form>
         )}
-      </div>
+      </header>
 
-      {/* Material Listings */}
-      <div className="p-3 sm:p-5 flex-1">
-        {/* Mobile View: Stacked Cards */}
-        <div className="block sm:hidden space-y-2.5">
+      {/* Material Inventory Section */}
+      <section aria-label="Stocked Materials and Unit Rates" className="p-3 sm:p-5 flex-1">
+        {/* Mobile View: Semantic Unordered List with Definition Lists */}
+        <ul className="block sm:hidden space-y-2 list-none m-0 p-0 font-mono text-xs">
           {inventory.map((item) => {
             const isTarget =
               selectedMaterial &&
@@ -200,17 +219,17 @@ export const VendorCard = ({
               item.materialType.toLowerCase() === selectedMaterial.toLowerCase();
 
             return (
-              <div
+              <li
                 key={item._id || item.materialType}
-                className={`p-3 border border-cement font-mono rounded-xl ${
+                className={`p-3 border border-cement rounded ${
                   isTarget ? 'bg-[#F7F2EB] border-raw-umber/40' : 'bg-[#FAFAF8]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-bold text-xs text-charcoal uppercase block">
+                    <strong className="font-bold text-xs text-charcoal uppercase block">
                       {item.materialType}
-                    </span>
+                    </strong>
                     <span className="text-[11px] text-charcoal font-medium">
                       {item.brand}
                     </span>
@@ -230,9 +249,9 @@ export const VendorCard = ({
                   </div>
                 </div>
 
-                <div className="mt-2 pt-1.5 border-t border-cement/60 flex items-center justify-between text-[10px]">
-                  <span
-                    className={`px-2 py-0.5 uppercase font-medium border rounded-full ${
+                <dl className="mt-2 pt-1.5 border-t border-cement/60 flex items-center justify-between text-[10px] m-0">
+                  <dd
+                    className={`px-2 py-0.5 uppercase font-medium border rounded m-0 ${
                       item.stockStatus === 'In Stock'
                         ? 'bg-[#EDF7ED] border-[#2E7D32]/30 text-[#2E7D32]'
                         : item.stockStatus === 'Limited Stock'
@@ -241,33 +260,35 @@ export const VendorCard = ({
                     }`}
                   >
                     {item.stockStatus}
-                  </span>
+                  </dd>
 
-                  {item.flashDeal?.active ? (
-                    <span className="font-bold text-raw-umber">
-                      -{item.flashDeal.discountPercent}% OFF
-                    </span>
-                  ) : (
-                    <span className="text-charcoal-muted">
-                      Min: {item.minOrderQty || 1}
-                    </span>
-                  )}
-                </div>
-              </div>
+                  <dd className="m-0">
+                    {item.flashDeal?.active ? (
+                      <span className="font-bold text-raw-umber">
+                        -{item.flashDeal.discountPercent}% OFF
+                      </span>
+                    ) : (
+                      <span className="text-charcoal-muted">
+                        Min Order: {item.minOrderQty || 1}
+                      </span>
+                    )}
+                  </dd>
+                </dl>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
-        {/* Desktop / Tablet View: High Density Table */}
-        <div className="hidden sm:block border border-cement rounded-xl overflow-hidden shadow-xs">
+        {/* Desktop View: Semantic Data Table */}
+        <div className="hidden sm:block border border-cement rounded overflow-hidden">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F2EFE9] border-b border-cement font-mono text-[11px] text-charcoal-muted uppercase">
               <tr>
-                <th className="py-2.5 px-3 font-medium">Material</th>
-                <th className="py-2.5 px-3 font-medium">Brand & Spec</th>
-                <th className="py-2.5 px-3 font-medium">Unit Rate</th>
-                <th className="py-2.5 px-3 font-medium">Stock</th>
-                <th className="py-2.5 px-3 font-medium text-right">Offer</th>
+                <th scope="col" className="py-2.5 px-3 font-semibold">Material</th>
+                <th scope="col" className="py-2.5 px-3 font-semibold">Brand & Spec</th>
+                <th scope="col" className="py-2.5 px-3 font-semibold">Unit Rate</th>
+                <th scope="col" className="py-2.5 px-3 font-semibold">Stock</th>
+                <th scope="col" className="py-2.5 px-3 font-semibold text-right">Offer</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-cement font-mono">
@@ -301,7 +322,7 @@ export const VendorCard = ({
                     </td>
                     <td className="py-2 px-3 whitespace-nowrap">
                       <span
-                        className={`inline-block px-2 py-0.5 text-[10px] uppercase font-semibold border rounded-full ${
+                        className={`inline-block px-2 py-0.5 text-[10px] uppercase font-semibold border rounded ${
                           item.stockStatus === 'In Stock'
                             ? 'bg-[#EDF7ED] border-[#2E7D32]/30 text-[#2E7D32]'
                             : item.stockStatus === 'Limited Stock'
@@ -317,7 +338,7 @@ export const VendorCard = ({
                     </td>
                     <td className="py-2 px-3 text-right whitespace-nowrap">
                       {item.flashDeal?.active ? (
-                        <span className="inline-block px-2 py-0.5 bg-[#8B5A2B] text-white text-[10px] font-bold rounded-full">
+                        <span className="inline-block px-2 py-0.5 bg-[#8B5A2B] text-white text-[10px] font-bold rounded">
                           -{item.flashDeal.discountPercent}% DEAL
                         </span>
                       ) : (
@@ -330,22 +351,25 @@ export const VendorCard = ({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      <div className="p-3 sm:p-4 bg-[#FDFBF7] border-t border-cement flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+      {/* Card Action Footer */}
+      <footer className="p-3 sm:p-4 bg-[#FDFBF7] border-t border-cement flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
         <div className="flex items-center gap-1.5">
           <a
             href={`tel:${contact}`}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded-lg hover:border-charcoal transition-colors shadow-xs"
+            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal transition-colors"
+            title="Direct Phone Call"
           >
             <Phone className="w-3.5 h-3.5 text-raw-umber" />
             <span className="font-semibold text-[11px] sm:text-xs">{contact}</span>
           </a>
 
           <button
+            type="button"
             onClick={() => onOpenCompare(vendor)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded-lg hover:border-charcoal hover:bg-[#F2EFE9] transition-colors shadow-xs"
-            title="Compare rates"
+            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal hover:bg-[#F2EFE9] transition-colors"
+            title="Compare rates with neighboring depots"
           >
             <GitCompare className="w-3.5 h-3.5 text-charcoal-muted" />
             <span className="hidden sm:inline text-xs">Compare</span>
@@ -353,14 +377,15 @@ export const VendorCard = ({
         </div>
 
         <button
+          type="button"
           onClick={() => onOpenRfq(vendor)}
-          className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-charcoal text-[#F9F8F6] border border-charcoal font-mono text-xs uppercase tracking-wider font-semibold rounded-lg hover:bg-raw-umber hover:border-raw-umber transition-colors shadow-xs"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-charcoal text-[#F9F8F6] border border-charcoal font-mono text-xs uppercase tracking-wider font-semibold rounded hover:bg-raw-umber hover:border-raw-umber transition-colors"
         >
           <span>Request RFQ</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
-      </div>
-    </div>
+      </footer>
+    </article>
   );
 };
 

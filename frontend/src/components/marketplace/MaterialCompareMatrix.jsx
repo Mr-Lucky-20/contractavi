@@ -55,7 +55,7 @@ export const MaterialCompareMatrix = ({
       aria-labelledby="matrix-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/50 backdrop-blur-[2px]"
     >
-      <div className="relative w-full max-w-4xl bg-[#FFFFFF] border border-cement rounded shadow-modal max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="relative w-full max-w-4xl bg-[#FFFFFF] border border-cement rounded shadow-modal max-h-[90vh] flex flex-col overflow-hidden animate-scale-fade-in">
         {/* Header */}
         <header className="p-3.5 sm:p-5 border-b border-cement bg-[#FDFBF7] flex items-center justify-between">
           <div className="flex items-center gap-2">

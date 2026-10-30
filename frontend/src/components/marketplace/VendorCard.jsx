@@ -71,7 +71,7 @@ export const VendorCard = ({
   return (
     <article
       aria-labelledby={`vendor-${_id}-name`}
-      className="w-full bg-white border border-cement rounded-lg shadow-sm hover:border-charcoal/50 transition-colors flex flex-col justify-between overflow-hidden"
+      className="w-full bg-white border border-cement rounded shadow-card industrial-card animate-fade-slide-up flex flex-col justify-between overflow-hidden"
     >
       {/* Depot Identity Header */}
       <header className="p-4 sm:p-5 border-b border-cement bg-[#FDFBF7]">
@@ -358,7 +358,7 @@ export const VendorCard = ({
         <div className="flex items-center gap-1.5">
           <a
             href={`tel:${contact}`}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal transition-colors interactive-button shadow-xs"
             title="Direct Phone Call"
           >
             <Phone className="w-3.5 h-3.5 text-raw-umber" />
@@ -368,7 +368,7 @@ export const VendorCard = ({
           <button
             type="button"
             onClick={() => onOpenCompare(vendor)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal hover:bg-[#F2EFE9] transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal hover:bg-[#F2EFE9] transition-colors interactive-button shadow-xs"
             title="Compare rates with neighboring depots"
           >
             <GitCompare className="w-3.5 h-3.5 text-charcoal-muted" />
@@ -379,10 +379,10 @@ export const VendorCard = ({
         <button
           type="button"
           onClick={() => onOpenRfq(vendor)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-charcoal text-[#F9F8F6] border border-charcoal font-mono text-xs uppercase tracking-wider font-semibold rounded hover:bg-raw-umber hover:border-raw-umber transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-charcoal text-[#F9F8F6] border border-charcoal font-mono text-xs uppercase tracking-wider font-semibold rounded hover:bg-raw-umber hover:border-raw-umber transition-all interactive-button shadow-xs group"
         >
           <span>Request RFQ</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
         </button>
       </footer>
     </article>

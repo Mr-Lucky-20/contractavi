@@ -179,12 +179,12 @@ export function AppContent() {
                       className="bg-white border border-cement p-6 space-y-4 rounded shadow-card"
                     >
                       <div className="flex justify-between items-center">
-                        <div className="h-4 bg-[#F2EFE9] w-32 rounded"></div>
-                        <div className="h-4 bg-[#F2EFE9] w-24 rounded"></div>
+                        <div className="h-4 w-32 rounded animate-shimmer"></div>
+                        <div className="h-4 w-24 rounded animate-shimmer"></div>
                       </div>
-                      <div className="h-6 bg-[#F2EFE9] w-3/4 rounded"></div>
-                      <div className="h-24 bg-[#F2EFE9] w-full rounded"></div>
-                      <div className="h-8 bg-[#F2EFE9] w-full rounded"></div>
+                      <div className="h-6 w-3/4 rounded animate-shimmer"></div>
+                      <div className="h-24 w-full rounded animate-shimmer"></div>
+                      <div className="h-8 w-full rounded animate-shimmer"></div>
                     </div>
                   ))}
                 </div>

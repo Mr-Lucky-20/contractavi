@@ -197,7 +197,7 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
           aria-labelledby="estimator-dialog-title"
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal/60 backdrop-blur-[2px]"
         >
-          <div className="relative w-full sm:max-w-xl md:max-w-2xl bg-white border border-cement rounded-t-lg sm:rounded-lg shadow-modal overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] text-charcoal">
+          <div className="relative w-full sm:max-w-xl md:max-w-2xl bg-white border border-cement rounded-t-lg sm:rounded-lg shadow-modal overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] text-charcoal animate-scale-fade-in">
             
             {/* 1. HEADER & LANGUAGE TOGGLE */}
             <header className="bg-[#FDFBF7] border-b border-cement px-4 sm:px-5 py-3 flex items-center justify-between gap-2 flex-shrink-0">

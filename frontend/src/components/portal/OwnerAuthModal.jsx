@@ -76,7 +76,7 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
       aria-labelledby="auth-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-charcoal/50 backdrop-blur-[3px]"
     >
-      <div className="relative w-full max-w-md bg-[#FFFFFF] border border-cement rounded shadow-modal p-5 sm:p-6 text-charcoal max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full max-w-md bg-[#FFFFFF] border border-cement rounded shadow-modal p-5 sm:p-6 text-charcoal max-h-[92vh] overflow-y-auto animate-scale-fade-in">
         {/* Header */}
         <header className="flex items-center justify-between pb-3 border-b border-cement mb-4">
           <div className="flex items-center gap-2.5">

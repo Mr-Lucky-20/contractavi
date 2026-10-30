@@ -57,7 +57,7 @@ export const RfqModal = ({ isOpen, onClose, vendor, initialData }) => {
       aria-labelledby="rfq-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-charcoal/50 backdrop-blur-[3px]"
     >
-      <div className="relative w-full max-w-lg bg-[#FFFFFF] border border-cement rounded shadow-modal p-5 sm:p-6 text-charcoal max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full max-w-lg bg-[#FFFFFF] border border-cement rounded shadow-modal p-5 sm:p-6 text-charcoal max-h-[92vh] overflow-y-auto animate-scale-fade-in">
         <header className="flex items-center justify-between pb-3 border-b border-cement mb-4">
           <div>
             <span className="text-[10px] font-mono text-raw-umber uppercase tracking-widest block">

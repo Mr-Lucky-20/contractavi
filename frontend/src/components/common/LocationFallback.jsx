@@ -32,16 +32,16 @@ export const LocationFallback = () => {
   return (
     <section
       aria-label="Geographic Location Corridors"
-      className="w-full bg-[#F2EFE9] border-b border-cement py-1.5 px-3 sm:px-4"
+      className="w-full max-w-full bg-[#F2EFE9] border-b border-cement py-1.5 px-2.5 sm:px-4 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
-        <div className="flex items-center justify-between gap-2">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs min-w-0 w-full">
+        <div className="flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-1.5 min-w-0">
             <Crosshair className={`w-3.5 h-3.5 flex-shrink-0 ${isGpsActive ? 'text-[#2E7D32]' : 'text-raw-umber'}`} />
             <span className="font-mono text-charcoal-muted text-[10px] uppercase tracking-wider hidden xs:inline">
               Location:
             </span>
-            <span className="font-bold text-charcoal font-mono bg-white px-2 py-0.5 border border-cement rounded truncate text-[11px] shadow-xs">
+            <span className="font-bold text-charcoal font-mono bg-white px-2 py-0.5 border border-cement rounded truncate text-[11px] shadow-xs max-w-[170px] xs:max-w-xs">
               {locationName} {pincode ? `(${pincode})` : ''}
             </span>
             {isGpsActive && (
@@ -51,7 +51,7 @@ export const LocationFallback = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="flex items-center gap-1 md:hidden flex-shrink-0">
             {!isEditing ? (
               <button
                 type="button"
@@ -74,11 +74,11 @@ export const LocationFallback = () => {
           </div>
         </div>
 
-        <div>
+        <div className="w-full min-w-0 overflow-hidden">
           {!isEditing ? (
             <nav
               aria-label="District Corridors"
-              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"
+              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar w-full min-w-0"
             >
               <span className="text-charcoal-muted font-mono text-[10px] uppercase hidden md:inline">
                 Districts:

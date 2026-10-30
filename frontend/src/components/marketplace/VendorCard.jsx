@@ -116,7 +116,7 @@ export const VendorCard = ({
             </address>
           </div>
 
-          <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-cement/60">
+          <div className="flex flex-wrap items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-cement/60 w-full sm:w-auto">
             {currentReviewCount > 0 && currentRating > 0 ? (
               <button
                 type="button"
@@ -354,32 +354,32 @@ export const VendorCard = ({
       </section>
 
       {/* Card Action Footer */}
-      <footer className="p-3 sm:p-4 bg-[#FDFBF7] border-t border-cement flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
-        <div className="flex items-center gap-1.5">
+      <footer className="p-3 sm:p-4 bg-[#FDFBF7] border-t border-cement flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
           <a
             href={`tel:${contact}`}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal transition-colors interactive-button shadow-xs"
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal transition-colors interactive-button shadow-xs truncate"
             title="Direct Phone Call"
           >
-            <Phone className="w-3.5 h-3.5 text-raw-umber" />
-            <span className="font-semibold text-[11px] sm:text-xs">{contact}</span>
+            <Phone className="w-3.5 h-3.5 text-raw-umber flex-shrink-0" />
+            <span className="font-semibold text-[11px] sm:text-xs truncate">{contact}</span>
           </a>
 
           <button
             type="button"
             onClick={() => onOpenCompare(vendor)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal hover:bg-[#F2EFE9] transition-colors interactive-button shadow-xs"
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal hover:bg-[#F2EFE9] transition-colors interactive-button shadow-xs"
             title="Compare rates with neighboring depots"
           >
-            <GitCompare className="w-3.5 h-3.5 text-charcoal-muted" />
-            <span className="hidden sm:inline text-xs">Compare</span>
+            <GitCompare className="w-3.5 h-3.5 text-charcoal-muted flex-shrink-0" />
+            <span className="text-xs">Compare</span>
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => onOpenRfq(vendor)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-charcoal text-[#F9F8F6] border border-charcoal font-mono text-xs uppercase tracking-wider font-semibold rounded hover:bg-raw-umber hover:border-raw-umber transition-all interactive-button shadow-xs group"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 bg-charcoal text-[#F9F8F6] border border-charcoal font-mono text-xs uppercase tracking-wider font-semibold rounded hover:bg-raw-umber hover:border-raw-umber transition-all interactive-button shadow-xs group"
         >
           <span>Request RFQ</span>
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

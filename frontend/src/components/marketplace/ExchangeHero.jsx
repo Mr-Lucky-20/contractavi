@@ -16,26 +16,26 @@ export const ExchangeHero = ({
   return (
     <section
       aria-label="Chhattisgarh Industrial Material Exchange Overview"
-      className="border-b border-cement bg-[#FDFBF7] pt-6 pb-7 px-4 sm:px-6 blueprint-grid-subtle relative overflow-hidden"
+      className="border-b border-cement bg-[#FDFBF7] pt-5 pb-6 px-3 sm:px-6 blueprint-grid-subtle relative overflow-hidden w-full max-w-full"
     >
-      <div className="max-w-7xl mx-auto space-y-6 relative z-10 animate-fade-slide-up">
+      <div className="max-w-7xl mx-auto space-y-5 relative z-10 animate-fade-slide-up w-full min-w-0">
         {/* Terminal Header & Value Proposition */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="max-w-3xl space-y-2.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#F2EFE9] border border-cement text-charcoal rounded shadow-xs">
+          <div className="max-w-3xl space-y-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <span className="font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#F2EFE9] border border-cement text-charcoal rounded shadow-xs">
                 B2B Trade Terminal
               </span>
-              <span className="font-mono text-[10px] text-raw-umber font-semibold px-2 py-0.5 bg-[#F7F2EB] border border-[#B48A63]/30 rounded flex items-center gap-1">
+              <span className="font-mono text-[9px] sm:text-[10px] text-raw-umber font-semibold px-2 py-0.5 bg-[#F7F2EB] border border-[#B48A63]/30 rounded flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-raw-umber" />
                 <span>Chhattisgarh Industrial Exchange</span>
               </span>
-              <span className="font-mono text-[10px] text-charcoal-muted">
-                IS 456:2000 / CPWD Standard
+              <span className="font-mono text-[9px] sm:text-[10px] text-charcoal-muted">
+                IS 456 / CPWD Standard
               </span>
             </div>
 
-            <h1 className="font-headline font-extrabold text-2xl sm:text-3xl lg:text-4xl text-charcoal tracking-tight leading-tight">
+            <h1 className="font-headline font-extrabold text-xl sm:text-3xl lg:text-4xl text-charcoal tracking-tight leading-tight">
               Industrial Construction Materials Exchange
             </h1>
 
@@ -45,25 +45,25 @@ export const ExchangeHero = ({
           </div>
 
           {/* Quick Metrics Badge Strip with hover glow */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs flex-shrink-0">
-            <div className="p-2.5 bg-white border border-cement rounded shadow-xs industrial-card">
-              <div className="text-[10px] text-charcoal-muted uppercase">Bhilai Steel TMT</div>
-              <div className="font-headline font-bold text-sm sm:text-base text-charcoal">
-                ₹52,400 <span className="text-[10px] font-normal text-charcoal-muted">/ MT</span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs w-full lg:w-auto">
+            <div className="p-2 sm:p-2.5 bg-white border border-cement rounded shadow-xs industrial-card">
+              <div className="text-[9px] sm:text-[10px] text-charcoal-muted uppercase">Bhilai Steel TMT</div>
+              <div className="font-headline font-bold text-xs sm:text-base text-charcoal">
+                ₹52,400 <span className="text-[9px] sm:text-[10px] font-normal text-charcoal-muted">/ MT</span>
               </div>
             </div>
 
-            <div className="p-2.5 bg-white border border-cement rounded shadow-xs industrial-card">
-              <div className="text-[10px] text-charcoal-muted uppercase">Raipur Cement</div>
-              <div className="font-headline font-bold text-sm sm:text-base text-charcoal">
-                ₹315 <span className="text-[10px] font-normal text-charcoal-muted">/ Bag</span>
+            <div className="p-2 sm:p-2.5 bg-white border border-cement rounded shadow-xs industrial-card">
+              <div className="text-[9px] sm:text-[10px] text-charcoal-muted uppercase">Raipur Cement</div>
+              <div className="font-headline font-bold text-xs sm:text-base text-charcoal">
+                ₹315 <span className="text-[9px] sm:text-[10px] font-normal text-charcoal-muted">/ Bag</span>
               </div>
             </div>
 
-            <div className="col-span-2 sm:col-span-1 p-2.5 bg-white border border-cement rounded shadow-xs flex sm:flex-col justify-between sm:justify-start items-center sm:items-start industrial-card">
-              <div className="text-[10px] text-charcoal-muted uppercase">Rate Refresh</div>
-              <div className="font-headline font-bold text-sm text-verified-green flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
+            <div className="col-span-2 sm:col-span-1 p-2 sm:p-2.5 bg-white border border-cement rounded shadow-xs flex sm:flex-col justify-between sm:justify-start items-center sm:items-start industrial-card">
+              <div className="text-[9px] sm:text-[10px] text-charcoal-muted uppercase">Rate Refresh</div>
+              <div className="font-headline font-bold text-xs sm:text-sm text-verified-green flex items-center gap-1">
+                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 <span>Daily &lt; 24h</span>
               </div>
             </div>

@@ -53,7 +53,7 @@ export const MaterialCompareMatrix = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="matrix-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-charcoal/50 backdrop-blur-[2px]"
     >
       <div className="relative w-full max-w-4xl bg-[#FFFFFF] border border-cement rounded shadow-modal max-h-[90vh] flex flex-col overflow-hidden animate-scale-fade-in">
         {/* Header */}

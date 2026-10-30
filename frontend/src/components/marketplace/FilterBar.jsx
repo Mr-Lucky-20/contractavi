@@ -43,14 +43,14 @@ export const FilterBar = ({
   return (
     <nav
       aria-label="Material Categories and Search Parameters"
-      className="w-full bg-[#FDFBF7] border-b border-cement py-3 px-3 sm:px-6"
+      className="w-full max-w-full bg-[#FDFBF7] border-b border-cement py-2.5 px-2.5 sm:px-6 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto space-y-2.5">
+      <div className="max-w-7xl mx-auto space-y-2.5 min-w-0 w-full">
         {/* Material Category Tabs as Semantic List */}
         <ul
           role="tablist"
           aria-label="Commodity category tabs"
-          className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar list-none m-0 p-0"
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar list-none m-0 p-0 w-full min-w-0"
         >
           {MATERIAL_CATEGORIES.map((cat) => {
             const Icon = cat.icon;
@@ -122,33 +122,37 @@ export const FilterBar = ({
           </ul>
 
           {/* Mobile Sort Dropdown & Radius */}
-          <div className="flex sm:hidden items-center gap-2">
-            <label className="sr-only" htmlFor="mobile-sort">Sort suppliers</label>
-            <select
-              id="mobile-sort"
-              value={selectedSort}
-              onChange={(e) => setSelectedSort(e.target.value)}
-              className="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-cement text-charcoal rounded focus:outline-none focus:border-charcoal"
-            >
-              <option value="distance_asc">Sort: Nearest First</option>
-              <option value="price_asc">Sort: Lowest Price</option>
-              <option value="rating_desc">Sort: Highest Rated</option>
-              <option value="flash_deals">Sort: Flash Deals</option>
-            </select>
+          <div className="grid grid-cols-2 sm:hidden gap-2 w-full">
+            <div>
+              <label className="sr-only" htmlFor="mobile-sort">Sort suppliers</label>
+              <select
+                id="mobile-sort"
+                value={selectedSort}
+                onChange={(e) => setSelectedSort(e.target.value)}
+                className="w-full px-2 py-1.5 text-xs font-mono bg-white border border-cement text-charcoal rounded focus:outline-none focus:border-charcoal"
+              >
+                <option value="distance_asc">Nearest First</option>
+                <option value="price_asc">Lowest Price</option>
+                <option value="rating_desc">Highest Rated</option>
+                <option value="flash_deals">Flash Deals</option>
+              </select>
+            </div>
 
-            <label className="sr-only" htmlFor="mobile-radius">Search radius</label>
-            <select
-              id="mobile-radius"
-              value={selectedRadius}
-              onChange={(e) => setSelectedRadius(Number(e.target.value))}
-              className="w-28 flex-shrink-0 px-2.5 py-1.5 text-xs font-mono bg-white border border-cement text-charcoal rounded focus:outline-none focus:border-charcoal"
-            >
-              <option value={15}>15 km</option>
-              <option value={25}>25 km</option>
-              <option value={35}>35 km</option>
-              <option value={50}>50 km</option>
-              <option value={100}>100 km</option>
-            </select>
+            <div>
+              <label className="sr-only" htmlFor="mobile-radius">Search radius</label>
+              <select
+                id="mobile-radius"
+                value={selectedRadius}
+                onChange={(e) => setSelectedRadius(Number(e.target.value))}
+                className="w-full px-2 py-1.5 text-xs font-mono bg-white border border-cement text-charcoal rounded focus:outline-none focus:border-charcoal"
+              >
+                <option value={15}>Radius: 15 km</option>
+                <option value={25}>Radius: 25 km</option>
+                <option value={35}>Radius: 35 km</option>
+                <option value={50}>Radius: 50 km</option>
+                <option value={100}>Radius: 100 km</option>
+              </select>
+            </div>
           </div>
 
           {/* Desktop Radius Selector */}

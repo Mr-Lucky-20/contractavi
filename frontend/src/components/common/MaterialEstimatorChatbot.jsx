@@ -164,7 +164,7 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
       {!isOpen && (
         <button
           onClick={() => onToggle(true)}
-          className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 bg-charcoal hover:bg-raw-umber text-[#F9F8F6] px-3.5 py-2.5 sm:px-4 sm:py-3 rounded border border-cement-dark shadow-modal flex items-center gap-3 transition-colors active:scale-95"
+          className="fixed bottom-3 right-3 sm:bottom-7 sm:right-7 z-40 bg-charcoal hover:bg-raw-umber text-[#F9F8F6] px-3 py-2 sm:px-4 sm:py-3 rounded border border-cement-dark shadow-modal flex items-center gap-2.5 sm:gap-3 transition-colors active:scale-95 max-w-[calc(100vw-24px)]"
           title="Open Civil Construction Material Estimator"
           aria-label="Open Civil Construction Material Estimator"
         >

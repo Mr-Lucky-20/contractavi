@@ -94,7 +94,7 @@ export function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-bg-base text-charcoal font-body flex flex-col">
+    <div className="min-h-screen bg-bg-base text-charcoal font-body flex flex-col w-full max-w-full overflow-x-hidden">
       {/* 1. Live Mandi Spot Rate Terminal Ribbon */}
       <MandiTicker
         onSelectMaterial={(materialKey) => {
@@ -148,7 +148,7 @@ export function AppContent() {
             </div>
 
             {/* Content Container */}
-            <section aria-label="Marketplace Suppliers" className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+            <section aria-label="Marketplace Suppliers" className="max-w-7xl mx-auto px-3 sm:px-6 pt-5 w-full min-w-0">
               {/* Error Notice */}
               {error && (
                 <div className="p-3.5 mb-6 bg-[#FDEDED] border border-[#C62828]/30 text-[#C62828] font-mono text-xs flex items-start gap-3 rounded shadow-xs">
@@ -228,7 +228,7 @@ export function AppContent() {
                 </article>
               ) : (
                 /* Asymmetric Blueprint Grid */
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0">
                   {vendors.map((vendor) => (
                     <VendorCard
                       key={vendor._id}

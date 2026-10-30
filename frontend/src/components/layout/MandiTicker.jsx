@@ -56,14 +56,15 @@ export const MandiTicker = ({ onSelectMaterial }) => {
   return (
     <aside
       aria-label="Chhattisgarh Industrial Mandi Spot Rates Ticker"
-      className="w-full bg-[#1A1A1A] text-[#F9F8F6] border-b border-[#2D2D2D] py-1.5 px-3 sm:px-4 font-mono text-[11px] overflow-hidden"
+      className="w-full max-w-full bg-[#1A1A1A] text-[#F9F8F6] border-b border-[#2D2D2D] py-1 px-2 sm:px-4 font-mono text-[11px] overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         {/* Market Status Flag */}
-        <div className="flex items-center gap-2 flex-shrink-0 z-10 bg-[#1A1A1A] pr-3 border-r border-[#333333]">
-          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-[#242526] border border-[#3A3A3A] rounded text-[10px] text-raw-umber-light font-bold uppercase tracking-wider">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 z-10 bg-[#1A1A1A] pr-2 sm:pr-3 border-r border-[#333333]">
+          <span className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 bg-[#242526] border border-[#3A3A3A] rounded text-[9px] sm:text-[10px] text-raw-umber-light font-bold uppercase tracking-wider">
             <span className="w-1.5 h-1.5 rounded-full bg-verified-green inline-block animate-pulse"></span>
-            Live Spot Feed
+            <span className="hidden xs:inline">Live Spot Feed</span>
+            <span className="xs:hidden">SPOT</span>
           </span>
           <span className="hidden lg:inline text-white/50 text-[10px]">
             IS 456 Benchmark
@@ -71,7 +72,7 @@ export const MandiTicker = ({ onSelectMaterial }) => {
         </div>
 
         {/* Continuous Marquee Ribbon */}
-        <div className="relative flex-1 overflow-hidden mask-gradient-x">
+        <div className="relative flex-1 min-w-0 overflow-hidden">
           <div className="animate-marquee items-center gap-4">
             {tickerItems.map((item, idx) => (
               <button

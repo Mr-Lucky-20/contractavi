@@ -1,0 +1,114 @@
+import React from 'react';
+import { TrendingUp, TrendingDown, Minus, Activity } from 'lucide-react';
+
+export const MANDI_SPOT_RATES = [
+  {
+    hub: 'Bhilai Hub',
+    material: 'Steel / TMT Fe-550D',
+    materialKey: 'Steel/Saria',
+    spotPrice: '₹52,400',
+    unit: 'MT',
+    change: '+0.8%',
+    trend: 'up',
+  },
+  {
+    hub: 'Raipur Capital',
+    material: 'PPC 53G Cement',
+    materialKey: 'Cement',
+    spotPrice: '₹315',
+    unit: 'Bag',
+    change: '-0.3%',
+    trend: 'down',
+  },
+  {
+    hub: 'Bilaspur Corridor',
+    material: 'Zone II M-Sand',
+    materialKey: 'Sand',
+    spotPrice: '₹42',
+    unit: 'cu.ft',
+    change: '0.0%',
+    trend: 'flat',
+  },
+  {
+    hub: 'Korba Industrial',
+    material: 'Blue Granite (20mm)',
+    materialKey: 'Aggregate',
+    spotPrice: '₹34',
+    unit: 'cu.ft',
+    change: '+0.4%',
+    trend: 'up',
+  },
+  {
+    hub: 'Raigarh Yard',
+    material: 'Fly-Ash / Red Clay Bricks',
+    materialKey: 'Bricks',
+    spotPrice: '₹6.50',
+    unit: 'pc',
+    change: '+1.2%',
+    trend: 'up',
+  },
+];
+
+export const MandiTicker = ({ onSelectMaterial }) => {
+  return (
+    <aside
+      aria-label="Chhattisgarh Industrial Mandi Spot Rates Ticker"
+      className="w-full bg-[#1A1A1A] text-[#F9F8F6] border-b border-[#2D2D2D] py-1.5 px-3 sm:px-4 font-mono text-[11px] overflow-x-auto no-scrollbar"
+    >
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        {/* Market Status Flag */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <span className="flex items-center gap-1.5 px-2 py-0.5 bg-[#242526] border border-[#3A3A3A] rounded text-[10px] text-raw-umber-light font-bold uppercase tracking-wider">
+            <span className="w-1.5 h-1.5 rounded-full bg-verified-green inline-block animate-pulse"></span>
+            Mandi Spot Feed
+          </span>
+          <span className="hidden md:inline text-white/50 text-[10px]">
+            IS 456 Benchmark • Live Mandi Rates
+          </span>
+        </div>
+
+        {/* Commodity Spot Rates */}
+        <div className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar">
+          {MANDI_SPOT_RATES.map((item, idx) => (
+            <button
+              type="button"
+              key={idx}
+              onClick={() => onSelectMaterial && onSelectMaterial(item.materialKey)}
+              className="flex items-center gap-1.5 hover:bg-[#2A2A2A] px-2 py-0.5 rounded transition-colors whitespace-nowrap text-left group"
+              title={`Filter for ${item.material} in ${item.hub}`}
+            >
+              <span className="text-white/60 text-[10px] group-hover:text-white">
+                {item.hub}:
+              </span>
+              <span className="font-bold text-white tracking-tight">
+                {item.spotPrice}
+              </span>
+              <span className="text-white/50 text-[10px]">/{item.unit}</span>
+
+              {item.trend === 'up' && (
+                <span className="text-verified-green flex items-center text-[10px] font-semibold">
+                  <TrendingUp className="w-3 h-3 mr-0.5" />
+                  {item.change}
+                </span>
+              )}
+              {item.trend === 'down' && (
+                <span className="text-alert-stale flex items-center text-[10px] font-semibold">
+                  <TrendingDown className="w-3 h-3 mr-0.5" />
+                  {item.change}
+                </span>
+              )}
+              {item.trend === 'flat' && (
+                <span className="text-white/40 flex items-center text-[10px]">
+                  <Minus className="w-3 h-3 mr-0.5" />
+                  {item.change}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    </aside>
+  );
+};
+
+export default MandiTicker;

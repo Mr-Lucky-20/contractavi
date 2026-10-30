@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Header from './components/layout/Header';
+import MandiTicker from './components/layout/MandiTicker';
 import LocationFallback from './components/common/LocationFallback';
 import GeolocationModal from './components/common/GeolocationModal';
+import ExchangeHero from './components/marketplace/ExchangeHero';
 import FilterBar from './components/marketplace/FilterBar';
 import VendorCard from './components/marketplace/VendorCard';
 import MaterialCompareMatrix from './components/marketplace/MaterialCompareMatrix';
@@ -84,9 +86,25 @@ export function AppContent() {
     fetchVendors();
   }, [fetchVendors]);
 
+  const scrollToRegistry = () => {
+    const el = document.getElementById('marketplace-registry');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-bg-base text-charcoal font-body flex flex-col">
-      {/* Universal Blueprint Header */}
+      {/* 1. Live Mandi Spot Rate Terminal Ribbon */}
+      <MandiTicker
+        onSelectMaterial={(materialKey) => {
+          setActiveView('marketplace');
+          setSelectedMaterial(materialKey);
+          scrollToRegistry();
+        }}
+      />
+
+      {/* 2. Universal Blueprint Header */}
       <Header
         activeView={activeView}
         setActiveView={(view) => {
@@ -100,25 +118,34 @@ export function AppContent() {
         onOpenEstimator={() => setIsEstimatorOpen(true)}
       />
 
-      {/* Geolocation Fallback Bar */}
+      {/* 3. Geolocation Fallback Bar */}
       {activeView === 'marketplace' && <LocationFallback />}
 
-      {/* MAIN VIEW CONTENT */}
+      {/* 4. MAIN VIEW CONTENT */}
       <main className="flex-1 pb-16">
         {activeView === 'marketplace' ? (
           <div>
-            {/* Filter & Sorting Bar */}
-            <FilterBar
-              selectedMaterial={selectedMaterial}
-              setSelectedMaterial={setSelectedMaterial}
-              selectedSort={selectedSort}
-              setSelectedSort={setSelectedSort}
-              selectedRadius={selectedRadius}
-              setSelectedRadius={setSelectedRadius}
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              totalResults={vendors.length}
+            {/* Enterprise B2B Command Hero */}
+            <ExchangeHero
+              onOpenEstimator={() => setIsEstimatorOpen(true)}
+              onOpenCompare={() => setIsCompareOpen(true)}
+              onScrollToRegistry={scrollToRegistry}
             />
+
+            {/* Filter & Sorting Bar */}
+            <div id="marketplace-registry">
+              <FilterBar
+                selectedMaterial={selectedMaterial}
+                setSelectedMaterial={setSelectedMaterial}
+                selectedSort={selectedSort}
+                setSelectedSort={setSelectedSort}
+                selectedRadius={selectedRadius}
+                setSelectedRadius={setSelectedRadius}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                totalResults={vendors.length}
+              />
+            </div>
 
             {/* Content Container */}
             <section aria-label="Marketplace Suppliers" className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
@@ -288,6 +315,7 @@ export function AppContent() {
           setActiveView('marketplace');
           setSelectedMaterial(material);
           setIsEstimatorOpen(false);
+          scrollToRegistry();
         }}
         onRequestRfq={(estimateData) => {
           setRfqInitialData(estimateData);

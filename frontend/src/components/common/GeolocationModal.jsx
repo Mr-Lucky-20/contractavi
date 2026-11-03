@@ -18,53 +18,53 @@ export const GeolocationModal = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="geo-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-charcoal/40 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18191B]/60"
     >
-      <div className="relative w-full max-w-lg bg-[#FDFBF7] border border-cement rounded shadow-modal p-4 sm:p-6 text-charcoal max-h-[90vh] overflow-y-auto">
-        <header className="flex items-center justify-between pb-3 border-b border-cement mb-4">
+      <div className="relative w-full max-w-lg bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs shadow-lg p-4 sm:p-6 text-[#18191B] max-h-[90vh] overflow-y-auto">
+        <header className="flex items-center justify-between pb-3 border-b border-[#D6D3CD] mb-4">
           <div className="flex items-center gap-2">
-            <Compass className="w-4 h-4 text-raw-umber" />
-            <span className="font-mono text-xs uppercase tracking-widest text-charcoal-muted">
-              LOCATION SETUP
+            <Compass className="w-4 h-4 text-[#C26E2D]" />
+            <span className="font-mono text-xs uppercase tracking-wider font-bold text-[#5C5E62]">
+              OPERATIONAL ZONE SELECTOR
             </span>
           </div>
           <button
             type="button"
             onClick={() => setIsModalOpen(false)}
-            className="text-charcoal-muted hover:text-charcoal p-1.5 rounded hover:bg-[#F2EFE9] transition-colors"
+            className="text-[#5C5E62] hover:text-[#18191B] p-1 rounded-xs hover:bg-[#FAF9F5] transition-colors"
             aria-label="Dismiss modal"
           >
             <X className="w-4 h-4" />
           </button>
         </header>
 
-        <div className="space-y-4">
+        <div className="space-y-4 font-mono text-xs">
           <div className="flex items-start gap-3">
-            <div className="p-2.5 bg-[#F2EFE9] border border-cement rounded flex-shrink-0">
-              <MapPin className="w-5 h-5 text-raw-umber" />
+            <div className="p-2.5 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs flex-shrink-0">
+              <MapPin className="w-5 h-5 text-[#C26E2D]" />
             </div>
             <div>
-              <h2 id="geo-modal-title" className="font-headline font-bold text-lg sm:text-xl text-charcoal tracking-tight">
-                Find Nearest Suppliers & Yards
+              <h2 id="geo-modal-title" className="font-headline font-bold text-base sm:text-lg text-[#18191B]">
+                Set Your Site Location
               </h2>
-              <p className="text-xs sm:text-sm text-charcoal-muted mt-1 leading-relaxed">
-                Allow location access to calculate accurate distances to cement depots, steel yards, and quarries near your job site.
+              <p className="text-xs text-[#5C5E62] mt-1 leading-relaxed">
+                Allow browser GPS telemetry or choose a Chhattisgarh industrial corridor to rank nearby steel mills, cement depots, and aggregate quarries by road distance.
               </p>
             </div>
           </div>
 
-          <aside aria-label="Privacy assurance" className="p-3 bg-[#F7F2EB] border border-[#B48A63]/30 rounded flex items-start gap-2.5">
-            <Shield className="w-4 h-4 text-raw-umber flex-shrink-0 mt-0.5" />
-            <div className="text-xs text-charcoal leading-snug">
-              <span className="font-bold text-raw-umber uppercase tracking-wider block mb-0.5">
-                Location Privacy
+          <aside aria-label="Privacy assurance" className="p-3 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs flex items-start gap-2.5">
+            <Shield className="w-4 h-4 text-[#C26E2D] flex-shrink-0 mt-0.5" />
+            <div className="text-[11px] text-[#5C5E62] leading-snug">
+              <span className="font-bold text-[#18191B] uppercase tracking-wider block mb-0.5">
+                Privacy Guaranteed
               </span>
-              Your location is only used to compute straight-line distance to nearby yards. We never store or track your personal location.
+              Coordinates are calculated entirely in-memory using the Haversine formula ($d = 2R \arcsin(\dots)$) to measure depot distance. We never store or track personal telemetry.
             </div>
           </aside>
 
           {geoError && (
-            <div className="p-2.5 bg-[#FDEDED] border border-alert-stale/40 text-alert-stale text-xs font-mono rounded">
+            <div className="p-2.5 bg-[#FFEBEE] border border-[#EF9A9A] text-[#BA2525] rounded-xs">
               {geoError}
             </div>
           )}
@@ -73,23 +73,23 @@ export const GeolocationModal = () => {
             <button
               type="button"
               onClick={requestBrowserLocation}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-charcoal text-[#F9F8F6] text-xs uppercase font-mono tracking-wider font-semibold hover:bg-raw-umber transition-all border border-charcoal rounded shadow-xs"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#18191B] text-[#FAF9F5] text-xs uppercase tracking-wider font-bold hover:bg-[#C26E2D] rounded-xs transition-colors"
             >
               <Navigation className="w-3.5 h-3.5" />
-              <span>Use Current Location</span>
+              <span>Use Browser GPS</span>
             </button>
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-transparent border border-cement text-xs uppercase font-mono tracking-wider text-charcoal hover:bg-[#F2EFE9] transition-all rounded"
+              className="px-4 py-2 bg-[#FFFFFF] border border-[#D6D3CD] text-xs uppercase tracking-wider font-semibold text-[#18191B] hover:bg-[#FAF9F5] rounded-xs transition-colors"
             >
-              Set Manually
+              Cancel
             </button>
           </div>
 
-          <nav aria-label="Preset districts" className="pt-3 border-t border-cement">
-            <div className="text-[11px] font-mono uppercase tracking-widest text-charcoal-muted mb-2">
-              Or Select District / Hub:
+          <nav aria-label="Preset districts" className="pt-3 border-t border-[#D6D3CD]">
+            <div className="text-[10px] uppercase tracking-wider font-bold text-[#5C5E62] mb-2">
+              Select Major Industrial Corridor:
             </div>
             <div className="flex flex-wrap gap-1.5">
               {PRESET_HUBS.map((hub) => (
@@ -97,7 +97,7 @@ export const GeolocationModal = () => {
                   type="button"
                   key={hub.id}
                   onClick={() => setCityManually(hub)}
-                  className="px-2.5 py-1 text-xs border border-cement hover:border-raw-umber hover:bg-[#F7F2EB] transition-colors font-mono rounded shadow-xs"
+                  className="px-2.5 py-1 text-xs border border-[#D6D3CD] hover:border-[#18191B] hover:bg-[#FAF9F5] transition-colors rounded-xs"
                 >
                   {hub.name}
                 </button>

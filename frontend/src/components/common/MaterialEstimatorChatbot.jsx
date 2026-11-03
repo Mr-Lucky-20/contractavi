@@ -19,14 +19,13 @@ import {
   Hourglass,
   CircleDot,
   Split,
-  Building,
+  FileSpreadsheet,
 } from 'lucide-react';
 import {
   calculateMaterialEstimation,
   ESTIMATOR_TRANSLATIONS,
 } from '../../utils/estimatorFormulas';
 
-// Semantic icon map for civil project types
 const PROJECT_ICONS = {
   home: Home,
   layers: Layers,
@@ -40,11 +39,9 @@ export const MaterialEstimatorChatbot = ({
   onSelectMaterialFilter,
   onRequestRfq,
 }) => {
-  // Language State: 'hi' (Hindi), 'hinglish' (Hinglish/CG), 'en' (English)
   const [lang, setLang] = useState('hi');
   const t = ESTIMATOR_TRANSLATIONS[lang] || ESTIMATOR_TRANSLATIONS.en;
 
-  // Wizard Flow State
   const [step, setStep] = useState(1);
   const [projectType, setProjectType] = useState('fullHouse');
   const [areaSqFt, setAreaSqFt] = useState(1200);
@@ -56,7 +53,6 @@ export const MaterialEstimatorChatbot = ({
   const [showFormulaDetails, setShowFormulaDetails] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Common Standard Plot Presets in Central India / Chhattisgarh
   const PRESET_PLOTS = [
     { label: '800 sq.ft (20 × 40)', length: 20, width: 40, area: 800 },
     { label: '1,000 sq.ft (25 × 40)', length: 25, width: 40, area: 1000 },
@@ -65,7 +61,6 @@ export const MaterialEstimatorChatbot = ({
     { label: '2,000 sq.ft (40 × 50)', length: 40, width: 50, area: 2000 },
   ];
 
-  // Calculate BOQ when on step 4 or live
   const boqResult = useMemo(() => {
     return calculateMaterialEstimation({
       projectType,
@@ -127,7 +122,7 @@ REQUIRED MATERIALS (IS 456 Thumb Rule):
 ${breakdown.bricks.rawQuantity > 0 ? `- Bricks: ${breakdown.bricks.displayQuantity} pcs (~₹${breakdown.bricks.cost.toLocaleString('en-IN')})\n` : ''}
 Total Estimated Material Budget: ₹${totalEstimatedCost.toLocaleString('en-IN')} (approx ₹${costInLakhs} Lakhs)
 Formula Standard: CPWD / IS 456:2000 Benchmark
-Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
+Estimated via STRUCT Chhattisgarh Procurement Exchange`;
 
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
@@ -160,63 +155,58 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
 
   return (
     <>
-      {/* FLOATING TRIGGER BUTTON (Anti-AI Clean Industrial Style) */}
+      {/* Floating launcher with sharp anti-ai industrial styling */}
       {!isOpen && (
         <button
           onClick={() => onToggle(true)}
-          className="fixed bottom-3 right-3 sm:bottom-7 sm:right-7 z-40 bg-charcoal hover:bg-raw-umber text-[#F9F8F6] px-3 py-2 sm:px-4 sm:py-3 rounded border border-cement-dark shadow-modal flex items-center gap-2.5 sm:gap-3 transition-colors active:scale-95 max-w-[calc(100vw-24px)]"
+          className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-40 bg-[#18191B] hover:bg-[#C26E2D] text-[#FAF9F5] px-3 py-2 sm:px-4 sm:py-2.5 rounded-xs border border-[#D6D3CD] shadow-md flex items-center gap-2.5 transition-colors font-mono max-w-[calc(100vw-24px)]"
           title="Open Civil Construction Material Estimator"
           aria-label="Open Civil Construction Material Estimator"
         >
-          <div className="relative flex items-center justify-center">
-            <div className="w-7 h-7 rounded bg-raw-umber flex items-center justify-center text-white">
-              <Calculator className="w-4 h-4" />
-            </div>
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-verified-green rounded-full ring-1 ring-charcoal" />
+          <div className="w-6 h-6 rounded-xs bg-[#C26E2D] text-white flex items-center justify-center flex-shrink-0">
+            <Calculator className="w-3.5 h-3.5" />
           </div>
           <div className="text-left font-mono">
-            <div className="text-[10px] text-raw-umber-light uppercase font-bold tracking-widest flex items-center gap-1">
-              <span>CIVIL ESTIMATOR</span>
-              <span>•</span>
-              <span className="text-white/80">IS 456</span>
+            <div className="text-[9px] text-[#C26E2D] uppercase font-bold tracking-wider">
+              IS 456 CIVIL ESTIMATOR
             </div>
-            <div className="text-xs font-bold text-white tracking-tight flex items-center gap-1.5">
+            <div className="text-xs font-bold text-[#FAF9F5] flex items-center gap-1">
               <span>सामग्री कैलकुलेटर</span>
-              <span className="text-white/40">/</span>
-              <span className="text-white/80 font-normal">Material Bot</span>
+              <span className="text-[#8C8F94]">/</span>
+              <span className="text-[#FAF9F5]">BOQ Planner</span>
             </div>
           </div>
         </button>
       )}
 
-      {/* CHATBOT DRAWER / MODAL (Semantic Dialog with Industrial Design) */}
+      {/* Estimator Modal Drawer */}
       {isOpen && (
         <section
           role="dialog"
           aria-modal="true"
-          aria-labelledby="estimator-dialog-title"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-charcoal/60 backdrop-blur-[2px]"
+          aria-labelledby="estimator-sheet-title"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#18191B]/60"
         >
-          <div className="relative w-full sm:max-w-xl md:max-w-2xl bg-white border border-cement rounded-t-lg sm:rounded-lg shadow-modal overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] text-charcoal animate-scale-fade-in">
+          <div className="relative w-full sm:max-w-xl md:max-w-2xl bg-[#FFFFFF] border border-[#D6D3CD] rounded-t-sm sm:rounded-xs shadow-lg overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] text-[#18191B]">
             
-            {/* 1. HEADER & LANGUAGE TOGGLE */}
-            <header className="bg-[#FDFBF7] border-b border-cement px-4 sm:px-5 py-3 flex items-center justify-between gap-2 flex-shrink-0">
+            {/* 1. Header */}
+            <header className="bg-[#FAF9F5] border-b border-[#D6D3CD] px-4 py-3 flex items-center justify-between gap-2 flex-shrink-0 font-mono">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded bg-charcoal text-white flex items-center justify-center flex-shrink-0">
-                  <HardHat className="w-4 h-4 text-raw-umber-light" />
+                <div className="w-7 h-7 rounded-xs bg-[#18191B] text-[#FAF9F5] flex items-center justify-center flex-shrink-0">
+                  <FileSpreadsheet className="w-4 h-4 text-[#C26E2D]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-mono font-bold bg-[#F2EFE9] text-raw-umber px-1.5 py-0.5 rounded uppercase tracking-wider">
-                      {t.badge}
+                    <span className="text-[9px] font-bold bg-[#EAE7E0] text-[#18191B] px-1.5 py-0.2 rounded-xs uppercase tracking-wider">
+                      CPWD & IS 456:2000
                     </span>
-                    <span className="text-[9px] font-mono text-charcoal-muted">IS 456 / CPWD</span>
+                    <span className="text-[9px] text-[#5C5E62]">Deterministic Math</span>
                   </div>
                   <h2
-                    id="estimator-dialog-title"
-                    className="font-headline font-bold text-base text-charcoal leading-tight"
+                    id="estimator-sheet-title"
+                    className="font-headline font-bold text-sm sm:text-base text-[#18191B]"
                   >
-                    {t.title}
+                    Civil Material BOQ Calculation Sheet
                   </h2>
                 </div>
               </div>
@@ -224,35 +214,35 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
               {/* Language Switcher & Close */}
               <div className="flex items-center gap-2">
                 <nav
-                  aria-label="Language selection"
-                  className="flex items-center bg-[#F2EFE9] p-0.5 rounded border border-cement text-[11px] font-mono"
+                  aria-label="Language options"
+                  className="flex items-center bg-[#FAF9F5] p-0.5 rounded-xs border border-[#D6D3CD] text-[10px] font-mono"
                 >
                   <button
                     onClick={() => setLang('hi')}
-                    className={`px-2 py-0.5 rounded transition-all ${
+                    className={`px-2 py-0.5 rounded-xs transition-colors ${
                       lang === 'hi'
-                        ? 'bg-charcoal text-white font-bold'
-                        : 'text-charcoal-muted hover:text-charcoal'
+                        ? 'bg-[#18191B] text-[#FAF9F5] font-bold'
+                        : 'text-[#5C5E62] hover:text-[#18191B]'
                     }`}
                   >
                     हिन्दी
                   </button>
                   <button
                     onClick={() => setLang('hinglish')}
-                    className={`px-2 py-0.5 rounded transition-all ${
+                    className={`px-2 py-0.5 rounded-xs transition-colors ${
                       lang === 'hinglish'
-                        ? 'bg-charcoal text-white font-bold'
-                        : 'text-charcoal-muted hover:text-charcoal'
+                        ? 'bg-[#18191B] text-[#FAF9F5] font-bold'
+                        : 'text-[#5C5E62] hover:text-[#18191B]'
                     }`}
                   >
                     Hinglish
                   </button>
                   <button
                     onClick={() => setLang('en')}
-                    className={`px-2 py-0.5 rounded transition-all ${
+                    className={`px-2 py-0.5 rounded-xs transition-colors ${
                       lang === 'en'
-                        ? 'bg-charcoal text-white font-bold'
-                        : 'text-charcoal-muted hover:text-charcoal'
+                        ? 'bg-[#18191B] text-[#FAF9F5] font-bold'
+                        : 'text-[#5C5E62] hover:text-[#18191B]'
                     }`}
                   >
                     EN
@@ -260,50 +250,42 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                 </nav>
 
                 <button
+                  type="button"
                   onClick={() => onToggle(false)}
-                  className="p-1.5 rounded border border-cement text-charcoal-muted hover:text-charcoal hover:bg-[#F2EFE9] transition-colors"
-                  title="Close Assistant"
-                  aria-label="Close Assistant"
+                  className="p-1 rounded-xs border border-[#D6D3CD] text-[#5C5E62] hover:text-[#18191B] hover:bg-[#FAF9F5] transition-colors"
+                  aria-label="Close"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </header>
 
-            {/* 2. CHAT SCROLL AREA */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-bg-base font-body text-xs sm:text-sm">
+            {/* 2. Scrollable calculation workspace */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 font-mono text-xs">
               
-              {/* Intro Bot Bubble */}
-              <article className="flex items-start gap-2.5">
-                <div className="w-7 h-7 rounded bg-raw-umber text-white flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <HardHat className="w-4 h-4 text-white" />
+              {/* Specification Context Strip */}
+              <div className="p-2.5 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs flex items-center justify-between text-[11px] text-[#5C5E62]">
+                <div className="flex items-center gap-2">
+                  <HardHat className="w-4 h-4 text-[#C26E2D] flex-shrink-0" />
+                  <span>Central India standard rates: Bhilai TMT Fe-550D, Raipur PPC Cement, Bilaspur Sand.</span>
                 </div>
-                <div className="bg-white border border-cement rounded p-3 max-w-[90%] text-charcoal space-y-1">
-                  <p className="font-medium text-xs leading-relaxed text-charcoal">
-                    {t.chatWelcome}
-                  </p>
-                  <div className="flex items-center gap-2 text-[10px] font-mono text-charcoal-muted pt-1 border-t border-[#F2EFE9]">
-                    <span>📍 Chhattisgarh Regional Standards</span>
-                    <span>•</span>
-                    <span>No AI Hallucination</span>
-                  </div>
-                </div>
-              </article>
+                <span className="font-bold text-[#18191B] hidden md:inline">CG Corridors</span>
+              </div>
 
-              {/* STEP 1: Project Type Selection */}
-              <fieldset className="border-0 p-0 m-0 space-y-2 pt-1">
-                <legend className="flex items-center justify-between w-full text-xs font-mono font-bold text-charcoal-muted uppercase">
-                  <span>{t.step1Title}</span>
+              {/* Step 1: Project Type */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs uppercase font-bold text-[#5C5E62]">
+                  <span>Step 1: Select Structural Scope</span>
                   {step > 1 && (
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="text-raw-umber hover:underline text-[11px] flex items-center gap-0.5"
+                      className="text-[#C26E2D] hover:underline text-[11px] flex items-center gap-1 font-semibold"
                     >
                       <RotateCcw className="w-3 h-3" /> Edit
                     </button>
                   )}
-                </legend>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {Object.entries(t.projects).map(([key, item]) => {
@@ -318,21 +300,21 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                           setProjectType(key);
                           if (step === 1) setStep(2);
                         }}
-                        className={`text-left p-3 rounded border transition-all flex items-start gap-2.5 ${
+                        className={`text-left p-3 rounded-xs border transition-colors flex items-start gap-2.5 ${
                           isSelected
-                            ? 'bg-white border-charcoal ring-1 ring-charcoal'
-                            : 'bg-white/80 border-cement hover:border-raw-umber hover:bg-white'
+                            ? 'bg-[#FAF9F5] border-[#18191B] ring-1 ring-[#18191B]'
+                            : 'bg-[#FFFFFF] border-[#D6D3CD] hover:border-[#C26E2D]'
                         }`}
                       >
-                        <div className="p-1.5 bg-[#F2EFE9] border border-cement rounded text-charcoal flex-shrink-0 mt-0.5">
-                          <IconComponent className="w-4 h-4 text-raw-umber" />
+                        <div className="p-1.5 bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs text-[#C26E2D] flex-shrink-0 mt-0.5">
+                          <IconComponent className="w-4 h-4" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="font-headline font-bold text-xs sm:text-sm text-charcoal flex items-center justify-between">
+                          <div className="font-headline font-bold text-xs sm:text-sm text-[#18191B] flex items-center justify-between">
                             <span>{item.label}</span>
-                            {isSelected && <CheckCircle2 className="w-4 h-4 text-verified-green" />}
+                            {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[#1E7B45]" />}
                           </div>
-                          <p className="text-[11px] text-charcoal-muted leading-tight mt-0.5 font-sans">
+                          <p className="text-[10px] text-[#5C5E62] mt-0.5">
                             {item.desc}
                           </p>
                         </div>
@@ -340,28 +322,28 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                     );
                   })}
                 </div>
-              </fieldset>
+              </div>
 
-              {/* STEP 2: Area / Dimensions Selection (Visible if step >= 2) */}
+              {/* Step 2: Dimensions & Area */}
               {step >= 2 && (
-                <fieldset className="border-0 p-0 m-0 space-y-3 pt-2 border-t border-cement">
-                  <legend className="flex items-center justify-between w-full text-xs font-mono font-bold text-charcoal-muted uppercase">
-                    <span>{t.step2Title}</span>
+                <div className="space-y-3 pt-3 border-t border-[#D6D3CD]">
+                  <div className="flex items-center justify-between text-xs uppercase font-bold text-[#5C5E62]">
+                    <span>Step 2: Plot Footprint & Dimensions</span>
                     {step > 2 && (
                       <button
                         type="button"
                         onClick={() => setStep(2)}
-                        className="text-raw-umber hover:underline text-[11px] flex items-center gap-0.5"
+                        className="text-[#C26E2D] hover:underline text-[11px] flex items-center gap-1 font-semibold"
                       >
                         <RotateCcw className="w-3 h-3" /> Edit
                       </button>
                     )}
-                  </legend>
+                  </div>
 
-                  {/* Preset Buttons */}
+                  {/* Standard plot presets */}
                   <div className="space-y-1.5">
-                    <span className="text-[11px] font-mono text-charcoal-muted font-semibold">
-                      {t.quickPresets}
+                    <span className="text-[10px] text-[#5C5E62] font-semibold uppercase">
+                      Standard Central India Plots:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {PRESET_PLOTS.map((preset) => {
@@ -371,10 +353,10 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                             type="button"
                             key={preset.area}
                             onClick={() => handleSelectPreset(preset)}
-                            className={`px-2.5 py-1 rounded text-xs font-mono border transition-all ${
+                            className={`px-2.5 py-1 rounded-xs text-xs border transition-colors ${
                               isPresetActive
-                                ? 'bg-charcoal text-white border-charcoal font-bold'
-                                : 'bg-white text-charcoal border-cement hover:border-raw-umber hover:bg-[#F2EFE9]'
+                                ? 'bg-[#18191B] text-[#FAF9F5] border-[#18191B] font-bold'
+                                : 'bg-[#FFFFFF] text-[#18191B] border-[#D6D3CD] hover:bg-[#FAF9F5]'
                             }`}
                           >
                             {preset.label}
@@ -384,24 +366,24 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                       <button
                         type="button"
                         onClick={() => setIsCustomDimensions(true)}
-                        className={`px-2.5 py-1 rounded text-xs font-mono border inline-flex items-center gap-1 transition-all ${
+                        className={`px-2.5 py-1 rounded-xs text-xs border inline-flex items-center gap-1 transition-colors ${
                           isCustomDimensions
-                            ? 'bg-charcoal text-white border-charcoal font-bold'
-                            : 'bg-white text-raw-umber border-cement hover:border-raw-umber'
+                            ? 'bg-[#18191B] text-[#FAF9F5] border-[#18191B] font-bold'
+                            : 'bg-[#FFFFFF] text-[#C26E2D] border-[#D6D3CD] hover:border-[#C26E2D]'
                         }`}
                       >
                         <SlidersHorizontal className="w-3 h-3" />
-                        <span>Custom</span>
+                        <span>Custom Plot</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Dimension Inputs */}
-                  <div className="p-3 bg-white border border-cement rounded space-y-3">
+                  {/* Dimension inputs */}
+                  <div className="p-3 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs space-y-2.5">
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-end">
                       <div>
-                        <label className="block text-[10px] font-mono text-charcoal-muted uppercase font-bold mb-1">
-                          {t.lengthLabel}
+                        <label className="block text-[10px] text-[#5C5E62] uppercase font-bold mb-1">
+                          {t.lengthLabel} (ft)
                         </label>
                         <input
                           type="number"
@@ -411,12 +393,12 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                             setIsCustomDimensions(true);
                             handleLengthChange(e.target.value);
                           }}
-                          className="w-full px-2.5 py-1.5 border border-cement rounded bg-white font-mono text-xs focus:outline-none focus:border-charcoal"
+                          className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-xs focus:outline-none focus:border-[#18191B]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-mono text-charcoal-muted uppercase font-bold mb-1">
-                          {t.widthLabel}
+                        <label className="block text-[10px] text-[#5C5E62] uppercase font-bold mb-1">
+                          {t.widthLabel} (ft)
                         </label>
                         <input
                           type="number"
@@ -426,59 +408,53 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                             setIsCustomDimensions(true);
                             handleWidthChange(e.target.value);
                           }}
-                          className="w-full px-2.5 py-1.5 border border-cement rounded bg-white font-mono text-xs focus:outline-none focus:border-charcoal"
+                          className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-xs focus:outline-none focus:border-[#18191B]"
                         />
                       </div>
                       <div className="col-span-2 sm:col-span-1">
-                        <label className="block text-[10px] font-mono text-charcoal-muted uppercase font-bold mb-1">
-                          {t.totalAreaLabel}
+                        <label className="block text-[10px] text-[#5C5E62] uppercase font-bold mb-1">
+                          Total Area (sq.ft)
                         </label>
-                        <div className="relative">
-                          <input
-                            type="number"
-                            min="10"
-                            value={areaSqFt}
-                            onChange={(e) => {
-                              setIsCustomDimensions(true);
-                              handleDirectAreaChange(e.target.value);
-                            }}
-                            className="w-full px-2.5 py-1.5 border border-cement rounded bg-[#FDFBF7] font-mono text-xs font-bold text-charcoal focus:outline-none focus:border-charcoal"
-                          />
-                          <span className="absolute right-2 top-1.5 text-[10px] font-mono text-charcoal-muted">
-                            sq.ft
-                          </span>
-                        </div>
+                        <input
+                          type="number"
+                          min="10"
+                          value={areaSqFt}
+                          onChange={(e) => {
+                            setIsCustomDimensions(true);
+                            handleDirectAreaChange(e.target.value);
+                          }}
+                          className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] font-bold text-xs focus:outline-none focus:border-[#18191B]"
+                        />
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] font-mono text-charcoal-muted pt-1">
-                      <span>Calculated Area: <strong className="text-charcoal">{areaSqFt} sq.ft</strong></span>
+                    <div className="flex items-center justify-between text-[11px] pt-1">
+                      <span>Total Footprint: <strong className="text-[#18191B]">{areaSqFt} sq.ft</strong></span>
                       {step === 2 && (
                         <button
                           type="button"
                           onClick={() => setStep(3)}
-                          className="px-3 py-1 bg-charcoal hover:bg-raw-umber text-white rounded font-bold font-mono text-xs inline-flex items-center gap-1 transition-colors"
+                          className="px-3 py-1 bg-[#18191B] hover:bg-[#C26E2D] text-[#FAF9F5] rounded-xs font-bold text-xs inline-flex items-center gap-1 transition-colors"
                         >
                           <span>{t.continueBtn}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-3 h-3" />
                         </button>
                       )}
                     </div>
                   </div>
-                </fieldset>
+                </div>
               )}
 
-              {/* STEP 3: Specific Specs & Floors (Visible if step >= 3) */}
+              {/* Step 3: Floors & Structural Specs */}
               {step >= 3 && (
-                <fieldset className="border-0 p-0 m-0 space-y-3 pt-2 border-t border-cement">
-                  <legend className="flex items-center justify-between w-full text-xs font-mono font-bold text-charcoal-muted uppercase">
-                    <span>{t.step3Title}</span>
-                  </legend>
+                <div className="space-y-3 pt-3 border-t border-[#D6D3CD]">
+                  <div className="text-xs uppercase font-bold text-[#5C5E62]">
+                    Step 3: Structural Specs & Floors
+                  </div>
 
-                  {/* Sub-options conditional on project type */}
                   {projectType === 'fullHouse' && (
-                    <div className="p-3 bg-white border border-cement rounded space-y-2">
-                      <label className="block text-xs font-mono text-charcoal font-semibold">
+                    <div className="p-3 bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs space-y-2">
+                      <label className="block text-xs font-bold text-[#18191B]">
                         {t.floorsQuestion}
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -487,10 +463,10 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                             type="button"
                             key={opt.id}
                             onClick={() => setFloors(opt.id)}
-                            className={`p-2 rounded border text-left font-mono text-xs transition-all ${
+                            className={`p-2 rounded-xs border text-left text-xs transition-colors ${
                               floors === opt.id
-                                ? 'bg-charcoal text-white border-charcoal font-bold'
-                                : 'bg-[#FDFBF7] text-charcoal border-cement hover:border-raw-umber'
+                                ? 'bg-[#18191B] text-[#FAF9F5] border-[#18191B] font-bold'
+                                : 'bg-[#FAF9F5] text-[#18191B] border-[#D6D3CD] hover:border-[#C26E2D]'
                             }`}
                           >
                             {opt.label}
@@ -501,8 +477,8 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                   )}
 
                   {projectType === 'brickwork' && (
-                    <div className="p-3 bg-white border border-cement rounded space-y-2">
-                      <label className="block text-xs font-mono text-charcoal font-semibold">
+                    <div className="p-3 bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs space-y-2">
+                      <label className="block text-xs font-bold text-[#18191B]">
                         {t.wallThicknessQuestion}
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -511,10 +487,10 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                             type="button"
                             key={opt.id}
                             onClick={() => setSubOption(opt.id)}
-                            className={`p-2 rounded border text-left font-mono text-xs transition-all ${
+                            className={`p-2 rounded-xs border text-left text-xs transition-colors ${
                               subOption === opt.id || (subOption === 'standard' && opt.id === '9inch')
-                                ? 'bg-charcoal text-white border-charcoal font-bold'
-                                : 'bg-[#FDFBF7] text-charcoal border-cement hover:border-raw-umber'
+                                ? 'bg-[#18191B] text-[#FAF9F5] border-[#18191B] font-bold'
+                                : 'bg-[#FAF9F5] text-[#18191B] border-[#D6D3CD] hover:border-[#C26E2D]'
                             }`}
                           >
                             {opt.label}
@@ -525,8 +501,8 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                   )}
 
                   {projectType === 'plaster' && (
-                    <div className="p-3 bg-white border border-cement rounded space-y-2">
-                      <label className="block text-xs font-mono text-charcoal font-semibold">
+                    <div className="p-3 bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs space-y-2">
+                      <label className="block text-xs font-bold text-[#18191B]">
                         {t.plasterTypeQuestion}
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -535,10 +511,10 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                             type="button"
                             key={opt.id}
                             onClick={() => setSubOption(opt.id)}
-                            className={`p-2 rounded border text-left font-mono text-xs transition-all ${
+                            className={`p-2 rounded-xs border text-left text-xs transition-colors ${
                               subOption === opt.id || (subOption === 'standard' && opt.id === 'internal')
-                                ? 'bg-charcoal text-white border-charcoal font-bold'
-                                : 'bg-[#FDFBF7] text-charcoal border-cement hover:border-raw-umber'
+                                ? 'bg-[#18191B] text-[#FAF9F5] border-[#18191B] font-bold'
+                                : 'bg-[#FAF9F5] text-[#18191B] border-[#D6D3CD] hover:border-[#C26E2D]'
                             }`}
                           >
                             {opt.label}
@@ -549,14 +525,12 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                   )}
 
                   {projectType === 'slabCasting' && (
-                    <div className="p-3 bg-[#FDFBF7] border border-cement rounded text-xs font-mono text-charcoal-muted space-y-1">
-                      <div className="font-bold text-charcoal flex items-center gap-1.5">
-                        <Info className="w-4 h-4 text-raw-umber" />
-                        <span>M20 Grade RCC Roof Slab (Standard 5" Depth)</span>
+                    <div className="p-2.5 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs text-[11px] text-[#5C5E62] space-y-1">
+                      <div className="font-bold text-[#18191B] flex items-center gap-1.5">
+                        <Info className="w-3.5 h-3.5 text-[#C26E2D]" />
+                        <span>M20 Grade RCC Slab (5" thickness) with Beam Reinforcement</span>
                       </div>
-                      <p className="text-[11px]">
-                        Calculation includes concrete slab matrix (1:1.5:3 cement-sand-aggregate) and integrated beam reinforcement steel bars.
-                      </p>
+                      <p>Matrix: 1:1.5:3 cement-sand-aggregate with Fe-550D primary bars.</p>
                     </div>
                   )}
 
@@ -565,251 +539,245 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                       <button
                         type="button"
                         onClick={() => setStep(4)}
-                        className="px-4 py-2 bg-charcoal hover:bg-raw-umber text-white rounded font-bold font-mono text-xs inline-flex items-center gap-2 transition-all"
+                        className="px-4 py-2 bg-[#18191B] hover:bg-[#C26E2D] text-[#FAF9F5] rounded-xs font-bold text-xs inline-flex items-center gap-2 transition-colors"
                       >
-                        <Calculator className="w-4 h-4" />
-                        <span>{t.resultTitle}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <Calculator className="w-3.5 h-3.5" />
+                        <span>Generate Bill of Quantities (BOQ)</span>
+                        <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>
                   )}
-                </fieldset>
+                </div>
               )}
 
-              {/* STEP 4: DETAILED BOQ & TRANSPARENT FORMULAS */}
+              {/* Step 4: Complete Official BOQ Data Sheet */}
               {step >= 4 && boqResult && (
-                <article
-                  aria-label="Official Bill of Quantities Estimation"
-                  className="space-y-3 pt-3 border-t border-cement"
-                >
-                  <div className="bg-white border border-cement p-4 rounded shadow-card space-y-3">
-                    <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-cement">
+                <div className="space-y-3 pt-3 border-t border-[#D6D3CD]">
+                  <div className="bg-[#FFFFFF] border border-[#D6D3CD] p-4 rounded-xs space-y-3 shadow-xs">
+                    
+                    {/* BOQ Header Summary */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#D6D3CD]">
                       <div>
-                        <span className="text-[10px] font-mono font-bold text-raw-umber uppercase tracking-wider block">
-                          OFFICIAL BOQ ESTIMATION
+                        <span className="text-[10px] font-bold text-[#C26E2D] uppercase tracking-wider block">
+                          IS 456 BILL OF QUANTITIES
                         </span>
-                        <h3 className="font-headline font-bold text-base sm:text-lg text-charcoal">
-                          {t.resultTitle}
+                        <h3 className="font-headline font-bold text-base text-[#18191B]">
+                          Civil Material Estimation Summary
                         </h3>
-                        <p className="text-[11px] text-charcoal-muted font-mono">
-                          {t.projects[projectType]?.label} • Total Built-up: <strong className="text-charcoal">{boqResult.totalArea} sq.ft</strong>
+                        <p className="text-[11px] text-[#5C5E62]">
+                          {t.projects[projectType]?.label} • Total Built-up: <strong className="text-[#18191B]">{boqResult.totalArea} sq.ft</strong>
                         </p>
                       </div>
 
-                      <div className="bg-[#F7F2EB] border border-[#B48A63]/40 p-2.5 rounded text-right sm:text-right">
-                        <span className="text-[10px] font-mono text-raw-umber block uppercase font-bold">
-                          {t.totalBudget}
+                      <div className="bg-[#FAF9F5] border border-[#D6D3CD] p-2.5 rounded-xs text-right">
+                        <span className="text-[10px] text-[#5C5E62] block uppercase font-bold">
+                          Est. Material Budget
                         </span>
-                        <output className="font-headline font-extrabold text-lg sm:text-xl text-charcoal block">
+                        <output className="font-headline font-extrabold text-lg text-[#18191B] block">
                           ₹{boqResult.totalEstimatedCost.toLocaleString('en-IN')}
                         </output>
-                        <span className="text-[10px] font-mono text-charcoal-muted block">
+                        <span className="text-[10px] text-[#5C5E62] block">
                           (~₹{boqResult.costInLakhs} Lakhs • ₹{boqResult.ratePerSqFt}/sq.ft)
                         </span>
                       </div>
-                    </header>
+                    </div>
 
-                    {/* Material Quantities Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    {/* Material BOQ Table */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       
                       {/* Cement */}
-                      <div className="p-3 bg-[#FDFBF7] border border-cement rounded flex items-center justify-between">
+                      <div className="p-2.5 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs flex items-center justify-between">
                         <div>
-                          <span className="text-[11px] font-mono text-charcoal-muted flex items-center gap-1.5">
-                            <Boxes className="w-3.5 h-3.5 text-raw-umber" />
-                            <span>{t.materials.cement}</span>
+                          <span className="text-[11px] text-[#5C5E62] flex items-center gap-1.5">
+                            <Boxes className="w-3.5 h-3.5 text-[#C26E2D]" />
+                            <span>Cement (50kg Bags)</span>
                           </span>
-                          <span className="font-headline font-bold text-sm sm:text-base text-charcoal block mt-0.5">
-                            {boqResult.breakdown.cement.displayQuantity} <span className="text-xs font-normal text-charcoal-muted">Bags</span>
+                          <span className="font-bold text-sm text-[#18191B] block mt-0.5">
+                            {boqResult.breakdown.cement.displayQuantity} Bags
                           </span>
-                          <span className="text-[10px] font-mono text-charcoal-muted block">
-                            ({boqResult.breakdown.cement.weightKg.toLocaleString('en-IN')} kg • 50kg bags)
+                          <span className="text-[10px] text-[#5C5E62] block">
+                            ({boqResult.breakdown.cement.weightKg.toLocaleString('en-IN')} kg)
                           </span>
                         </div>
                         <div className="text-right">
-                          <span className="text-xs font-mono font-bold text-charcoal block">
+                          <span className="text-xs font-bold text-[#18191B] block">
                             ₹{boqResult.breakdown.cement.cost.toLocaleString('en-IN')}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleFindSuppliers('Cement')}
-                            className="text-[10px] font-mono text-raw-umber hover:underline font-bold"
+                            className="text-[10px] text-[#C26E2D] hover:underline font-bold"
                           >
-                            Find Cement →
+                            Filter Yards →
                           </button>
                         </div>
                       </div>
 
                       {/* Steel / Saria */}
-                      <div className="p-3 bg-[#FDFBF7] border border-cement rounded flex items-center justify-between">
+                      <div className="p-2.5 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs flex items-center justify-between">
                         <div>
-                          <span className="text-[11px] font-mono text-charcoal-muted flex items-center gap-1.5">
-                            <Split className="w-3.5 h-3.5 text-raw-umber" />
-                            <span>{t.materials.steel}</span>
+                          <span className="text-[11px] text-[#5C5E62] flex items-center gap-1.5">
+                            <Split className="w-3.5 h-3.5 text-[#C26E2D]" />
+                            <span>Steel / TMT (Fe-550D)</span>
                           </span>
-                          <span className="font-headline font-bold text-sm sm:text-base text-charcoal block mt-0.5">
+                          <span className="font-bold text-sm text-[#18191B] block mt-0.5">
                             {boqResult.breakdown.steel.displayQuantity}
                           </span>
-                          <span className="text-[10px] font-mono text-charcoal-muted block">
-                            (Bhilai/Raipur Fe-550D)
+                          <span className="text-[10px] text-[#5C5E62] block">
+                            (Bhilai Primary Grade)
                           </span>
                         </div>
                         <div className="text-right">
-                          <span className="text-xs font-mono font-bold text-charcoal block">
+                          <span className="text-xs font-bold text-[#18191B] block">
                             ₹{boqResult.breakdown.steel.cost.toLocaleString('en-IN')}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleFindSuppliers('Steel/Saria')}
-                            className="text-[10px] font-mono text-raw-umber hover:underline font-bold"
+                            className="text-[10px] text-[#C26E2D] hover:underline font-bold"
                           >
-                            Find Saria →
+                            Filter Yards →
                           </button>
                         </div>
                       </div>
 
-                      {/* Sand / Reti */}
-                      <div className="p-3 bg-[#FDFBF7] border border-cement rounded flex items-center justify-between">
+                      {/* Sand */}
+                      <div className="p-2.5 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs flex items-center justify-between">
                         <div>
-                          <span className="text-[11px] font-mono text-charcoal-muted flex items-center gap-1.5">
-                            <Hourglass className="w-3.5 h-3.5 text-raw-umber" />
-                            <span>{t.materials.sand}</span>
+                          <span className="text-[11px] text-[#5C5E62] flex items-center gap-1.5">
+                            <Hourglass className="w-3.5 h-3.5 text-[#C26E2D]" />
+                            <span>Sand / Reti (Zone-II)</span>
                           </span>
-                          <span className="font-headline font-bold text-sm sm:text-base text-charcoal block mt-0.5">
+                          <span className="font-bold text-sm text-[#18191B] block mt-0.5">
                             {boqResult.breakdown.sand.displayQuantity}
                           </span>
-                          <span className="text-[10px] font-mono text-charcoal-muted block">
+                          <span className="text-[10px] text-[#5C5E62] block">
                             (1 Brass = 100 cu.ft)
                           </span>
                         </div>
                         <div className="text-right">
-                          <span className="text-xs font-mono font-bold text-charcoal block">
+                          <span className="text-xs font-bold text-[#18191B] block">
                             ₹{boqResult.breakdown.sand.cost.toLocaleString('en-IN')}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleFindSuppliers('Sand')}
-                            className="text-[10px] font-mono text-raw-umber hover:underline font-bold"
+                            className="text-[10px] text-[#C26E2D] hover:underline font-bold"
                           >
-                            Find Sand →
+                            Filter Yards →
                           </button>
                         </div>
                       </div>
 
-                      {/* Aggregate / Gitti */}
-                      <div className="p-3 bg-[#FDFBF7] border border-cement rounded flex items-center justify-between">
+                      {/* Aggregate */}
+                      <div className="p-2.5 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs flex items-center justify-between">
                         <div>
-                          <span className="text-[11px] font-mono text-charcoal-muted flex items-center gap-1.5">
-                            <CircleDot className="w-3.5 h-3.5 text-raw-umber" />
-                            <span>{t.materials.aggregate}</span>
+                          <span className="text-[11px] text-[#5C5E62] flex items-center gap-1.5">
+                            <CircleDot className="w-3.5 h-3.5 text-[#C26E2D]" />
+                            <span>Blue Granite Gitti</span>
                           </span>
-                          <span className="font-headline font-bold text-sm sm:text-base text-charcoal block mt-0.5">
+                          <span className="font-bold text-sm text-[#18191B] block mt-0.5">
                             {boqResult.breakdown.aggregate.displayQuantity}
                           </span>
-                          <span className="text-[10px] font-mono text-charcoal-muted block">
-                            (Blue Granite Crushed)
+                          <span className="text-[10px] text-[#5C5E62] block">
+                            (Machine Crushed 20mm)
                           </span>
                         </div>
                         <div className="text-right">
-                          <span className="text-xs font-mono font-bold text-charcoal block">
+                          <span className="text-xs font-bold text-[#18191B] block">
                             ₹{boqResult.breakdown.aggregate.cost.toLocaleString('en-IN')}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleFindSuppliers('Aggregate')}
-                            className="text-[10px] font-mono text-raw-umber hover:underline font-bold"
+                            className="text-[10px] text-[#C26E2D] hover:underline font-bold"
                           >
-                            Find Gitti →
+                            Filter Yards →
                           </button>
                         </div>
                       </div>
 
-                      {/* Bricks (If applicable) */}
+                      {/* Bricks */}
                       {boqResult.breakdown.bricks.rawQuantity > 0 && (
-                        <div className="p-3 bg-[#FDFBF7] border border-cement rounded flex items-center justify-between sm:col-span-2">
+                        <div className="p-2.5 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs flex items-center justify-between sm:col-span-2">
                           <div>
-                            <span className="text-[11px] font-mono text-charcoal-muted flex items-center gap-1.5">
-                              <Boxes className="w-3.5 h-3.5 text-raw-umber" />
-                              <span>{t.materials.bricks}</span>
+                            <span className="text-[11px] text-[#5C5E62] flex items-center gap-1.5">
+                              <Boxes className="w-3.5 h-3.5 text-[#C26E2D]" />
+                              <span>Modular Bricks / Blocks</span>
                             </span>
-                            <span className="font-headline font-bold text-sm sm:text-base text-charcoal block mt-0.5">
-                              {boqResult.breakdown.bricks.displayQuantity} <span className="text-xs font-normal text-charcoal-muted">Pieces</span>
+                            <span className="font-bold text-sm text-[#18191B] block mt-0.5">
+                              {boqResult.breakdown.bricks.displayQuantity} pcs
                             </span>
-                            <span className="text-[10px] font-mono text-charcoal-muted block">
-                              (Standard Burnt Red Clay / Fly-Ash)
+                            <span className="text-[10px] text-[#5C5E62] block">
+                              (Standard Fly-Ash / Clay)
                             </span>
                           </div>
                           <div className="text-right">
-                            <span className="text-xs font-mono font-bold text-charcoal block">
+                            <span className="text-xs font-bold text-[#18191B] block">
                               ₹{boqResult.breakdown.bricks.cost.toLocaleString('en-IN')}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleFindSuppliers('Bricks')}
-                              className="text-[10px] font-mono text-raw-umber hover:underline font-bold"
+                              className="text-[10px] text-[#C26E2D] hover:underline font-bold"
                             >
-                              Find Bricks →
+                              Filter Yards →
                             </button>
                           </div>
                         </div>
                       )}
                     </div>
 
-                    {/* TRANSPARENT CIVIL FORMULA ACCORDION */}
-                    <div className="pt-2 border-t border-cement">
+                    {/* Formula Transparency Accordion */}
+                    <div className="pt-2 border-t border-[#D6D3CD]">
                       <button
                         type="button"
                         onClick={() => setShowFormulaDetails(!showFormulaDetails)}
-                        className="w-full py-2 px-3 bg-[#F2EFE9] hover:bg-[#EAE6DE] rounded text-charcoal font-mono text-xs flex items-center justify-between transition-colors"
+                        className="w-full py-1.5 px-2 bg-[#FAF9F5] hover:bg-[#EAE7E0] rounded-xs text-[#18191B] text-xs flex items-center justify-between transition-colors"
                       >
                         <span className="font-bold flex items-center gap-1.5">
-                          <Info className="w-3.5 h-3.5 text-raw-umber" />
-                          <span>{t.formulaHeader}</span>
+                          <Info className="w-3.5 h-3.5 text-[#C26E2D]" />
+                          <span>Civil Mathematical Formulas (IS 456 & CPWD)</span>
                         </span>
                         {showFormulaDetails ? (
-                          <ChevronUp className="w-4 h-4 text-charcoal-muted" />
+                          <ChevronUp className="w-4 h-4 text-[#5C5E62]" />
                         ) : (
-                          <ChevronDown className="w-4 h-4 text-charcoal-muted" />
+                          <ChevronDown className="w-4 h-4 text-[#5C5E62]" />
                         )}
                       </button>
 
                       {showFormulaDetails && (
-                        <div className="mt-2 p-3 bg-[#FAF8F5] border border-cement rounded font-mono text-[11px] space-y-2 text-charcoal">
-                          <div className="text-raw-umber font-bold uppercase text-[10px]">
-                            Standards: IS 456:2000 & CPWD Specifications
-                          </div>
-                          <ul className="space-y-1.5 text-charcoal-soft">
-                            <li>• <strong>Cement Formula:</strong> {boqResult.breakdown.cement.formula}</li>
-                            <li>• <strong>Steel (TMT) Formula:</strong> {boqResult.breakdown.steel.formula}</li>
-                            <li>• <strong>Sand (Reti) Formula:</strong> {boqResult.breakdown.sand.formula}</li>
-                            <li>• <strong>Aggregate (Gitti) Formula:</strong> {boqResult.breakdown.aggregate.formula}</li>
-                            {boqResult.breakdown.bricks.rawQuantity > 0 && (
-                              <li>• <strong>Bricks Formula:</strong> {boqResult.breakdown.bricks.formula}</li>
-                            )}
-                          </ul>
-                          <p className="text-[10px] text-charcoal-muted pt-1 border-t border-cement">
+                        <div className="mt-2 p-3 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs text-[11px] space-y-1.5 text-[#18191B]">
+                          <div>• <strong>Cement:</strong> {boqResult.breakdown.cement.formula}</div>
+                          <div>• <strong>Steel (TMT):</strong> {boqResult.breakdown.steel.formula}</div>
+                          <div>• <strong>Sand:</strong> {boqResult.breakdown.sand.formula}</div>
+                          <div>• <strong>Aggregate:</strong> {boqResult.breakdown.aggregate.formula}</div>
+                          {boqResult.breakdown.bricks.rawQuantity > 0 && (
+                            <div>• <strong>Bricks:</strong> {boqResult.breakdown.bricks.formula}</div>
+                          )}
+                          <p className="text-[10px] text-[#5C5E62] pt-1 border-t border-[#D6D3CD]">
                             {t.civilNote}
                           </p>
                         </div>
                       )}
                     </div>
 
-                    {/* ACTION BUTTONS */}
+                    {/* Actions Strip */}
                     <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                       <button
                         type="button"
                         onClick={handleCopySummary}
-                        className="px-3 py-2 bg-white border border-cement hover:bg-[#F2EFE9] text-charcoal font-mono text-xs font-semibold rounded flex items-center justify-center gap-1.5 transition-colors"
+                        className="px-3 py-2 bg-[#FFFFFF] border border-[#D6D3CD] hover:bg-[#FAF9F5] text-[#18191B] font-bold rounded-xs flex items-center justify-center gap-1.5 transition-colors"
                       >
                         {copied ? (
                           <>
-                            <CheckCircle2 className="w-3.5 h-3.5 text-verified-green" />
-                            <span className="text-verified-green">{t.copiedText}</span>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#1E7B45]" />
+                            <span className="text-[#1E7B45]">{t.copiedText}</span>
                           </>
                         ) : (
                           <>
                             <Copy className="w-3.5 h-3.5" />
-                            <span>{t.copyEstimateBtn}</span>
+                            <span>Copy BOQ Sheet</span>
                           </>
                         )}
                       </button>
@@ -817,49 +785,47 @@ Estimated via contractavi // STRUCT Chhattisgarh Procurement Exchange`;
                       <button
                         type="button"
                         onClick={() => handleFindSuppliers('All')}
-                        className="px-4 py-2 bg-charcoal hover:bg-raw-umber text-white font-mono text-xs font-bold rounded flex items-center justify-center gap-1.5 transition-colors flex-1"
+                        className="px-4 py-2 bg-[#FAF9F5] hover:bg-[#EAE7E0] border border-[#D6D3CD] text-[#18191B] font-bold rounded-xs flex items-center justify-center gap-1.5 transition-colors flex-1"
                       >
                         <Truck className="w-3.5 h-3.5" />
-                        <span>{t.findSuppliersBtn}</span>
+                        <span>Filter Local Yards</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={handleDispatchRfq}
-                        className="px-3.5 py-2 bg-raw-umber hover:bg-[#724820] text-white font-mono text-xs font-bold rounded flex items-center justify-center gap-1.5 transition-colors"
-                        title="Auto-fill RFQ"
+                        className="px-4 py-2 bg-[#18191B] hover:bg-[#C26E2D] text-[#FAF9F5] font-bold rounded-xs flex items-center justify-center gap-1.5 transition-colors"
                       >
-                        <span>{t.requestRfqBtn}</span>
+                        <span>Dispatch RFQ</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    {/* Reset Button */}
                     <div className="text-center pt-1">
                       <button
                         type="button"
                         onClick={handleReset}
-                        className="text-[11px] font-mono text-charcoal-muted hover:text-charcoal hover:underline inline-flex items-center gap-1"
+                        className="text-[11px] text-[#5C5E62] hover:text-[#18191B] hover:underline inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" />
-                        <span>{t.recalculateBtn}</span>
+                        <span>Recalculate with New Dimensions</span>
                       </button>
                     </div>
                   </div>
-                </article>
+                </div>
               )}
+
             </div>
 
-            {/* 3. FOOTER STATUS BAR */}
-            <footer className="bg-[#FDFBF7] border-t border-cement px-4 py-2 flex items-center justify-between text-[11px] font-mono text-charcoal-muted flex-shrink-0">
-              <span className="truncate">
-                {lang === 'hi' ? 'छत्तीसगढ़ सिविल मानक' : lang === 'hinglish' ? 'Local CG Mandi Rates' : 'Chhattisgarh Civil Matrix'}
-              </span>
-              <span className="flex items-center gap-1 text-verified-green font-semibold flex-shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-verified-green"></span>
-                Rule-based Math (Deterministic)
+            {/* 3. Footer */}
+            <footer className="bg-[#FAF9F5] border-t border-[#D6D3CD] px-4 py-2 flex items-center justify-between text-[11px] font-mono text-[#5C5E62] flex-shrink-0">
+              <span>Chhattisgarh Regional Civil Standards</span>
+              <span className="flex items-center gap-1 text-[#1E7B45] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1E7B45]" />
+                Rule-Based Mathematical Multipliers
               </span>
             </footer>
+
           </div>
         </section>
       )}

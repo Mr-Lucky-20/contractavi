@@ -8,7 +8,8 @@ import {
   ArrowRight,
   GitCompare,
   X,
-  Check,
+  Building,
+  CheckCircle2,
 } from 'lucide-react';
 import VerificationBadge from '../common/VerificationBadge';
 import api from '../../services/api';
@@ -35,6 +36,7 @@ export const VendorCard = ({
     inventory = [],
     verification,
     hasFlashDeal,
+    gstNumber,
   } = vendor;
 
   const [isRatingOpen, setIsRatingOpen] = useState(false);
@@ -47,7 +49,7 @@ export const VendorCard = ({
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
-      maximumFractionDigits: 2,
+      maximumFractionDigits: price < 100 ? 2 : 0,
     }).format(price);
   };
 
@@ -71,103 +73,109 @@ export const VendorCard = ({
   return (
     <article
       aria-labelledby={`vendor-${_id}-name`}
-      className="w-full bg-white border border-cement rounded shadow-card industrial-card animate-fade-slide-up flex flex-col justify-between overflow-hidden"
+      className="w-full bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs flex flex-col justify-between overflow-hidden shadow-xs hover:border-[#18191B] transition-colors"
     >
-      {/* Depot Identity Header */}
-      <header className="p-4 sm:p-5 border-b border-cement bg-[#FDFBF7]">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 bg-[#F2EFE9] border border-cement rounded text-charcoal font-semibold">
-                ID://{_id ? _id.slice(-6).toUpperCase() : '000000'}
+      {/* 1. Industrial Yard Header */}
+      <header className="p-4 bg-[#FAF9F5] border-b border-[#D6D3CD] space-y-2">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap font-mono text-[10px]">
+              <span className="font-bold uppercase tracking-wider px-1.5 py-0.5 bg-[#18191B] text-[#FAF9F5] rounded-xs">
+                REG://CG-{city ? city.slice(0, 3).toUpperCase() : 'YRD'}-{_id ? _id.slice(-4).toUpperCase() : '0000'}
               </span>
 
               {distanceKm !== undefined && (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-raw-umber bg-[#F7F2EB] px-2 py-0.5 border border-[#B48A63]/30 rounded">
-                  <MapPin className="w-3 h-3 text-raw-umber" />
-                  {distanceKm} km
+                <span className="inline-flex items-center gap-1 font-semibold text-[#C26E2D] bg-[#FFFFFF] px-1.5 py-0.5 border border-[#D6D3CD] rounded-xs">
+                  <MapPin className="w-3 h-3 text-[#C26E2D]" />
+                  {distanceKm} km away
                 </span>
               )}
 
               {deliveryVehicleAvailable && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-charcoal-muted bg-[#F2EFE9] px-2 py-0.5 rounded border border-cement">
-                  <Truck className="w-3 h-3 text-charcoal-muted" />
-                  Fleet Available
+                <span className="inline-flex items-center gap-1 text-[#5C5E62] bg-[#FFFFFF] px-1.5 py-0.5 rounded-xs border border-[#D6D3CD]">
+                  <Truck className="w-3 h-3 text-[#5C5E62]" />
+                  Site Transit Fleet
                 </span>
               )}
 
               {hasFlashDeal && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFF4E5] border border-[#FF9800]/40 text-[#E65100] text-[10px] font-mono font-bold uppercase rounded">
-                  <Zap className="w-3 h-3 fill-[#E65100]" />
-                  Flash Deal
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-[#FFF3E0] border border-[#FFB74D] text-[#C26E2D] font-bold uppercase rounded-xs">
+                  <Zap className="w-3 h-3 fill-[#C26E2D]" />
+                  Mandi Deal
+                </span>
+              )}
+
+              {gstNumber && (
+                <span className="text-[#8C8F94] hidden md:inline">
+                  GST: {gstNumber}
                 </span>
               )}
             </div>
 
             <h3
               id={`vendor-${_id}-name`}
-              className="font-headline font-bold text-lg sm:text-xl text-charcoal tracking-tight"
+              className="font-headline font-bold text-base sm:text-lg text-[#18191B] tracking-tight"
             >
               {storeName}
             </h3>
 
-            <address className="text-xs text-charcoal-muted font-mono not-italic">
-              {contactPerson} • {physicalAddress}, {city} ({pincode})
+            <address className="text-xs text-[#5C5E62] font-mono not-italic truncate">
+              {physicalAddress}, {city} ({pincode}) • Contact: {contactPerson}
             </address>
           </div>
 
-          <div className="flex flex-wrap items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-cement/60 w-full sm:w-auto">
+          {/* Rating and Verification Status */}
+          <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-1.5 flex-shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-[#E5E2DC]">
+            <VerificationBadge verification={verification} />
+
             {currentReviewCount > 0 && currentRating > 0 ? (
               <button
                 type="button"
                 onClick={() => setIsRatingOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F9F8F6] border border-cement rounded hover:border-raw-umber transition-colors"
-                title="Click to submit a rating"
+                className="flex items-center gap-1 px-2 py-0.5 bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs hover:border-[#18191B] transition-colors"
+                title="Rate this supplier"
               >
-                <Star className="w-3.5 h-3.5 fill-[#8B5A2B] text-[#8B5A2B]" />
-                <span className="font-headline font-bold text-xs text-charcoal">
+                <Star className="w-3 h-3 fill-[#C26E2D] text-[#C26E2D]" />
+                <span className="font-headline font-bold text-xs text-[#18191B]">
                   {Number(currentRating).toFixed(1)}
                 </span>
-                <span className="text-[10px] font-mono text-charcoal-muted">
-                  ({currentReviewCount} {currentReviewCount === 1 ? 'review' : 'reviews'})
+                <span className="text-[10px] font-mono text-[#5C5E62]">
+                  ({currentReviewCount})
                 </span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setIsRatingOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#F9F8F6] border border-cement rounded hover:border-raw-umber text-charcoal-muted hover:text-charcoal text-[10px] font-mono transition-colors"
-                title="New supplier - be the first to rate"
+                className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs text-[#5C5E62] hover:text-[#18191B] text-[10px] font-mono transition-colors"
               >
-                <Star className="w-3 h-3 text-cement-dark" />
-                <span>New Supplier • Rate</span>
+                <Star className="w-2.5 h-2.5 text-[#8C8F94]" />
+                <span>Rate Depot</span>
               </button>
             )}
-
-            <VerificationBadge verification={verification} />
           </div>
         </div>
 
-        {/* Inline Rating Drawer */}
+        {/* Rating Submission Form Drawer */}
         {isRatingOpen && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleRateSubmit();
             }}
-            className="mt-3 p-3 bg-white border border-cement rounded font-mono text-xs space-y-2"
+            className="p-2.5 bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs font-mono text-xs space-y-2"
           >
             <div className="flex items-center justify-between">
-              <span className="font-bold text-charcoal">Rate this supplier:</span>
+              <span className="font-bold text-[#18191B]">Submit Contractor Review:</span>
               <button
                 type="button"
                 onClick={() => setIsRatingOpen(false)}
-                className="text-charcoal-muted hover:text-charcoal"
+                className="text-[#5C5E62] hover:text-[#18191B]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
@@ -176,30 +184,30 @@ export const VendorCard = ({
                   className="p-1 hover:scale-105 transition-transform"
                 >
                   <Star
-                    className={`w-5 h-5 ${
+                    className={`w-4 h-4 ${
                       star <= selectedScore
-                        ? 'fill-[#8B5A2B] text-[#8B5A2B]'
-                        : 'text-cement-dark'
+                        ? 'fill-[#C26E2D] text-[#C26E2D]'
+                        : 'text-[#D6D3CD]'
                     }`}
                   />
                 </button>
               ))}
-              <span className="font-bold text-xs text-charcoal ml-2">
+              <span className="font-bold text-xs text-[#18191B] ml-2">
                 {selectedScore} / 5 Stars
               </span>
             </div>
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="flex justify-end gap-1.5 pt-1">
               <button
                 type="button"
                 onClick={() => setIsRatingOpen(false)}
-                className="px-2.5 py-1 text-[11px] border border-cement rounded hover:bg-[#F2EFE9] transition-colors"
+                className="px-2 py-0.5 text-[11px] border border-[#D6D3CD] rounded-xs hover:bg-[#F5F4F0]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmittingRating}
-                className="px-3 py-1 text-[11px] bg-charcoal text-white font-bold hover:bg-raw-umber transition-colors rounded"
+                className="px-2.5 py-0.5 text-[11px] bg-[#18191B] text-[#FAF9F5] font-bold rounded-xs hover:bg-[#C26E2D]"
               >
                 {isSubmittingRating ? 'Saving...' : 'Submit Rating'}
               </button>
@@ -208,10 +216,11 @@ export const VendorCard = ({
         )}
       </header>
 
-      {/* Material Inventory Section */}
-      <section aria-label="Stocked Materials and Unit Rates" className="p-3 sm:p-5 flex-1">
-        {/* Mobile View: Semantic Unordered List with Definition Lists */}
-        <ul className="block sm:hidden space-y-2 list-none m-0 p-0 font-mono text-xs">
+      {/* 2. Stocked Materials Rate Ledger Table */}
+      <section aria-label="Stocked Materials and Unit Rates" className="p-3 sm:p-4 flex-1">
+        
+        {/* Mobile View: High density list */}
+        <div className="block sm:hidden space-y-2 font-mono text-xs">
           {inventory.map((item) => {
             const isTarget =
               selectedMaterial &&
@@ -219,79 +228,70 @@ export const VendorCard = ({
               item.materialType.toLowerCase() === selectedMaterial.toLowerCase();
 
             return (
-              <li
+              <div
                 key={item._id || item.materialType}
-                className={`p-3 border border-cement rounded ${
-                  isTarget ? 'bg-[#F7F2EB] border-raw-umber/40' : 'bg-[#FAFAF8]'
+                className={`p-2.5 border rounded-xs ${
+                  isTarget ? 'bg-[#FAF9F5] border-[#18191B]' : 'bg-[#FFFFFF] border-[#E5E2DC]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <strong className="font-bold text-xs text-charcoal uppercase block">
+                    <strong className="font-bold text-xs text-[#18191B] block">
                       {item.materialType}
                     </strong>
-                    <span className="text-[11px] text-charcoal font-medium">
-                      {item.brand}
+                    <span className="text-[11px] text-[#5C5E62]">
+                      {item.brand} {item.spec ? `• ${item.spec}` : ''}
                     </span>
-                    {item.spec && (
-                      <span className="text-[10px] text-charcoal-muted block">
-                        {item.spec}
-                      </span>
-                    )}
                   </div>
-                  <div className="text-right flex-shrink-0">
-                    <span className="font-headline font-bold text-sm text-charcoal block tabular-nums">
+                  <div className="text-right">
+                    <span className="font-bold text-sm text-[#18191B] block tabular-nums">
                       {formatPrice(item.unitPrice)}
                     </span>
-                    <span className="text-[10px] text-charcoal-muted block">
-                      per {item.unit}
-                    </span>
+                    <span className="text-[10px] text-[#5C5E62] block">per {item.unit}</span>
                   </div>
                 </div>
 
-                <dl className="mt-2 pt-1.5 border-t border-cement/60 flex items-center justify-between text-[10px] m-0">
-                  <dd
-                    className={`px-2 py-0.5 uppercase font-medium border rounded m-0 ${
+                <div className="mt-1.5 pt-1.5 border-t border-[#E5E2DC] flex items-center justify-between text-[10px]">
+                  <span
+                    className={`px-1.5 py-0.5 uppercase font-semibold border rounded-xs ${
                       item.stockStatus === 'In Stock'
-                        ? 'bg-[#EDF7ED] border-[#2E7D32]/30 text-[#2E7D32]'
+                        ? 'bg-[#E8F5E9] border-[#A5D6A7] text-[#1E7B45]'
                         : item.stockStatus === 'Limited Stock'
-                        ? 'bg-[#FFF4E5] border-[#FF9800]/40 text-[#E65100]'
-                        : 'bg-[#FDEDED] border-[#C62828]/30 text-[#C62828]'
+                        ? 'bg-[#FFF3E0] border-[#FFCC80] text-[#E65100]'
+                        : 'bg-[#FFEBEE] border-[#EF9A9A] text-[#BA2525]'
                     }`}
                   >
                     {item.stockStatus}
-                  </dd>
+                  </span>
 
-                  <dd className="m-0">
-                    {item.flashDeal?.active ? (
-                      <span className="font-bold text-raw-umber">
-                        -{item.flashDeal.discountPercent}% OFF
-                      </span>
-                    ) : (
-                      <span className="text-charcoal-muted">
-                        Min Order: {item.minOrderQty || 1}
-                      </span>
-                    )}
-                  </dd>
-                </dl>
-              </li>
+                  {item.flashDeal?.active ? (
+                    <span className="font-bold text-[#C26E2D]">
+                      -{item.flashDeal.discountPercent}% Mandi Deal
+                    </span>
+                  ) : (
+                    <span className="text-[#5C5E62]">
+                      Min: {item.minOrderQty || 1} {item.unit}
+                    </span>
+                  )}
+                </div>
+              </div>
             );
           })}
-        </ul>
+        </div>
 
-        {/* Desktop View: Semantic Data Table */}
-        <div className="hidden sm:block border border-cement rounded overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#F2EFE9] border-b border-cement font-mono text-[11px] text-charcoal-muted uppercase">
+        {/* Desktop View: Structural Tabular Data Sheet */}
+        <div className="hidden sm:block border border-[#D6D3CD] rounded-xs overflow-hidden">
+          <table className="w-full text-left font-mono text-xs">
+            <thead className="bg-[#FAF9F5] border-b border-[#D6D3CD] text-[10px] uppercase text-[#5C5E62]">
               <tr>
-                <th scope="col" className="py-2.5 px-3 font-semibold">Material</th>
-                <th scope="col" className="py-2.5 px-3 font-semibold">Brand & Spec</th>
-                <th scope="col" className="py-2.5 px-3 font-semibold">Unit Rate</th>
-                <th scope="col" className="py-2.5 px-3 font-semibold">Stock</th>
-                <th scope="col" className="py-2.5 px-3 font-semibold text-right">Offer</th>
+                <th scope="col" className="py-2 px-3 font-semibold">Material</th>
+                <th scope="col" className="py-2 px-3 font-semibold">Brand & Specification</th>
+                <th scope="col" className="py-2 px-3 font-semibold">Unit Rate</th>
+                <th scope="col" className="py-2 px-3 font-semibold">Stock Status</th>
+                <th scope="col" className="py-2 px-3 font-semibold text-right">Offer</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-cement font-mono">
+            <tbody className="divide-y divide-[#E5E2DC]">
               {inventory.map((item) => {
                 const isTarget =
                   selectedMaterial &&
@@ -301,48 +301,46 @@ export const VendorCard = ({
                 return (
                   <tr
                     key={item._id || item.materialType}
-                    className={`hover:bg-[#FDFBF7] transition-colors ${
-                      isTarget ? 'bg-[#F7F2EB]' : ''
+                    className={`hover:bg-[#FAF9F5] transition-colors ${
+                      isTarget ? 'bg-[#FAF9F5] font-semibold' : ''
                     }`}
                   >
-                    <td className="py-2 px-3 font-bold text-charcoal whitespace-nowrap">
+                    <td className="py-2 px-3 font-bold text-[#18191B] whitespace-nowrap">
                       {item.materialType}
                     </td>
-                    <td className="py-2 px-3 text-charcoal">
-                      <div className="font-semibold">{item.brand}</div>
-                      <div className="text-[11px] text-charcoal-muted">{item.spec}</div>
+                    <td className="py-2 px-3 text-[#18191B]">
+                      <div>{item.brand}</div>
+                      <div className="text-[10px] text-[#5C5E62]">{item.spec}</div>
                     </td>
                     <td className="py-2 px-3 whitespace-nowrap">
-                      <span className="font-headline font-bold text-sm text-charcoal tabular-nums">
+                      <span className="font-bold text-sm text-[#18191B] tabular-nums">
                         {formatPrice(item.unitPrice)}
                       </span>
-                      <span className="text-[10px] text-charcoal-muted block">
-                        per {item.unit}
-                      </span>
+                      <span className="text-[10px] text-[#5C5E62] block">per {item.unit}</span>
                     </td>
                     <td className="py-2 px-3 whitespace-nowrap">
                       <span
-                        className={`inline-block px-2 py-0.5 text-[10px] uppercase font-semibold border rounded ${
+                        className={`inline-block px-1.5 py-0.5 text-[10px] uppercase font-semibold border rounded-xs ${
                           item.stockStatus === 'In Stock'
-                            ? 'bg-[#EDF7ED] border-[#2E7D32]/30 text-[#2E7D32]'
+                            ? 'bg-[#E8F5E9] border-[#A5D6A7] text-[#1E7B45]'
                             : item.stockStatus === 'Limited Stock'
-                            ? 'bg-[#FFF4E5] border-[#FF9800]/40 text-[#E65100]'
-                            : 'bg-[#FDEDED] border-[#C62828]/30 text-[#C62828]'
+                            ? 'bg-[#FFF3E0] border-[#FFCC80] text-[#E65100]'
+                            : 'bg-[#FFEBEE] border-[#EF9A9A] text-[#BA2525]'
                         }`}
                       >
                         {item.stockStatus}
                       </span>
-                      <span className="text-[10px] text-charcoal-muted block mt-0.5">
+                      <span className="text-[10px] text-[#5C5E62] block mt-0.5">
                         Min: {item.minOrderQty || 1}
                       </span>
                     </td>
                     <td className="py-2 px-3 text-right whitespace-nowrap">
                       {item.flashDeal?.active ? (
-                        <span className="inline-block px-2 py-0.5 bg-[#8B5A2B] text-white text-[10px] font-bold rounded">
+                        <span className="inline-block px-1.5 py-0.5 bg-[#C26E2D] text-white text-[10px] font-bold rounded-xs">
                           -{item.flashDeal.discountPercent}% DEAL
                         </span>
                       ) : (
-                        <span className="text-charcoal-muted text-[11px]">—</span>
+                        <span className="text-[#8C8F94] text-[11px]">—</span>
                       )}
                     </td>
                   </tr>
@@ -353,36 +351,36 @@ export const VendorCard = ({
         </div>
       </section>
 
-      {/* Card Action Footer */}
-      <footer className="p-3 sm:p-4 bg-[#FDFBF7] border-t border-cement flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-        <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
+      {/* 3. Card Action Footer */}
+      <footer className="p-3 sm:p-4 bg-[#FAF9F5] border-t border-[#D6D3CD] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 font-mono">
+        <div className="flex items-center gap-2">
           <a
             href={`tel:${contact}`}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal transition-colors interactive-button shadow-xs truncate"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] border border-[#D6D3CD] hover:border-[#18191B] text-[#18191B] text-xs font-semibold rounded-xs transition-colors"
             title="Direct Phone Call"
           >
-            <Phone className="w-3.5 h-3.5 text-raw-umber flex-shrink-0" />
-            <span className="font-semibold text-[11px] sm:text-xs truncate">{contact}</span>
+            <Phone className="w-3.5 h-3.5 text-[#C26E2D] flex-shrink-0" />
+            <span>Call: {contact}</span>
           </a>
 
           <button
             type="button"
             onClick={() => onOpenCompare(vendor)}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 bg-white border border-cement text-charcoal font-mono text-xs rounded hover:border-charcoal hover:bg-[#F2EFE9] transition-colors interactive-button shadow-xs"
-            title="Compare rates with neighboring depots"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] border border-[#D6D3CD] hover:border-[#18191B] text-[#18191B] text-xs font-semibold rounded-xs transition-colors"
+            title="Compare depot rates"
           >
-            <GitCompare className="w-3.5 h-3.5 text-charcoal-muted flex-shrink-0" />
-            <span className="text-xs">Compare</span>
+            <GitCompare className="w-3.5 h-3.5 text-[#5C5E62] flex-shrink-0" />
+            <span>Compare</span>
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => onOpenRfq(vendor)}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 bg-charcoal text-[#F9F8F6] border border-charcoal font-mono text-xs uppercase tracking-wider font-semibold rounded hover:bg-raw-umber hover:border-raw-umber transition-all interactive-button shadow-xs group"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#18191B] hover:bg-[#C26E2D] text-[#FAF9F5] text-xs font-bold uppercase tracking-wider rounded-xs transition-colors"
         >
-          <span>Request RFQ</span>
-          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+          <span>Dispatch Site RFQ</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </footer>
     </article>

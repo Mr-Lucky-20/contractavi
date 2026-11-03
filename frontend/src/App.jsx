@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Header from './components/layout/Header';
-import MandiTicker from './components/layout/MandiTicker';
 import LocationFallback from './components/common/LocationFallback';
 import GeolocationModal from './components/common/GeolocationModal';
-import ExchangeHero from './components/marketplace/ExchangeHero';
+import IndustrialTerminalHub from './components/marketplace/IndustrialTerminalHub';
 import FilterBar from './components/marketplace/FilterBar';
 import VendorCard from './components/marketplace/VendorCard';
 import MaterialCompareMatrix from './components/marketplace/MaterialCompareMatrix';
@@ -93,18 +92,16 @@ export function AppContent() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-bg-base text-charcoal font-body flex flex-col w-full max-w-full overflow-x-hidden">
-      {/* 1. Live Mandi Spot Rate Terminal Ribbon */}
-      <MandiTicker
-        onSelectMaterial={(materialKey) => {
-          setActiveView('marketplace');
-          setSelectedMaterial(materialKey);
-          scrollToRegistry();
-        }}
-      />
+  const handleSelectMaterialFromTerminal = (materialKey) => {
+    setActiveView('marketplace');
+    setSelectedMaterial(materialKey);
+    scrollToRegistry();
+  };
 
-      {/* 2. Universal Blueprint Header */}
+  return (
+    <div className="min-h-screen bg-[#F5F4F0] text-[#18191B] font-body flex flex-col w-full max-w-full overflow-x-hidden">
+      
+      {/* 1. Universal Industrial Header */}
       <Header
         activeView={activeView}
         setActiveView={(view) => {
@@ -118,21 +115,22 @@ export function AppContent() {
         onOpenEstimator={() => setIsEstimatorOpen(true)}
       />
 
-      {/* 3. Geolocation Fallback Bar */}
+      {/* 2. Geolocation Corridor Strip */}
       {activeView === 'marketplace' && <LocationFallback />}
 
-      {/* 4. MAIN VIEW CONTENT */}
+      {/* 3. MAIN WORKSPACE VIEW */}
       <main className="flex-1 pb-16">
         {activeView === 'marketplace' ? (
           <div>
-            {/* Enterprise B2B Command Hero */}
-            <ExchangeHero
+            {/* Real Industrial Terminal Command Hub (Anti-AI Asymmetric Layout) */}
+            <IndustrialTerminalHub
               onOpenEstimator={() => setIsEstimatorOpen(true)}
               onOpenCompare={() => setIsCompareOpen(true)}
+              onSelectMaterial={handleSelectMaterialFromTerminal}
               onScrollToRegistry={scrollToRegistry}
             />
 
-            {/* Filter & Sorting Bar */}
+            {/* Filter & Sorting Toolbar */}
             <div id="marketplace-registry">
               <FilterBar
                 selectedMaterial={selectedMaterial}
@@ -149,9 +147,10 @@ export function AppContent() {
 
             {/* Content Container */}
             <section aria-label="Marketplace Suppliers" className="max-w-7xl mx-auto px-3 sm:px-6 pt-5 w-full min-w-0">
+              
               {/* Error Notice */}
               {error && (
-                <div className="p-3.5 mb-6 bg-[#FDEDED] border border-[#C62828]/30 text-[#C62828] font-mono text-xs flex items-start gap-3 rounded shadow-xs">
+                <div className="p-3 mb-5 bg-[#FFEBEE] border border-[#EF9A9A] text-[#BA2525] font-mono text-xs flex items-start gap-3 rounded-xs">
                   <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <span className="font-bold uppercase tracking-wider block">
@@ -161,7 +160,7 @@ export function AppContent() {
                     <button
                       type="button"
                       onClick={fetchVendors}
-                      className="px-2.5 py-1 bg-white border border-[#C62828]/40 text-[#C62828] font-bold text-[11px] hover:bg-[#FDEDED] mt-2 inline-flex items-center gap-1 rounded transition-colors"
+                      className="px-2 py-0.5 bg-[#FFFFFF] border border-[#EF9A9A] text-[#BA2525] font-bold text-[11px] hover:bg-[#FFEBEE] mt-1 inline-flex items-center gap-1 rounded-xs transition-colors"
                     >
                       <RefreshCw className="w-3 h-3" />
                       <span>Retry Connection</span>
@@ -170,39 +169,36 @@ export function AppContent() {
                 </div>
               )}
 
-              {/* Loading Skeleton */}
+              {/* Loading State */}
               {loading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-10" aria-label="Loading suppliers">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 py-8" aria-label="Loading suppliers">
                   {[1, 2, 3, 4].map((n) => (
                     <div
                       key={n}
-                      className="bg-white border border-cement p-6 space-y-4 rounded shadow-card"
+                      className="bg-[#FFFFFF] border border-[#D6D3CD] p-5 space-y-3 rounded-xs"
                     >
-                      <div className="flex justify-between items-center">
-                        <div className="h-4 w-32 rounded animate-shimmer"></div>
-                        <div className="h-4 w-24 rounded animate-shimmer"></div>
-                      </div>
-                      <div className="h-6 w-3/4 rounded animate-shimmer"></div>
-                      <div className="h-24 w-full rounded animate-shimmer"></div>
-                      <div className="h-8 w-full rounded animate-shimmer"></div>
+                      <div className="h-4 w-32 bg-[#E5E2DC] rounded-xs animate-pulse"></div>
+                      <div className="h-6 w-3/4 bg-[#E5E2DC] rounded-xs animate-pulse"></div>
+                      <div className="h-20 w-full bg-[#FAF9F5] border border-[#E5E2DC] rounded-xs"></div>
+                      <div className="h-8 w-full bg-[#E5E2DC] rounded-xs animate-pulse"></div>
                     </div>
                   ))}
                 </div>
               ) : vendors.length === 0 ? (
                 /* Empty state */
-                <article aria-label="No suppliers found" className="bg-white border border-cement p-8 sm:p-12 text-center space-y-4 my-8 rounded shadow-card">
-                  <div className="w-12 h-12 bg-[#F2EFE9] border border-cement flex items-center justify-center mx-auto text-charcoal-muted rounded shadow-xs">
-                    <Layers className="w-6 h-6 text-raw-umber" />
+                <article aria-label="No suppliers found" className="bg-[#FFFFFF] border border-[#D6D3CD] p-8 sm:p-12 text-center space-y-4 my-8 rounded-xs font-mono">
+                  <div className="w-12 h-12 bg-[#FAF9F5] border border-[#D6D3CD] flex items-center justify-center mx-auto text-[#5C5E62] rounded-xs">
+                    <Layers className="w-6 h-6 text-[#C26E2D]" />
                   </div>
-                  <h3 className="font-headline font-bold text-xl text-charcoal">
-                    No Registered Suppliers Within {selectedRadius} km
+                  <h3 className="font-headline font-bold text-lg sm:text-xl text-[#18191B]">
+                    No Yard Depots Located Within {selectedRadius} km
                   </h3>
-                  <p className="text-xs text-charcoal-muted font-mono max-w-md mx-auto">
-                    We could not locate any active construction suppliers stocking{' '}
-                    <span className="font-bold text-charcoal">{selectedMaterial}</span> in your
-                    chosen perimeter. Try expanding the operational search radius or resetting filters.
+                  <p className="text-xs text-[#5C5E62] max-w-md mx-auto leading-relaxed">
+                    No active building material suppliers stocking{' '}
+                    <strong className="text-[#18191B]">{selectedMaterial}</strong> were found in your
+                    selected perimeter. Expand radius or reset filters.
                   </p>
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 font-mono text-xs">
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs">
                     <button
                       type="button"
                       onClick={() => {
@@ -210,7 +206,7 @@ export function AppContent() {
                         setSelectedMaterial('All');
                         setSearchQuery('');
                       }}
-                      className="w-full sm:w-auto px-4 py-2 bg-charcoal text-white uppercase tracking-wider font-bold hover:bg-raw-umber transition-colors rounded shadow-xs"
+                      className="w-full sm:w-auto px-4 py-2 bg-[#18191B] text-[#FAF9F5] uppercase tracking-wider font-bold hover:bg-[#C26E2D] rounded-xs transition-colors"
                     >
                       Expand Radius to 100 km
                     </button>
@@ -220,15 +216,15 @@ export function AppContent() {
                         setSelectedMaterial('All');
                         setSearchQuery('');
                       }}
-                      className="w-full sm:w-auto px-4 py-2 bg-white border border-cement text-charcoal uppercase hover:bg-[#F2EFE9] transition-colors rounded shadow-xs"
+                      className="w-full sm:w-auto px-4 py-2 bg-[#FFFFFF] border border-[#D6D3CD] text-[#18191B] uppercase hover:bg-[#FAF9F5] rounded-xs transition-colors font-semibold"
                     >
                       Reset Filters
                     </button>
                   </div>
                 </article>
               ) : (
-                /* Asymmetric Blueprint Grid */
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0">
+                /* Authentic Industrial Depot Registry Grid */
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 w-full min-w-0">
                   {vendors.map((vendor) => (
                     <VendorCard
                       key={vendor._id}
@@ -247,28 +243,28 @@ export function AppContent() {
             </section>
           </div>
         ) : (
-          /* SUPPLIER PORTAL VIEW */
+          /* SUPPLIER YARD PORTAL VIEW */
           <div>
             {isAuthenticated ? (
               <OwnerInventoryView onSwitchToMarketplace={() => setActiveView('marketplace')} />
             ) : (
-              <article aria-label="Supplier Portal Sign-in" className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
-                <div className="w-12 h-12 bg-white border border-cement flex items-center justify-center mx-auto rounded shadow-xs">
-                  <Building className="w-6 h-6 text-raw-umber" />
+              <article aria-label="Supplier Portal Sign-in" className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4 font-mono">
+                <div className="w-12 h-12 bg-[#FFFFFF] border border-[#D6D3CD] flex items-center justify-center mx-auto rounded-xs">
+                  <Building className="w-6 h-6 text-[#C26E2D]" />
                 </div>
-                <h2 className="font-headline font-bold text-2xl text-charcoal">
-                  Construction Supplier Hub Access
+                <h2 className="font-headline font-bold text-xl sm:text-2xl text-[#18191B]">
+                  Supplier Yard Registry Portal
                 </h2>
-                <p className="text-xs font-mono text-charcoal-muted max-w-md mx-auto">
-                  Sign in to your registered supplier account to overwrite daily prices for core materials, synchronize time verification stamps, and receive direct contractor RFQs.
+                <p className="text-xs text-[#5C5E62] max-w-md mx-auto leading-relaxed">
+                  Sign in to your registered yard manager account to update daily material spot rates, manage inventory stock status, and respond to contractor RFQs.
                 </p>
-                <div className="pt-4">
+                <div className="pt-2">
                   <button
                     type="button"
                     onClick={() => setIsAuthModalOpen(true)}
-                    className="px-5 py-2.5 bg-charcoal text-white font-mono text-xs uppercase tracking-wider font-bold hover:bg-raw-umber inline-flex items-center gap-2 rounded shadow-xs transition-all"
+                    className="px-5 py-2.5 bg-[#18191B] hover:bg-[#C26E2D] text-[#FAF9F5] text-xs uppercase tracking-wider font-bold inline-flex items-center gap-2 rounded-xs transition-colors"
                   >
-                    <span>Sign In as Supplier</span>
+                    <span>Sign In to Yard Desk</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -278,18 +274,18 @@ export function AppContent() {
         )}
       </main>
 
-      {/* Blueprint Footer */}
-      <footer className="bg-[#FDFBF7] border-t border-cement py-5 px-4 text-xs font-mono text-charcoal-muted mt-auto">
+      {/* Industrial Footer */}
+      <footer className="bg-[#FAF9F5] border-t border-[#D6D3CD] py-5 px-4 text-xs font-mono text-[#5C5E62] mt-auto">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-            <span className="font-bold text-charcoal">STRUCT // CHHATTISGARH</span>
+            <span className="font-bold text-[#18191B]">STRUCT // CHHATTISGARH</span>
             <span>•</span>
-            <span>Hyperlocal Steel, Cement & Aggregate Procurement</span>
+            <span>Heavy Civil Construction & Industrial Materials Procurement Network</span>
           </div>
           <div className="flex flex-wrap items-center justify-center md:justify-end gap-2 text-[11px]">
-            <span>BILASPUR • RAIPUR • BHILAI • KORBA</span>
+            <span>BHILAI • RAIPUR • BILASPUR • KORBA • RAIGARH</span>
             <span>•</span>
-            <span>SECURE B2B PROCUREMENT</span>
+            <span>IS 456 & CPWD BENCHMARK</span>
           </div>
         </div>
       </footer>
@@ -307,7 +303,7 @@ export function AppContent() {
         }}
       />
 
-      {/* Multilingual Civil Construction Material Estimator Chatbot */}
+      {/* Civil Construction Material BOQ Calculator */}
       <MaterialEstimatorChatbot
         isOpen={isEstimatorOpen}
         onToggle={setIsEstimatorOpen}

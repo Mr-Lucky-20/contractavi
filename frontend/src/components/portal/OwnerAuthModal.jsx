@@ -74,28 +74,28 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-charcoal/50 backdrop-blur-[3px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18191B]/60"
     >
-      <div className="relative w-full max-w-md bg-[#FFFFFF] border border-cement rounded shadow-modal p-5 sm:p-6 text-charcoal max-h-[92vh] overflow-y-auto animate-scale-fade-in">
+      <div className="relative w-full max-w-md bg-[#FFFFFF] border border-[#D6D3CD] rounded-xs shadow-lg p-5 sm:p-6 text-[#18191B] max-h-[92vh] overflow-y-auto">
         {/* Header */}
-        <header className="flex items-center justify-between pb-3 border-b border-cement mb-4">
+        <header className="flex items-center justify-between pb-3 border-b border-[#D6D3CD] mb-4 font-mono">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-[#F7F2EB] border border-[#B48A63]/30 rounded text-raw-umber">
-              <Building className="w-5 h-5" />
+            <div className="w-8 h-8 bg-[#18191B] rounded-xs flex items-center justify-center text-[#C26E2D]">
+              <Building className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="auth-modal-title" className="font-headline font-bold text-lg text-charcoal">
-                Supplier Portal
+              <h2 id="auth-modal-title" className="font-headline font-bold text-base sm:text-lg text-[#18191B]">
+                Supplier Yard Portal
               </h2>
-              <span className="font-mono text-[10px] text-charcoal-muted uppercase tracking-wider">
-                Vendor Account Management
+              <span className="text-[10px] text-[#5C5E62] uppercase tracking-wider">
+                Direct Yard Inventory Management
               </span>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 border border-cement rounded text-charcoal-muted hover:text-charcoal hover:bg-[#F2EFE9] transition-colors"
+            className="p-1 border border-[#D6D3CD] rounded-xs text-[#5C5E62] hover:text-[#18191B] hover:bg-[#FAF9F5] transition-colors"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
@@ -105,7 +105,7 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
         {/* Tab switch */}
         <nav
           aria-label="Authentication Mode"
-          className="grid grid-cols-2 border border-cement p-0.5 rounded bg-[#F2EFE9] mb-4 font-mono text-xs"
+          className="grid grid-cols-2 border border-[#D6D3CD] p-0.5 rounded-xs bg-[#FAF9F5] mb-4 font-mono text-xs"
         >
           <button
             type="button"
@@ -114,8 +114,8 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
               setAuthError(null);
               setFieldErrors({});
             }}
-            className={`py-1.5 uppercase font-bold rounded transition-all ${
-              mode === 'login' ? 'bg-charcoal text-white shadow-sm' : 'text-charcoal hover:bg-white/60'
+            className={`py-1.5 uppercase font-bold rounded-xs transition-colors ${
+              mode === 'login' ? 'bg-[#18191B] text-[#FAF9F5]' : 'text-[#5C5E62] hover:text-[#18191B]'
             }`}
           >
             Supplier Login
@@ -127,8 +127,8 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
               setAuthError(null);
               setFieldErrors({});
             }}
-            className={`py-1.5 uppercase font-bold rounded transition-all ${
-              mode === 'register' ? 'bg-charcoal text-white shadow-sm' : 'text-charcoal hover:bg-white/60'
+            className={`py-1.5 uppercase font-bold rounded-xs transition-colors ${
+              mode === 'register' ? 'bg-[#18191B] text-[#FAF9F5]' : 'text-[#5C5E62] hover:text-[#18191B]'
             }`}
           >
             Register Yard
@@ -137,7 +137,7 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
 
         {/* Error Callout */}
         {authError && (
-          <div className="p-2.5 mb-3 bg-[#FDEDED] border border-[#C62828]/30 rounded text-[#C62828] text-xs font-mono flex items-center gap-2">
+          <div className="p-2.5 mb-3 bg-[#FFEBEE] border border-[#EF9A9A] rounded-xs text-[#BA2525] text-xs font-mono flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{authError}</span>
           </div>
@@ -145,49 +145,49 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
 
         {/* Mode: LOGIN */}
         {mode === 'login' && (
-          <form onSubmit={handleLogin} className="space-y-3.5 font-mono text-xs">
+          <form onSubmit={handleLogin} className="space-y-3 font-mono text-xs">
             {/* Demo credentials tip */}
-            <aside aria-label="Demo Supplier Credentials" className="p-3 bg-[#F7F2EB] border border-[#B48A63]/30 rounded text-[11px] text-charcoal">
-              <span className="font-bold text-raw-umber uppercase block mb-1">
-                Demo Supplier Accounts:
+            <aside aria-label="Demo Supplier Credentials" className="p-3 bg-[#FAF9F5] border border-[#D6D3CD] rounded-xs text-[11px] text-[#5C5E62]">
+              <span className="font-bold text-[#18191B] uppercase block mb-1">
+                Demo Yard Credentials:
               </span>
-              <div>Email: <span className="font-bold">bhilai.steel@example.com</span></div>
-              <div>Password: <span className="font-bold">password123</span></div>
-              <div className="text-[10px] text-charcoal-muted mt-1">
-                (Or try <span className="font-semibold">mahanadi.materials@example.com</span> / <span className="font-semibold">password123</span>)
+              <div>Email: <strong className="text-[#18191B]">bhilai.steel@example.com</strong></div>
+              <div>Password: <strong className="text-[#18191B]">password123</strong></div>
+              <div className="text-[10px] text-[#8C8F94] mt-1">
+                (Or: mahanadi.materials@example.com / password123)
               </div>
             </aside>
 
             <fieldset className="border-0 p-0 m-0 space-y-3">
               <legend className="sr-only">Supplier Login Credentials</legend>
               <div>
-                <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
-                  Registered Supplier Email
+                <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
+                  Registered Depot Email
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-charcoal-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-[#8C8F94] absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    className="w-full pl-8 pr-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal focus:ring-1 focus:ring-charcoal"
+                    className="w-full pl-8 pr-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
+                <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
                   Account Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-charcoal-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#8C8F94] absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
                     required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    className="w-full pl-8 pr-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal focus:ring-1 focus:ring-charcoal"
+                    className="w-full pl-8 pr-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                   />
                 </div>
               </div>
@@ -197,9 +197,9 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2 bg-charcoal text-white uppercase tracking-wider font-bold rounded hover:bg-raw-umber transition-all disabled:opacity-50 shadow-sm"
+                className="w-full py-2 bg-[#18191B] hover:bg-[#C26E2D] text-[#FAF9F5] uppercase tracking-wider font-bold rounded-xs transition-colors disabled:opacity-50"
               >
-                {loading ? 'Authenticating...' : 'Sign In To Supplier Hub'}
+                {loading ? 'Authenticating...' : 'Sign In To Supplier Yard'}
               </button>
             </div>
           </form>
@@ -212,23 +212,23 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
               <legend className="sr-only">Supplier Yard Registration Details</legend>
 
               <div>
-                <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
-                  Business / Store Name *
+                <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
+                  Yard Depot / Firm Name *
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Vardhman Steel & Building Depot"
+                  placeholder="e.g. Raipur Steel & Aggregate Depot"
                   value={regData.storeName}
                   onChange={(e) => setRegData({ ...regData, storeName: e.target.value })}
-                  className="w-full px-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal"
+                  className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
-                    Contact Person *
+                  <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
+                    Yard Manager Name *
                   </label>
                   <input
                     type="text"
@@ -236,11 +236,11 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
                     placeholder="Manager Name"
                     value={regData.contactPerson}
                     onChange={(e) => setRegData({ ...regData, contactPerson: e.target.value })}
-                    className="w-full px-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal"
+                    className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
+                  <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
                     Mobile Number *
                   </label>
                   <input
@@ -252,12 +252,12 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
                       setRegData({ ...regData, contact: e.target.value });
                       if (fieldErrors.contact) setFieldErrors((p) => ({ ...p, contact: null }));
                     }}
-                    className={`w-full px-2.5 py-1.5 border rounded bg-white focus:outline-none ${
-                      fieldErrors.contact ? 'border-alert-stale bg-red-50/20' : 'border-cement focus:border-charcoal'
+                    className={`w-full px-2.5 py-1.5 border rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none ${
+                      fieldErrors.contact ? 'border-[#EF9A9A] bg-red-50/20' : 'border-[#D6D3CD] focus:border-[#18191B]'
                     }`}
                   />
                   {fieldErrors.contact && (
-                    <p className="text-[10px] text-alert-stale mt-1 font-semibold">
+                    <p className="text-[10px] text-[#BA2525] mt-1 font-semibold">
                       {fieldErrors.contact}
                     </p>
                   )}
@@ -266,45 +266,45 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
+                  <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
                     Login Email *
                   </label>
                   <input
                     type="email"
                     required
-                    placeholder="store@domain.com"
+                    placeholder="depot@domain.com"
                     value={regData.email}
                     onChange={(e) => {
                       setRegData({ ...regData, email: e.target.value });
                       if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: null }));
                     }}
-                    className={`w-full px-2.5 py-1.5 border rounded bg-white focus:outline-none ${
-                      fieldErrors.email ? 'border-alert-stale bg-red-50/20' : 'border-cement focus:border-charcoal'
+                    className={`w-full px-2.5 py-1.5 border rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none ${
+                      fieldErrors.email ? 'border-[#EF9A9A] bg-red-50/20' : 'border-[#D6D3CD] focus:border-[#18191B]'
                     }`}
                   />
                   {fieldErrors.email && (
-                    <p className="text-[10px] text-alert-stale mt-1 font-semibold">
+                    <p className="text-[10px] text-[#BA2525] mt-1 font-semibold">
                       {fieldErrors.email}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
+                  <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
                     Password *
                   </label>
                   <input
                     type="password"
                     required
-                    placeholder="Min 6 chars"
+                    placeholder="Min 6 characters"
                     value={regData.password}
                     onChange={(e) => setRegData({ ...regData, password: e.target.value })}
-                    className="w-full px-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal"
+                    className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
+                <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
                   Physical Yard Address *
                 </label>
                 <input
@@ -313,13 +313,13 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
                   placeholder="Plot/Gala Number, Road, Industrial Area"
                   value={regData.physicalAddress}
                   onChange={(e) => setRegData({ ...regData, physicalAddress: e.target.value })}
-                  className="w-full px-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal"
+                  className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
+                  <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
                     City *
                   </label>
                   <input
@@ -327,11 +327,11 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
                     required
                     value={regData.city}
                     onChange={(e) => setRegData({ ...regData, city: e.target.value })}
-                    className="w-full px-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal"
+                    className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
+                  <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
                     Pincode *
                   </label>
                   <input
@@ -339,15 +339,15 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
                     required
                     value={regData.pincode}
                     onChange={(e) => setRegData({ ...regData, pincode: e.target.value })}
-                    className="w-full px-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal"
+                    className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
-                    Operational Radius (km)
+                  <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
+                    Corridor Radius (km)
                   </label>
                   <input
                     type="number"
@@ -355,19 +355,19 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
                     max="150"
                     value={regData.operationalRadiusKm}
                     onChange={(e) => setRegData({ ...regData, operationalRadiusKm: Number(e.target.value) })}
-                    className="w-full px-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal"
+                    className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-charcoal-muted mb-1 uppercase text-[10px] font-semibold">
-                    GST Identification (Optional)
+                  <label className="block text-[#5C5E62] mb-1 uppercase text-[10px] font-bold">
+                    GST Number (Optional)
                   </label>
                   <input
                     type="text"
                     placeholder="22AAAAA0000A1Z5"
                     value={regData.gstNumber}
                     onChange={(e) => setRegData({ ...regData, gstNumber: e.target.value })}
-                    className="w-full px-2.5 py-1.5 border border-cement rounded bg-white focus:outline-none focus:border-charcoal"
+                    className="w-full px-2.5 py-1.5 border border-[#D6D3CD] rounded-xs bg-[#FFFFFF] text-[#18191B] focus:outline-none focus:border-[#18191B]"
                   />
                 </div>
               </div>
@@ -377,17 +377,17 @@ export const OwnerAuthModal = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2 bg-[#8B5A2B] text-white uppercase tracking-wider font-bold rounded hover:bg-[#724921] transition-all disabled:opacity-50 shadow-sm"
+                className="w-full py-2 bg-[#18191B] hover:bg-[#C26E2D] text-[#FAF9F5] uppercase tracking-wider font-bold rounded-xs transition-colors disabled:opacity-50"
               >
-                {loading ? 'Creating Account...' : 'Complete Yard Registration'}
+                {loading ? 'Registering Yard...' : 'Complete Depot Registration'}
               </button>
             </div>
           </form>
         )}
 
-        <footer className="mt-4 pt-3 border-t border-cement flex items-center gap-2 text-[10px] font-mono text-charcoal-muted">
-          <ShieldCheck className="w-4 h-4 text-[#2E7D32]" />
-          <span>Secure login for verified building material suppliers.</span>
+        <footer className="mt-4 pt-3 border-t border-[#D6D3CD] flex items-center gap-2 text-[10px] font-mono text-[#5C5E62]">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#1E7B45]" />
+          <span>Chhattisgarh Registered Civil Suppliers Network</span>
         </footer>
       </div>
     </section>

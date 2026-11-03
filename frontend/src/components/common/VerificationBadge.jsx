@@ -9,21 +9,21 @@ export const VerificationBadge = ({ verification, className = '' }) => {
   if (isStale) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FDEDED] border border-[#C62828]/30 text-[#C62828] text-xs font-mono font-medium rounded ${className}`}
-        title="Supplier has not synchronized daily rates within the past 24 hours. Call to verify quotes before site dispatch."
+        className={`inline-flex items-center gap-1 px-2 py-0.5 bg-[#FFEBEE] border border-[#EF9A9A] text-[#BA2525] text-[11px] font-mono font-medium rounded-xs ${className}`}
+        title="Rates not updated in past 24 hours. Call depot manager to confirm spot quotes."
       >
-        <AlertTriangle className="w-3.5 h-3.5 text-[#C62828] flex-shrink-0" />
-        <span className="tracking-tight">{badgeText || `Prices last updated ${daysAgo || 1} days ago`}</span>
+        <AlertTriangle className="w-3 h-3 text-[#BA2525] flex-shrink-0" />
+        <span className="tracking-tight">{badgeText || `Stale (${daysAgo || 1}d ago)`}</span>
       </span>
     );
   }
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#EDF7ED] border border-[#2E7D32]/30 text-[#2E7D32] text-xs font-mono font-medium rounded ${className}`}
-      title="Daily prices verified and synchronized by certified material supplier within last 24 hours."
+      className={`inline-flex items-center gap-1 px-2 py-0.5 bg-[#E8F5E9] border border-[#A5D6A7] text-[#1E7B45] text-[11px] font-mono font-medium rounded-xs ${className}`}
+      title="Daily prices verified and synchronized by depot within past 24 hours."
     >
-      <ShieldCheck className="w-3.5 h-3.5 text-[#2E7D32] flex-shrink-0" />
+      <ShieldCheck className="w-3 h-3 text-[#1E7B45] flex-shrink-0" />
       <span className="tracking-tight">{badgeText}</span>
     </span>
   );

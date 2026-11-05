@@ -11,6 +11,10 @@ import {
   RefreshCw,
   AlertCircle,
   SlidersHorizontal,
+  Clock,
+  ShieldCheck,
+  Building2,
+  HardHat,
 } from 'lucide-react';
 import MandiSpotGrid from './MandiSpotGrid';
 import DepotCard from './DepotCard';
@@ -22,15 +26,6 @@ export const MATERIAL_CATEGORIES = [
   { id: 'Sand', label: 'Sand (M-Sand/River)', icon: Hourglass },
   { id: 'Aggregate', label: 'Aggregate (Gitti)', icon: CircleDot },
   { id: 'Bricks', label: 'Bricks & AAC Blocks', icon: Grid3X3 },
-];
-
-export const CORRIDOR_HUBS = [
-  { id: 'all', label: 'All Corridors' },
-  { id: 'bhilai', label: 'Bhilai / Durg' },
-  { id: 'raipur', label: 'Raipur Hub' },
-  { id: 'bilaspur', label: 'Bilaspur' },
-  { id: 'korba', label: 'Korba' },
-  { id: 'raigarh', label: 'Raigarh' },
 ];
 
 export const MarketplaceView = ({
@@ -51,14 +46,85 @@ export const MarketplaceView = ({
 }) => {
   return (
     <div className="w-full">
-      {/* 1. Mandi Spot Rates Board */}
+      
+      {/* 1. Atmospheric Civil Construction Hero Banner with Generated Background */}
+      <section className="relative overflow-hidden bg-slate-900 border-b border-slate-200">
+        {/* Background Image Layer */}
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-35 mix-blend-luminosity scale-105"
+          style={{ backgroundImage: "url('/construction-bg.jpg')" }}
+          aria-hidden="true"
+        />
+        {/* Directional contrast gradient overlay */}
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/95 to-slate-900/75"
+          aria-hidden="true"
+        />
+
+        {/* Hero Content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-4">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-[11px] font-bold uppercase tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              Chhattisgarh Civil Materials Exchange
+            </span>
+            <span className="text-slate-400 text-xs hidden sm:inline">•</span>
+            <span className="text-slate-300 text-xs font-mono hidden sm:inline">
+              Bhilai • Raipur • Bilaspur • Korba • Raigarh
+            </span>
+          </div>
+
+          <div className="max-w-3xl space-y-2">
+            <h1 className="font-headline font-black text-2xl sm:text-4xl text-white tracking-tight leading-tight">
+              Primary Steel, Cement, Sand & Aggregate Procurement Network
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl font-normal">
+              Direct site delivery from certified primary rebar mills, cement depots, and stone quarries across Chhattisgarh corridors. Zero middleman markups, IS 456 BOQ thumb rules, and transparent daily spot prices.
+            </p>
+          </div>
+
+          {/* Quick Specifications Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 max-w-3xl">
+            <div className="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700/60 backdrop-blur-xs">
+              <div className="text-[10px] text-slate-400 uppercase font-mono font-medium">Bhilai TMT Spot</div>
+              <div className="text-sm font-bold text-white font-headline mt-0.5">
+                ₹52,400 <span className="text-[10px] font-normal text-slate-400">/ MT</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700/60 backdrop-blur-xs">
+              <div className="text-[10px] text-slate-400 uppercase font-mono font-medium">Raipur PPC 53G</div>
+              <div className="text-sm font-bold text-white font-headline mt-0.5">
+                ₹315 <span className="text-[10px] font-normal text-slate-400">/ Bag</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700/60 backdrop-blur-xs">
+              <div className="text-[10px] text-slate-400 uppercase font-mono font-medium">Rate Verification</div>
+              <div className="text-sm font-bold text-emerald-400 font-headline mt-0.5 flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" />
+                <span>&lt; 24h Daily</span>
+              </div>
+            </div>
+
+            <div className="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700/60 backdrop-blur-xs">
+              <div className="text-[10px] text-slate-400 uppercase font-mono font-medium">Engineering Code</div>
+              <div className="text-sm font-bold text-amber-400 font-headline mt-0.5">
+                IS 456 / CPWD
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Mandi Spot Rates Board */}
       <MandiSpotGrid
         activeCategory={selectedMaterial}
         onSelectMaterial={(cat) => setSelectedMaterial(cat)}
       />
 
-      {/* 2. Search & Filter Command Strip */}
-      <div className="bg-white border-b border-slate-200 py-4 px-4 sm:px-6">
+      {/* 3. Search & Filter Command Strip */}
+      <div className="bg-white border-b border-slate-200 py-4 px-4 sm:px-6 shadow-xs">
         <div className="max-w-7xl mx-auto space-y-3.5">
           
           {/* Main search input and radius */}
@@ -131,8 +197,8 @@ export const MarketplaceView = ({
         </div>
       </div>
 
-      {/* 3. Depot Listings Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      {/* 4. Depot Listings Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         
         {/* Results Metadata Summary */}
         <div className="flex items-center justify-between gap-2 pb-4 text-xs font-medium text-slate-500">

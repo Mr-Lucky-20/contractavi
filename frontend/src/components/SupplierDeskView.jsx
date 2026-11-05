@@ -231,54 +231,64 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       
-      {/* Supplier Profile Banner */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-subtle">
-        <div className="space-y-1">
+      {/* Supplier Profile Banner with Generated Architectural Background */}
+      <div className="relative overflow-hidden rounded-xl bg-slate-900 border border-slate-800 p-6 sm:p-7 text-white shadow-subtle flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity scale-105"
+          style={{ backgroundImage: "url('/construction-bg.jpg')" }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-slate-900/75"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono">
-            <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
+            <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold">
               VERIFIED YARD DEPOT
             </span>
             {owner?.gstNumber && (
-              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+              <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
                 GSTIN: {owner.gstNumber}
               </span>
             )}
-            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+            <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
               RADIUS: {owner?.operationalRadiusKm || 35} KM
             </span>
           </div>
 
-          <h1 className="font-headline font-extrabold text-2xl text-slate-900">
+          <h1 className="font-headline font-black text-2xl sm:text-3xl text-white">
             {owner?.storeName}
           </h1>
 
-          <address className="not-italic flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-0.5">
+          <address className="not-italic flex flex-wrap items-center gap-3 text-xs text-slate-300 pt-0.5">
             <span className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-amber-600" />
+              <MapPin className="w-3.5 h-3.5 text-amber-400" />
               {owner?.physicalAddress}, {owner?.city} ({owner?.pincode})
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <Phone className="w-3.5 h-3.5 text-amber-600" />
+              <Phone className="w-3.5 h-3.5 text-amber-400" />
               {owner?.contact} ({owner?.contactPerson})
             </span>
           </address>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="relative z-10 flex items-center gap-2">
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-xs"
           >
-            <Plus className="w-4 h-4 text-slate-600" />
+            <Plus className="w-4 h-4 text-slate-950" />
             <span>Add Material</span>
           </button>
 
           <button
             type="button"
             onClick={onSwitchToMarketplace}
-            className="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+            className="px-3.5 py-2 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
           >
             View Live Listing
           </button>

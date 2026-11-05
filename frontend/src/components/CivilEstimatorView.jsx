@@ -139,65 +139,77 @@ Generated via NIRMAN.CG Procurement Exchange`;
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       
-      {/* Title & Introduction */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-mono text-[10px] uppercase font-bold tracking-wider">
-              IS 456:2000 & CPWD
-            </span>
-            <span className="text-xs text-slate-500 font-mono">
-              Deterministic Civil Engineering Calculator
-            </span>
-          </div>
-          <h1 className="font-headline font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
-            Civil Construction Material Estimator
-          </h1>
-          <p className="text-sm text-slate-600 mt-1 max-w-2xl">
-            Calculate exact cement bags, steel rebar tonnage, sand brass, and aggregate requirements for your Chhattisgarh site using verified thumb rules.
-          </p>
-        </div>
+      {/* Title & Introduction with Civil Construction Background */}
+      <div className="relative overflow-hidden rounded-xl bg-slate-900 border border-slate-800 p-6 sm:p-8 text-white shadow-subtle">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity scale-105"
+          style={{ backgroundImage: "url('/construction-bg.jpg')" }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-slate-900/75"
+          aria-hidden="true"
+        />
 
-        {/* Language & Reset */}
-        <div className="flex items-center gap-2 self-start md:self-center">
-          <div className="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setLang('en')}
-              className={`px-2.5 py-1 rounded-md transition-all ${
-                lang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang('hi')}
-              className={`px-2.5 py-1 rounded-md transition-all ${
-                lang === 'hi' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              हिन्दी
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang('hinglish')}
-              className={`px-2.5 py-1 rounded-md transition-all ${
-                lang === 'hinglish' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              Hinglish
-            </button>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
+              <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-[10px] uppercase font-bold tracking-wider">
+                IS 456:2000 & CPWD STANDARDS
+              </span>
+              <span className="text-xs text-slate-400 font-mono">
+                Deterministic Civil Engineering Multipliers
+              </span>
+            </div>
+            <h1 className="font-headline font-black text-2xl sm:text-3xl text-white tracking-tight">
+              Civil Construction Material Estimator
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed font-normal">
+              Calculate exact cement bags, steel rebar tonnage, sand brass, and aggregate requirements for your Chhattisgarh site using verified thumb rules.
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600"
-            title="Reset Calculation"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
+          {/* Language & Reset */}
+          <div className="flex items-center gap-2 self-start md:self-center">
+            <div className="flex items-center bg-slate-800/80 backdrop-blur-xs p-1 rounded-lg border border-slate-700/80 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2.5 py-1 rounded-md transition-all ${
+                  lang === 'en' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('hi')}
+                className={`px-2.5 py-1 rounded-md transition-all ${
+                  lang === 'hi' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                हिन्दी
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('hinglish')}
+                className={`px-2.5 py-1 rounded-md transition-all ${
+                  lang === 'hinglish' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                Hinglish
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="p-2 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+              title="Reset Calculation"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 

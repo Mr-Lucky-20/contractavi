@@ -10,11 +10,13 @@ import AuthModal from './components/AuthModal';
 import { useGeo } from './context/GeoContext';
 import { useAuth, AuthProvider } from './context/AuthContext';
 import { GeoProvider } from './context/GeoContext';
+import { LangProvider, useLang } from './context/LangContext';
 import api from './services/api';
 
 export function AppContent() {
   const { coordinates } = useGeo();
   const { isAuthenticated } = useAuth();
+  const { t, lang } = useLang();
 
   // Navigation: 'marketplace' | 'estimator' | 'portal'
   const [activeView, setActiveView] = useState('marketplace');
@@ -139,8 +141,8 @@ export function AppContent() {
         )}
       </main>
 
-      {/* 3. Clean Footer */}
-      <footer className="bg-white border-t border-slate-200 py-6 px-4 sm:px-6 mt-auto text-xs text-slate-500 font-mono">
+      {/* 3. Clean B2B Footer */}
+      <footer className="bg-white border-t border-slate-200 py-6 px-4 sm:px-6 mt-auto text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div className="flex items-center gap-2.5">
             <img
@@ -148,18 +150,18 @@ export function AppContent() {
               alt="BUILDPLUS"
               className="h-7 w-auto object-contain rounded"
             />
-            <span className="font-headline font-black text-slate-900 text-sm">
+            <span className="font-bold text-slate-900 text-sm">
               BUILD<span className="text-orange-600">PLUS</span>
             </span>
-            <span className="text-slate-400">•</span>
-            <span className="text-slate-600 font-sans font-medium text-xs">
-              Your Local Construction Marketplace
+            <span className="text-slate-300">•</span>
+            <span className="text-slate-600 text-xs">
+              {t('footer.tagline')}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-[11px] text-slate-400">
-            <span>BHILAI • RAIPUR • BILASPUR • KORBA • RAIGARH</span>
+          <div className="flex items-center gap-2 text-xs text-slate-400">
+            <span>{t('footer.cities')}</span>
             <span>•</span>
-            <span>IS 456 & CPWD STANDARDS</span>
+            <span>{t('footer.standards')}</span>
           </div>
         </div>
       </footer>
@@ -200,10 +202,12 @@ export function AppContent() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <GeoProvider>
-        <AppContent />
-      </GeoProvider>
-    </AuthProvider>
+    <LangProvider>
+      <AuthProvider>
+        <GeoProvider>
+          <AppContent />
+        </GeoProvider>
+      </AuthProvider>
+    </LangProvider>
   );
 }

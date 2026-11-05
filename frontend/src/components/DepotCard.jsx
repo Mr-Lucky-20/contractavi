@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import api from '../services/api';
+import { useLang } from '../context/LangContext';
 
 export const DepotCard = ({
   vendor,
@@ -20,6 +21,7 @@ export const DepotCard = ({
   onOpenCompare,
   onVendorUpdated,
 }) => {
+  const { t, lang } = useLang();
   const {
     _id,
     storeName,
@@ -69,40 +71,41 @@ export const DepotCard = ({
     }
   };
 
+  const getStockLabel = (status) => {
+    if (status === 'In Stock') return t('list.inStock');
+    if (status === 'Limited Stock') return t('list.limited');
+    return t('list.outOfStock');
+  };
+
   return (
     <article
       aria-labelledby={`depot-${_id}-name`}
-      className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-subtle hover:shadow-panel hover:border-slate-300 transition-all flex flex-col justify-between"
+      className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between"
     >
       {/* 1. Header Information */}
-      <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/50">
+      <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/60">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          
-          <div className="space-y-1.5 min-w-0">
+          <div className="space-y-1.5 min-w-0 flex-1">
             {/* Badges strip */}
-            <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-mono">
-              <span className="font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
-                DEPOT #{_id ? _id.slice(-4).toUpperCase() : '0000'}
-              </span>
-
+            <div className="flex items-center gap-2 flex-wrap text-xs">
               {distanceKm !== undefined && (
-                <span className="inline-flex items-center gap-1 font-semibold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
-                  <MapPin className="w-3 h-3 text-orange-600" />
-                  <span>{distanceKm} km away</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-orange-700 bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200 text-xs">
+                  <MapPin className="w-3.5 h-3.5 text-orange-600" />
+                  <span>{distanceKm} {t('list.kmAway')}</span>
                 </span>
               )}
 
               {deliveryVehicleAvailable && (
-                <span className="inline-flex items-center gap-1 text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
+                <span className="inline-flex items-center gap-1 text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200 text-[11px]">
                   <Truck className="w-3 h-3 text-slate-500" />
-                  <span>Transit Fleet</span>
+                  <span>{lang === 'hi' ? 'डिलीवरी वाहन उपलब्ध' : 'Direct Fleet'}</span>
                 </span>
               )}
 
               {hasFlashDeal && (
-                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-orange-600 text-white font-bold uppercase text-[10px]">
+                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-orange-600 text-white font-semibold text-[11px]">
                   <Zap className="w-3 h-3 fill-white" />
-                  <span>Spot Deal</span>
+                  <span>{t('list.flashDeal')}</span>
                 </span>
               )}
             </div>
@@ -110,18 +113,19 @@ export const DepotCard = ({
             {/* Depot Name */}
             <h3
               id={`depot-${_id}-name`}
-              className="font-headline font-bold text-base sm:text-lg text-slate-900 tracking-tight"
+              className="font-bold text-base sm:text-lg text-slate-900 leading-tight"
             >
               {storeName}
             </h3>
 
             {/* Physical Location */}
             <address className="text-xs text-slate-500 not-italic truncate">
-              {physicalAddress}, {city} ({pincode}) • Manager: <strong className="text-slate-700 font-medium">{contactPerson}</strong>
+              {physicalAddress}, {city} ({pincode}) • {lang === 'hi' ? 'प्रबंधक:' : 'Contact:'}{' '}
+              <strong className="text-slate-700 font-medium">{contactPerson}</strong>
             </address>
 
             {gstNumber && (
-              <span className="text-[10px] text-slate-400 font-mono block">
+              <span className="text-[11px] text-slate-400 block font-normal">
                 GSTIN: {gstNumber}
               </span>
             )}
@@ -129,16 +133,15 @@ export const DepotCard = ({
 
           {/* Verification & Rating */}
           <div className="flex items-center sm:flex-col sm:items-end justify-between sm:justify-start gap-1.5 flex-shrink-0">
-            {/* Verification Badge */}
             {verification?.isStale ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-mono font-semibold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-medium">
                 <AlertTriangle className="w-3 h-3 text-rose-600" />
-                <span>Rate Stale ({verification.daysAgo || 1}d)</span>
+                <span>{t('list.staleRate')}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-mono font-semibold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">
                 <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                <span>Verified Today</span>
+                <span>{t('list.verifiedRate')}</span>
               </span>
             )}
 
@@ -146,7 +149,7 @@ export const DepotCard = ({
             <button
               type="button"
               onClick={() => setIsRatingOpen(!isRatingOpen)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-700 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-700 transition-colors"
             >
               <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
               <span>{Number(currentRating || 5).toFixed(1)}</span>
@@ -155,7 +158,6 @@ export const DepotCard = ({
               </span>
             </button>
           </div>
-
         </div>
 
         {/* Rating Submission Drawer */}
@@ -165,10 +167,12 @@ export const DepotCard = ({
               e.preventDefault();
               handleRateSubmit();
             }}
-            className="mt-3 p-3 bg-white border border-slate-200 rounded-lg text-xs space-y-2 animate-fadeIn"
+            className="mt-3 p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-2"
           >
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-800">Rate Depot Service:</span>
+              <span className="font-semibold text-slate-800">
+                {lang === 'hi' ? 'डिपो सेवा को रेटिंग दें:' : 'Rate Depot Service:'}
+              </span>
               <button
                 type="button"
                 onClick={() => setIsRatingOpen(false)}
@@ -195,23 +199,23 @@ export const DepotCard = ({
                 </button>
               ))}
               <span className="font-bold text-xs text-slate-800 ml-2">
-                {selectedScore} / 5 Stars
+                {selectedScore} / 5
               </span>
             </div>
             <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setIsRatingOpen(false)}
-                className="px-2.5 py-1 text-slate-600 border border-slate-200 rounded hover:bg-slate-50"
+                className="px-2.5 py-1 text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50"
               >
-                Cancel
+                {lang === 'hi' ? 'रद्द' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={isSubmittingRating}
-                className="px-3 py-1 bg-slate-900 text-white font-semibold rounded hover:bg-slate-800"
+                className="px-3 py-1 bg-slate-900 text-white font-semibold rounded-lg hover:bg-slate-800"
               >
-                {isSubmittingRating ? 'Saving...' : 'Submit Rating'}
+                {isSubmittingRating ? '...' : lang === 'hi' ? 'रेटिंग दर्ज करें' : 'Submit'}
               </button>
             </div>
           </form>
@@ -220,14 +224,14 @@ export const DepotCard = ({
 
       {/* 2. Stocked Materials Rates Table */}
       <div className="p-4 sm:p-5 flex-1">
-        <div className="border border-slate-200 rounded-lg overflow-hidden">
+        <div className="border border-slate-200 rounded-xl overflow-hidden">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-semibold text-slate-500">
+            <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
               <tr>
-                <th scope="col" className="py-2 px-3">Commodity</th>
-                <th scope="col" className="py-2 px-3">Brand & Spec</th>
-                <th scope="col" className="py-2 px-3">Spot Rate</th>
-                <th scope="col" className="py-2 px-3">Stock Status</th>
+                <th scope="col" className="py-2 px-3">{lang === 'hi' ? 'सामग्री' : 'Commodity'}</th>
+                <th scope="col" className="py-2 px-3">{lang === 'hi' ? 'ब्रांड और ग्रेड' : 'Brand & Grade'}</th>
+                <th scope="col" className="py-2 px-3">{lang === 'hi' ? 'यार्ड भाव' : 'Spot Rate'}</th>
+                <th scope="col" className="py-2 px-3">{lang === 'hi' ? 'उपलब्धता' : 'Stock'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -241,30 +245,30 @@ export const DepotCard = ({
                   <tr
                     key={item._id || item.materialType}
                     className={`transition-colors ${
-                      isTarget ? 'bg-amber-50/50 font-medium' : 'hover:bg-slate-50/80'
+                      isTarget ? 'bg-orange-50/50 font-medium' : 'hover:bg-slate-50/60'
                     }`}
                   >
-                    <td className="py-2.5 px-3 font-bold text-slate-900">
+                    <td className="py-2.5 px-3 font-semibold text-slate-900">
                       {item.materialType}
                     </td>
                     <td className="py-2.5 px-3 text-slate-700">
                       <div>{item.brand}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">{item.spec}</div>
+                      <div className="text-[11px] text-slate-400">{item.spec}</div>
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
-                      <span className="font-headline font-bold text-sm text-slate-900 tabular-nums">
+                      <span className="font-bold text-sm text-slate-900">
                         {formatPrice(item.unitPrice)}
                       </span>
-                      <span className="text-[10px] text-slate-500 block">per {item.unit}</span>
+                      <span className="text-[11px] text-slate-500 block">/ {item.unit}</span>
                       {item.flashDeal?.active && (
-                        <span className="text-[9px] font-bold text-amber-700 bg-amber-100 px-1 py-0.2 rounded inline-block mt-0.5">
-                          -{item.flashDeal.discountPercent}% Deal
+                        <span className="text-[10px] font-semibold text-orange-700 bg-orange-100 px-1.5 py-0.2 rounded inline-block mt-0.5">
+                          -{item.flashDeal.discountPercent}%
                         </span>
                       )}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                        className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium border ${
                           item.stockStatus === 'In Stock'
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : item.stockStatus === 'Limited Stock'
@@ -272,10 +276,10 @@ export const DepotCard = ({
                             : 'bg-rose-50 text-rose-700 border-rose-200'
                         }`}
                       >
-                        {item.stockStatus}
+                        {getStockLabel(item.stockStatus)}
                       </span>
-                      <span className="text-[10px] text-slate-400 block mt-0.5 font-mono">
-                        Min: {item.minOrderQty || 1}
+                      <span className="text-[11px] text-slate-400 block mt-0.5">
+                        Min: {item.minOrderQty || 1} {item.unit}
                       </span>
                     </td>
                   </tr>
@@ -291,30 +295,30 @@ export const DepotCard = ({
         <div className="flex items-center gap-2">
           <a
             href={`tel:${contact}`}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 transition-colors shadow-xs"
-            title="Call Depot Manager Directly"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 transition-colors shadow-xs"
+            title="Call Depot Manager"
           >
             <Phone className="w-3.5 h-3.5 text-orange-600" />
-            <span>Call: {contact}</span>
+            <span>{t('list.callDepot')}: {contact}</span>
           </a>
 
           <button
             type="button"
             onClick={() => onOpenCompare(vendor)}
-            className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 transition-colors shadow-xs"
-            title="Compare Rates with Nearby Depots"
+            className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 transition-colors shadow-xs"
+            title="Compare Rates"
           >
             <GitCompare className="w-3.5 h-3.5 text-slate-400" />
-            <span>Compare</span>
+            <span>{t('list.compare')}</span>
           </button>
         </div>
 
         <button
           type="button"
           onClick={() => onOpenRfq(vendor)}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold transition-all shadow-xs group"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold transition-all shadow-xs group"
         >
-          <span>Dispatch Site RFQ</span>
+          <span>{t('list.getQuote')}</span>
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </button>
       </footer>

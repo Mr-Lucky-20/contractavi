@@ -17,16 +17,11 @@
   }
 
   body {
-    background-color: var(--bg-page);
+    background-color: #F8FAFC;
     color: var(--text-primary);
     font-family: 'Plus Jakarta Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-image: 
-      radial-gradient(circle at 50% 0%, rgba(217, 119, 6, 0.04) 0%, transparent 60%),
-      linear-gradient(to right, rgba(226, 232, 240, 0.5) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(226, 232, 240, 0.5) 1px, transparent 1px);
-    background-size: 100% 100%, 36px 36px, 36px 36px;
   }
 
   /* Clean architectural scrollbar */

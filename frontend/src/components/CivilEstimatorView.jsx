@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Calculator,
   RotateCcw,
@@ -23,6 +23,7 @@ import {
   calculateMaterialEstimation,
   ESTIMATOR_TRANSLATIONS,
 } from '../utils/estimatorFormulas';
+import { useLang } from '../context/LangContext';
 
 const PROJECT_ICONS = {
   home: Home,
@@ -40,7 +41,15 @@ const PRESET_PLOTS = [
 ];
 
 export const CivilEstimatorView = ({ onSelectMaterialFilter, onRequestRfq }) => {
-  const [lang, setLang] = useState('en');
+  const { lang: globalLang } = useLang();
+  const [lang, setLang] = useState(globalLang || 'en');
+
+  useEffect(() => {
+    if (globalLang) {
+      setLang(globalLang === 'hi' ? 'hi' : 'en');
+    }
+  }, [globalLang]);
+
   const t = ESTIMATOR_TRANSLATIONS[lang] || ESTIMATOR_TRANSLATIONS.en;
 
   const [projectType, setProjectType] = useState('fullHouse');
@@ -144,18 +153,20 @@ Generated via BUILDPLUS Construction Marketplace`;
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2.5 py-1 rounded-md bg-orange-50 border border-orange-200 text-orange-700 font-mono text-[10px] uppercase font-bold tracking-wider">
-                IS 456:2000 & CPWD STANDARDS
+              <span className="px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-semibold">
+                IS 456:2000 & CPWD
               </span>
-              <span className="text-xs text-slate-500 font-mono">
-                Deterministic Civil Engineering Multipliers
+              <span className="text-xs text-slate-500">
+                Civil Engineering Technical Formulas
               </span>
             </div>
-            <h1 className="font-headline font-black text-2xl sm:text-3xl text-slate-900 tracking-tight">
-              Civil Construction Material Estimator
+            <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+              {lang === 'hi' ? 'निर्माण सामग्री कैलकुलेटर' : 'Civil Material Estimator'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed font-normal">
-              Calculate exact cement bags, steel rebar tonnage, sand brass, and aggregate requirements for your Chhattisgarh site using verified thumb rules.
+            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
+              {lang === 'hi'
+                ? 'अपने साइट के लिए आवश्यक सीमेंट, सरिया (TMT), रेत, और गिट्टी की सटीक मात्रा का अनुमान लगाएं।'
+                : 'Calculate exact cement bags, steel rebar tonnage, sand brass, and aggregate requirements for your project site.'}
             </p>
           </div>
 

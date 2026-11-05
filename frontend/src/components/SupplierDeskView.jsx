@@ -204,7 +204,7 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
   if (!isAuthenticated) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-slate-900 text-amber-500 flex items-center justify-center mx-auto shadow-sm">
+        <div className="w-14 h-14 rounded-2xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center mx-auto shadow-sm">
           <Building2 className="w-7 h-7" />
         </div>
         <h2 className="font-headline font-bold text-2xl text-slate-900">
@@ -217,10 +217,10 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
           <button
             type="button"
             onClick={onOpenAuthModal}
-            className="px-6 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center gap-2 shadow-sm transition-colors"
+            className="px-6 py-2.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs transition-colors"
           >
             <span>Sign In to Supplier Desk</span>
-            <ArrowRight className="w-4 h-4 text-amber-400" />
+            <ArrowRight className="w-4 h-4 text-white" />
           </button>
         </div>
       </div>
@@ -231,51 +231,41 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       
-      {/* Supplier Profile Banner with Generated Architectural Background */}
-      <div className="relative overflow-hidden rounded-xl bg-slate-900 border border-slate-800 p-6 sm:p-7 text-white shadow-subtle flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity scale-105"
-          style={{ backgroundImage: "url('/construction-bg.jpg')" }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-slate-900/75"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 space-y-1.5">
+      {/* Supplier Profile Banner: Clean & Professional Industrial Card */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono">
-            <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold">
+            <span className="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
               VERIFIED YARD DEPOT
             </span>
             {owner?.gstNumber && (
-              <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+              <span className="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
                 GSTIN: {owner.gstNumber}
               </span>
             )}
-            <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
+            <span className="px-2.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-semibold">
               RADIUS: {owner?.operationalRadiusKm || 35} KM
             </span>
           </div>
 
-          <h1 className="font-headline font-black text-2xl sm:text-3xl text-white">
+          <h1 className="font-headline font-black text-2xl sm:text-3xl text-slate-900">
             {owner?.storeName}
           </h1>
 
-          <address className="not-italic flex flex-wrap items-center gap-3 text-xs text-slate-300 pt-0.5">
+          <address className="not-italic flex flex-wrap items-center gap-3 text-xs text-slate-600 pt-0.5">
             <span className="flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-amber-400" />
+              <MapPin className="w-3.5 h-3.5 text-orange-600" />
               {owner?.physicalAddress}, {owner?.city} ({owner?.pincode})
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <Phone className="w-3.5 h-3.5 text-amber-400" />
+              <Phone className="w-3.5 h-3.5 text-orange-600" />
               {owner?.contact} ({owner?.contactPerson})
             </span>
           </address>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}

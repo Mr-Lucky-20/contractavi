@@ -76,15 +76,15 @@ export const AuthModal = ({ isOpen, onClose }) => {
         {/* Header */}
         <header className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-slate-900 text-amber-500 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
               <Building className="w-4 h-4" />
             </div>
             <div>
               <h2 className="font-headline font-bold text-base sm:text-lg text-slate-900">
-                Supplier Yard Portal
+                BUILDPLUS Supplier Desk
               </h2>
               <span className="text-[11px] text-slate-400 font-mono">
-                Vendor Account & Inventory Manager
+                Verified Vendor Portal & Yard Management
               </span>
             </div>
           </div>
@@ -181,7 +181,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg transition-colors shadow-xs disabled:opacity-50"
+                className="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg transition-colors shadow-xs disabled:opacity-50"
               >
                 {loading ? 'Authenticating...' : 'Sign In To Yard Desk'}
               </button>
@@ -343,7 +343,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg transition-colors shadow-xs disabled:opacity-50"
+                className="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg transition-colors shadow-xs disabled:opacity-50"
               >
                 {loading ? 'Creating Account...' : 'Complete Depot Registration'}
               </button>

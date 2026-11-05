@@ -38,7 +38,7 @@ export const LocationModal = ({ isOpen, onClose }) => {
         {/* Header */}
         <header className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-slate-900 text-amber-500 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
               <Compass className="w-4 h-4" />
             </div>
             <div>
@@ -83,9 +83,9 @@ export const LocationModal = ({ isOpen, onClose }) => {
               requestBrowserLocation();
               onClose();
             }}
-            className="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors shadow-xs"
+            className="w-full py-2.5 px-4 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors shadow-xs"
           >
-            <Navigation className="w-4 h-4 text-amber-400" />
+            <Navigation className="w-4 h-4 text-white" />
             <span>Use Browser Live GPS</span>
           </button>
           {geoError && (

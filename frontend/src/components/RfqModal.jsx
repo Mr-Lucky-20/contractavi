@@ -56,7 +56,7 @@ export const RfqModal = ({ isOpen, onClose, vendor, initialData }) => {
         {/* Header */}
         <header className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-slate-900 text-amber-500 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center font-bold font-mono">
               RFQ
             </div>
             <div>
@@ -219,7 +219,7 @@ export const RfqModal = ({ isOpen, onClose, vendor, initialData }) => {
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 bg-slate-900 hover:bg-amber-600 text-white font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+                className="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-xs"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Submit Site RFQ</span>

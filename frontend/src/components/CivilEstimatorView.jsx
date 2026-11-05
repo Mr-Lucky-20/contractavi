@@ -101,7 +101,7 @@ export const CivilEstimatorView = ({ onSelectMaterialFilter, onRequestRfq }) => 
   const handleCopySummary = () => {
     if (!boqResult) return;
     const { breakdown, totalEstimatedCost, totalArea, costInLakhs } = boqResult;
-    const textToCopy = `NIRMAN.CG Civil Material BOQ Estimation
+    const textToCopy = `BUILDPLUS Civil Material BOQ Estimation
 ====================================
 Project: ${t.projects[projectType]?.label || projectType}
 Built-up Footprint: ${totalArea} sq.ft (${floors > 1 ? `${floors} Floors` : 'Ground Floor Only'})
@@ -114,7 +114,7 @@ ESTIMATED MATERIAL REQUIREMENTS (IS 456 Thumb Rules):
 ${breakdown.bricks.rawQuantity > 0 ? `- Bricks: ${breakdown.bricks.displayQuantity} pcs (~₹${breakdown.bricks.cost.toLocaleString('en-IN')})\n` : ''}
 Total Estimated Budget: ₹${totalEstimatedCost.toLocaleString('en-IN')} (approx ₹${costInLakhs} Lakhs)
 Standards: CPWD & IS 456:2000 Technical Thumb Rules
-Generated via NIRMAN.CG Procurement Exchange`;
+Generated via BUILDPLUS Construction Marketplace`;
 
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
@@ -139,44 +139,34 @@ Generated via NIRMAN.CG Procurement Exchange`;
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       
-      {/* Title & Introduction with Civil Construction Background */}
-      <div className="relative overflow-hidden rounded-xl bg-slate-900 border border-slate-800 p-6 sm:p-8 text-white shadow-subtle">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity scale-105"
-          style={{ backgroundImage: "url('/construction-bg.jpg')" }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/90 to-slate-900/75"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Title & Introduction: Bright & Professional Industrial Card */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 text-slate-900 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-[10px] uppercase font-bold tracking-wider">
+              <span className="px-2.5 py-1 rounded-md bg-orange-50 border border-orange-200 text-orange-700 font-mono text-[10px] uppercase font-bold tracking-wider">
                 IS 456:2000 & CPWD STANDARDS
               </span>
-              <span className="text-xs text-slate-400 font-mono">
+              <span className="text-xs text-slate-500 font-mono">
                 Deterministic Civil Engineering Multipliers
               </span>
             </div>
-            <h1 className="font-headline font-black text-2xl sm:text-3xl text-white tracking-tight">
+            <h1 className="font-headline font-black text-2xl sm:text-3xl text-slate-900 tracking-tight">
               Civil Construction Material Estimator
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed font-normal">
               Calculate exact cement bags, steel rebar tonnage, sand brass, and aggregate requirements for your Chhattisgarh site using verified thumb rules.
             </p>
           </div>
 
           {/* Language & Reset */}
           <div className="flex items-center gap-2 self-start md:self-center">
-            <div className="flex items-center bg-slate-800/80 backdrop-blur-xs p-1 rounded-lg border border-slate-700/80 text-xs font-semibold">
+            <div className="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setLang('en')}
-                className={`px-2.5 py-1 rounded-md transition-all ${
-                  lang === 'en' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                className={`px-3 py-1.5 rounded-md transition-all ${
+                  lang === 'en' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 English
@@ -184,8 +174,8 @@ Generated via NIRMAN.CG Procurement Exchange`;
               <button
                 type="button"
                 onClick={() => setLang('hi')}
-                className={`px-2.5 py-1 rounded-md transition-all ${
-                  lang === 'hi' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                className={`px-3 py-1.5 rounded-md transition-all ${
+                  lang === 'hi' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 हिन्दी
@@ -193,8 +183,8 @@ Generated via NIRMAN.CG Procurement Exchange`;
               <button
                 type="button"
                 onClick={() => setLang('hinglish')}
-                className={`px-2.5 py-1 rounded-md transition-all ${
-                  lang === 'hinglish' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                className={`px-3 py-1.5 rounded-md transition-all ${
+                  lang === 'hinglish' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Hinglish
@@ -204,7 +194,7 @@ Generated via NIRMAN.CG Procurement Exchange`;
             <button
               type="button"
               onClick={handleReset}
-              className="p-2 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+              className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors shadow-xs"
               title="Reset Calculation"
             >
               <RotateCcw className="w-4 h-4" />
@@ -422,26 +412,26 @@ Generated via NIRMAN.CG Procurement Exchange`;
         {/* RIGHT COLUMN (7 cols): Bill of Quantities Output */}
         <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 shadow-subtle space-y-5">
           
-          {/* Summary Banner */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-900 text-white rounded-xl">
+          {/* Summary Banner: Clean High-Contrast Industrial Theme */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-gradient-to-r from-orange-600 to-orange-700 text-white rounded-xl shadow-sm">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold block">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-orange-100 font-bold block">
                 Total Estimated Material Cost
               </span>
               <div className="font-headline font-black text-2xl sm:text-3xl text-white tabular-nums mt-0.5">
                 ₹{boqResult.totalEstimatedCost.toLocaleString('en-IN')}
               </div>
-              <div className="text-xs text-slate-400 font-mono mt-0.5">
+              <div className="text-xs text-orange-100/90 font-mono mt-0.5">
                 Approx ₹{boqResult.costInLakhs} Lakhs • ₹{boqResult.ratePerSqFt}/sq.ft
               </div>
             </div>
 
-            <div className="text-left sm:text-right border-t sm:border-t-0 sm:border-l border-slate-800 pt-2 sm:pt-0 sm:pl-4">
-              <span className="text-[11px] text-slate-400 block font-mono">Total Built-up:</span>
-              <span className="font-headline font-bold text-base text-white">
+            <div className="text-left sm:text-right border-t sm:border-t-0 sm:border-l border-orange-500/50 pt-2 sm:pt-0 sm:pl-4">
+              <span className="text-[11px] text-orange-200 block font-mono">Total Built-up:</span>
+              <span className="font-headline font-bold text-base sm:text-lg text-white">
                 {boqResult.totalArea} sq.ft
               </span>
-              <span className="text-[11px] text-slate-400 block">
+              <span className="text-[11px] text-orange-100 block">
                 ({floors > 1 ? `${floors} Floors` : 'Single Floor'})
               </span>
             </div>
@@ -623,7 +613,7 @@ Generated via NIRMAN.CG Procurement Exchange`;
             <button
               type="button"
               onClick={handleDispatchRfq}
-              className="flex-1 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
+              className="flex-1 px-4 py-2.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
             >
               <span>Dispatch RFQ with this Estimation</span>
               <ArrowRight className="w-4 h-4" />

@@ -142,10 +142,19 @@ export function AppContent() {
       {/* 3. Clean Footer */}
       <footer className="bg-white border-t border-slate-200 py-6 px-4 sm:px-6 mt-auto text-xs text-slate-500 font-mono">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-          <div className="flex items-center gap-2">
-            <span className="font-headline font-bold text-slate-900">NIRMAN.CG</span>
-            <span>•</span>
-            <span>Chhattisgarh Heavy Civil Construction & Material Exchange</span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/buildplus-logo.jpg"
+              alt="BUILDPLUS"
+              className="h-7 w-auto object-contain rounded"
+            />
+            <span className="font-headline font-black text-slate-900 text-sm">
+              BUILD<span className="text-orange-600">PLUS</span>
+            </span>
+            <span className="text-slate-400">•</span>
+            <span className="text-slate-600 font-sans font-medium text-xs">
+              Your Local Construction Marketplace
+            </span>
           </div>
           <div className="flex items-center gap-2 text-[11px] text-slate-400">
             <span>BHILAI • RAIPUR • BILASPUR • KORBA • RAIGARH</span>

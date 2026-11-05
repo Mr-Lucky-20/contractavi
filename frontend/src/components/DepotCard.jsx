@@ -86,8 +86,8 @@ export const DepotCard = ({
               </span>
 
               {distanceKm !== undefined && (
-                <span className="inline-flex items-center gap-1 font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                  <MapPin className="w-3 h-3 text-amber-600" />
+                <span className="inline-flex items-center gap-1 font-semibold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
+                  <MapPin className="w-3 h-3 text-orange-600" />
                   <span>{distanceKm} km away</span>
                 </span>
               )}
@@ -100,7 +100,7 @@ export const DepotCard = ({
               )}
 
               {hasFlashDeal && (
-                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-amber-500 text-white font-bold uppercase text-[10px]">
+                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-orange-600 text-white font-bold uppercase text-[10px]">
                   <Zap className="w-3 h-3 fill-white" />
                   <span>Spot Deal</span>
                 </span>
@@ -294,7 +294,7 @@ export const DepotCard = ({
             className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 transition-colors shadow-xs"
             title="Call Depot Manager Directly"
           >
-            <Phone className="w-3.5 h-3.5 text-amber-600" />
+            <Phone className="w-3.5 h-3.5 text-orange-600" />
             <span>Call: {contact}</span>
           </a>
 
@@ -312,7 +312,7 @@ export const DepotCard = ({
         <button
           type="button"
           onClick={() => onOpenRfq(vendor)}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-amber-600 text-white font-bold transition-all shadow-xs group"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold transition-all shadow-xs group"
         >
           <span>Dispatch Site RFQ</span>
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

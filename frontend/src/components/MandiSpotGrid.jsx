@@ -88,7 +88,7 @@ export const MandiSpotGrid = ({ onSelectMaterial, activeCategory }) => {
                 onClick={() => onSelectMaterial && onSelectMaterial(item.category)}
                 className={`p-2.5 rounded-lg border text-left transition-all group ${
                   isSelected
-                    ? 'bg-amber-50/60 border-amber-500 ring-1 ring-amber-500 shadow-xs'
+                    ? 'bg-orange-50 border-orange-500 ring-1 ring-orange-500 shadow-xs'
                     : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-white'
                 }`}
               >

@@ -47,7 +47,7 @@ export const CompareModal = ({ isOpen, onClose, vendors = [] }) => {
         {/* Header */}
         <header className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-slate-900 text-amber-500 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
               <GitCompare className="w-4 h-4" />
             </div>
             <div>

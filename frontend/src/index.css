@@ -4,11 +4,9 @@
 
 @layer base {
   :root {
-    --bg-base: #F5F4F0;
-    --charcoal: #18191B;
-    --cement: #D6D3CD;
-    --raw-umber: #C26E2D;
-    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --bg-page: #F8FAFC;
+    --text-primary: #0F172A;
+    --border-color: #E2E8F0;
   }
 
   html,
@@ -19,26 +17,27 @@
   }
 
   body {
-    background-color: var(--bg-base);
-    color: var(--charcoal);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Structural industrial scrollbar */
+  /* Clean architectural scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #FAF9F5;
-    border-left: 1px solid #D6D3CD;
+    background: #F1F5F9;
   }
   ::-webkit-scrollbar-thumb {
-    background: #CBC6BD;
-    border-radius: 0px;
+    background: #CBD5E1;
+    border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #C26E2D;
+    background: #94A3B8;
   }
 }
 
@@ -57,13 +56,5 @@
 @layer utilities {
   .tabular-nums {
     font-variant-numeric: tabular-nums;
-  }
-
-  /* Micro-stamp badge */
-  .micro-stamp {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-size: 10px;
-    font-weight: 700;
   }
 }

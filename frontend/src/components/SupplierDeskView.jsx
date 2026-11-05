@@ -1,0 +1,577 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Building2,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  RefreshCw,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  ArrowRight,
+  Zap,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
+
+const STANDARD_CATEGORIES = [
+  { id: 'Cement', label: 'Cement', defaultUnit: 'Bag (50kg)', defaultMin: 50 },
+  { id: 'Steel/Saria', label: 'Steel / TMT', defaultUnit: 'Metric Ton', defaultMin: 1 },
+  { id: 'Bricks', label: 'Bricks / AAC Blocks', defaultUnit: 'Per Piece', defaultMin: 1000 },
+  { id: 'Sand', label: 'Sand (M-Sand / River)', defaultUnit: 'Cubic Foot (cu.ft)', defaultMin: 200 },
+  { id: 'Aggregate', label: 'Aggregate (Gitti)', defaultUnit: 'Cubic Foot (cu.ft)', defaultMin: 200 },
+];
+
+export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => {
+  const { owner, isAuthenticated } = useAuth();
+
+  const [inventory, setInventory] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(null);
+  const [lastSyncTime, setLastSyncTime] = useState(null);
+
+  // Add Item Modal
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [addingItem, setAddingItem] = useState(false);
+  const [newItem, setNewItem] = useState({
+    materialCategory: 'Cement',
+    brand: '',
+    spec: '',
+    unitPrice: '',
+    unit: 'Bag (50kg)',
+    stockStatus: 'In Stock',
+    minOrderQty: 50,
+  });
+
+  const fetchInventory = async () => {
+    if (!isAuthenticated) return;
+    setLoading(true);
+    try {
+      const res = await api.get('/inventory/my-inventory');
+      if (res.data.success) {
+        setInventory(res.data.items);
+        const timestamps = res.data.items.map((i) => new Date(i.lastUpdatedTimestamp).getTime());
+        if (timestamps.length > 0) {
+          setLastSyncTime(new Date(Math.max(...timestamps)));
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load inventory:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchInventory();
+    }
+  }, [isAuthenticated]);
+
+  const handlePriceChange = (id, newPrice) => {
+    setInventory((prev) =>
+      prev.map((item) =>
+        item._id === id ? { ...item, unitPrice: parseFloat(newPrice) || 0 } : item
+      )
+    );
+  };
+
+  const handleStockChange = (id, newStatus) => {
+    setInventory((prev) =>
+      prev.map((item) =>
+        item._id === id ? { ...item, stockStatus: newStatus } : item
+      )
+    );
+  };
+
+  const handleFlashToggle = (id, active) => {
+    setInventory((prev) =>
+      prev.map((item) =>
+        item._id === id
+          ? {
+              ...item,
+              flashDeal: {
+                ...item.flashDeal,
+                active,
+                discountPercent: active ? item.flashDeal?.discountPercent || 5 : 0,
+              },
+            }
+          : item
+      )
+    );
+  };
+
+  const handleFlashDiscountChange = (id, discount) => {
+    setInventory((prev) =>
+      prev.map((item) =>
+        item._id === id
+          ? {
+              ...item,
+              flashDeal: {
+                ...item.flashDeal,
+                discountPercent: Math.min(80, Math.max(0, parseInt(discount, 10) || 0)),
+              },
+            }
+          : item
+      )
+    );
+  };
+
+  const handleBulkSync = async () => {
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      const payload = {
+        items: inventory.map((item) => ({
+          id: item._id,
+          unitPrice: item.unitPrice,
+          stockStatus: item.stockStatus,
+          flashDealActive: item.flashDeal?.active || false,
+          discountPercent: item.flashDeal?.discountPercent || 0,
+          bannerText: item.flashDeal?.bannerText || '',
+        })),
+      };
+
+      const res = await api.post('/inventory/bulk-update', payload);
+      if (res.data.success) {
+        const now = new Date();
+        setLastSyncTime(now);
+        setStatusMessage({
+          type: 'success',
+          text: `Daily spot rates synchronized at ${now.toLocaleTimeString()}. All buyer listings updated.`,
+        });
+        fetchInventory();
+      }
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to sync rates.',
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddItem = async (e) => {
+    e.preventDefault();
+    setAddingItem(true);
+    try {
+      const payload = {
+        materialType: newItem.materialCategory,
+        brand: newItem.brand,
+        spec: newItem.spec,
+        unitPrice: parseFloat(newItem.unitPrice) || 0,
+        unit: newItem.unit,
+        stockStatus: newItem.stockStatus,
+        minOrderQty: parseInt(newItem.minOrderQty, 10) || 1,
+      };
+
+      const res = await api.post('/inventory/add-item', payload);
+      if (res.data.success) {
+        setIsAddOpen(false);
+        setNewItem({
+          materialCategory: 'Cement',
+          brand: '',
+          spec: '',
+          unitPrice: '',
+          unit: 'Bag (50kg)',
+          stockStatus: 'In Stock',
+          minOrderQty: 50,
+        });
+        fetchInventory();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAddingItem(false);
+    }
+  };
+
+  const handleDeleteItem = async (itemId) => {
+    if (!window.confirm('Are you sure you want to delete this material listing?')) return;
+    try {
+      await api.delete(`/inventory/item/${itemId}`);
+      fetchInventory();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // If not logged in:
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-slate-900 text-amber-500 flex items-center justify-center mx-auto shadow-sm">
+          <Building2 className="w-7 h-7" />
+        </div>
+        <h2 className="font-headline font-bold text-2xl text-slate-900">
+          Supplier Yard Management Desk
+        </h2>
+        <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+          Sign in to your registered supplier account to overwrite daily spot rates for cement, steel, sand, and aggregate, and receive contractor RFQs.
+        </p>
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={onOpenAuthModal}
+            className="px-6 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center gap-2 shadow-sm transition-colors"
+          >
+            <span>Sign In to Supplier Desk</span>
+            <ArrowRight className="w-4 h-4 text-amber-400" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // If logged in:
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      
+      {/* Supplier Profile Banner */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-subtle">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono">
+            <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
+              VERIFIED YARD DEPOT
+            </span>
+            {owner?.gstNumber && (
+              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                GSTIN: {owner.gstNumber}
+              </span>
+            )}
+            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+              RADIUS: {owner?.operationalRadiusKm || 35} KM
+            </span>
+          </div>
+
+          <h1 className="font-headline font-extrabold text-2xl text-slate-900">
+            {owner?.storeName}
+          </h1>
+
+          <address className="not-italic flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-0.5">
+            <span className="flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5 text-amber-600" />
+              {owner?.physicalAddress}, {owner?.city} ({owner?.pincode})
+            </span>
+            <span>•</span>
+            <span className="flex items-center gap-1">
+              <Phone className="w-3.5 h-3.5 text-amber-600" />
+              {owner?.contact} ({owner?.contactPerson})
+            </span>
+          </address>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+          >
+            <Plus className="w-4 h-4 text-slate-600" />
+            <span>Add Material</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onSwitchToMarketplace}
+            className="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+          >
+            View Live Listing
+          </button>
+        </div>
+      </div>
+
+      {/* Sync Status Banner */}
+      {statusMessage && (
+        <div
+          className={`p-3.5 rounded-lg text-xs font-medium flex items-center gap-2 ${
+            statusMessage.type === 'success'
+              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+              : 'bg-rose-50 text-rose-800 border border-rose-200'
+          }`}
+        >
+          {statusMessage.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+          )}
+          <span>{statusMessage.text}</span>
+        </div>
+      )}
+
+      {/* Daily Price Update Ledger */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-subtle">
+        
+        {/* Table Top Bar */}
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-headline font-bold text-base text-slate-900">
+              Daily Spot Price & Inventory Overwrite Engine
+            </h2>
+            <p className="text-xs text-slate-500 font-mono">
+              Update unit spot prices and stock status. Changes reflect live on the public directory.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {lastSyncTime && (
+              <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" />
+                Synced: {lastSyncTime.toLocaleTimeString()}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={handleBulkSync}
+              disabled={saving}
+              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-amber-600 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs disabled:opacity-50"
+            >
+              {saving ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Saving Rates...</span>
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="w-4 h-4 text-amber-400" />
+                  <span>Synchronize All Daily Rates</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Inventory Items Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs font-mono">
+            <thead className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
+              <tr>
+                <th scope="col" className="py-2.5 px-4">Material</th>
+                <th scope="col" className="py-2.5 px-4">Brand & Spec</th>
+                <th scope="col" className="py-2.5 px-4">Today's Spot Rate</th>
+                <th scope="col" className="py-2.5 px-4">Stock Status</th>
+                <th scope="col" className="py-2.5 px-4">Flash Deal</th>
+                <th scope="col" className="py-2.5 px-4 text-right">Delete</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {inventory.map((item) => (
+                <tr key={item._id} className="hover:bg-slate-50/70 transition-colors">
+                  
+                  {/* Category */}
+                  <td className="py-3 px-4 font-bold text-slate-900">
+                    {item.materialType}
+                  </td>
+
+                  {/* Brand & Spec */}
+                  <td className="py-3 px-4">
+                    <div className="font-semibold text-slate-800">{item.brand}</div>
+                    <div className="text-[10px] text-slate-400">{item.spec}</div>
+                  </td>
+
+                  {/* Unit Price Input */}
+                  <td className="py-3 px-4">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-slate-400">₹</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        value={item.unitPrice}
+                        onChange={(e) => handlePriceChange(item._id, e.target.value)}
+                        className="w-24 px-2 py-1 bg-white border border-slate-200 rounded font-bold text-slate-900 focus:outline-none focus:border-slate-900"
+                      />
+                      <span className="text-[10px] text-slate-400">/{item.unit}</span>
+                    </div>
+                  </td>
+
+                  {/* Stock Status Selector */}
+                  <td className="py-3 px-4">
+                    <select
+                      value={item.stockStatus}
+                      onChange={(e) => handleStockChange(item._id, e.target.value)}
+                      className="px-2 py-1 bg-white border border-slate-200 rounded text-xs font-semibold focus:outline-none"
+                    >
+                      <option value="In Stock">In Stock</option>
+                      <option value="Limited Stock">Limited Stock</option>
+                      <option value="Out of Stock">Out of Stock</option>
+                    </select>
+                  </td>
+
+                  {/* Flash Deal */}
+                  <td className="py-3 px-4">
+                    <div className="flex items-center gap-2">
+                      <label className="flex items-center gap-1 text-[11px] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={item.flashDeal?.active || false}
+                          onChange={(e) => handleFlashToggle(item._id, e.target.checked)}
+                          className="rounded text-amber-600 focus:ring-0"
+                        />
+                        <span>Deal</span>
+                      </label>
+
+                      {item.flashDeal?.active && (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            min="1"
+                            max="50"
+                            value={item.flashDeal?.discountPercent || 5}
+                            onChange={(e) => handleFlashDiscountChange(item._id, e.target.value)}
+                            className="w-14 px-1.5 py-0.5 bg-white border border-slate-200 rounded text-xs text-center font-bold text-amber-700"
+                          />
+                          <span className="text-[10px] text-slate-400">%</span>
+                        </div>
+                      )}
+                    </div>
+                  </td>
+
+                  {/* Delete Item */}
+                  <td className="py-3 px-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteItem(item._id)}
+                      className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                      title="Delete material"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
+
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Add New Material Modal */}
+      {isAddOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
+          <div className="bg-white rounded-xl border border-slate-200 p-5 max-w-md w-full shadow-panel space-y-4 font-mono text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h3 className="font-headline font-bold text-base text-slate-900">
+                Add Material to Yard
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsAddOpen(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleAddItem} className="space-y-3">
+              <div>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                  Material Category *
+                </label>
+                <select
+                  value={newItem.materialCategory}
+                  onChange={(e) => {
+                    const found = STANDARD_CATEGORIES.find((c) => c.id === e.target.value);
+                    setNewItem({
+                      ...newItem,
+                      materialCategory: e.target.value,
+                      unit: found ? found.defaultUnit : newItem.unit,
+                      minOrderQty: found ? found.defaultMin : 1,
+                    });
+                  }}
+                  className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded text-xs"
+                >
+                  {STANDARD_CATEGORIES.map((c) => (
+                    <option key={c.id} value={c.id}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                  Brand Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. UltraTech / Tata Tiscon / Jindal Panther"
+                  value={newItem.brand}
+                  onChange={(e) => setNewItem({ ...newItem, brand: e.target.value })}
+                  className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                  Grade / Technical Spec *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. PPC 53G / Fe-550D / 20mm Blue Granite"
+                  value={newItem.spec}
+                  onChange={(e) => setNewItem({ ...newItem, spec: e.target.value })}
+                  className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                    Spot Rate (₹) *
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    required
+                    placeholder="Rate"
+                    value={newItem.unitPrice}
+                    onChange={(e) => setNewItem({ ...newItem, unitPrice: e.target.value })}
+                    className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded text-xs font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 mb-1">
+                    Unit
+                  </label>
+                  <input
+                    type="text"
+                    value={newItem.unit}
+                    onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
+                    className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAddOpen(false)}
+                  className="px-3 py-1.5 border border-slate-200 rounded text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={addingItem}
+                  className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded font-bold"
+                >
+                  {addingItem ? 'Adding...' : 'Add Material'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+};
+
+export default SupplierDeskView;

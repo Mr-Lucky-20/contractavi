@@ -1,14 +1,26 @@
 import { Router } from 'express';
-import { register, login, getMe, registerOwnerSchema, loginOwnerSchema } from '../controllers/authController.js';
+import {
+  register,
+  login,
+  getMe,
+  registerUser,
+  loginUser,
+  registerOwnerSchema,
+  loginOwnerSchema,
+} from '../controllers/authController.js';
 import { validate } from '../middleware/validateMiddleware.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 import { authLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
-// Rate limited auth endpoints with Zod payload validation
+// Supplier / Depot Owner endpoints
 router.post('/register', authLimiter, validate(registerOwnerSchema), register);
 router.post('/login', authLimiter, validate(loginOwnerSchema), login);
 router.get('/me', requireAuth, getMe);
+
+// Buyer / Site Contractor endpoints
+router.post('/user/register', authLimiter, registerUser);
+router.post('/user/login', authLimiter, loginUser);
 
 export default router;

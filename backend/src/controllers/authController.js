@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { Owner } from '../models/Owner.js';
+import { User } from '../models/User.js';
 import { Inventory } from '../models/Inventory.js';
 import { validatePhoneNumber, validateEmail } from '../utils/validationHelpers.js';
 
@@ -232,5 +233,75 @@ export const getMe = async (req, res) => {
       success: false,
       message: 'Failed to load profile.',
     });
+  }
+};
+
+export const registerUser = async (req, res) => {
+  try {
+    const { fullName, email, password, phone, role, preferredCity } = req.body;
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.isValid) {
+      return res.status(400).json({ success: false, message: emailCheck.error });
+    }
+    const existing = await User.findOne({ email: emailCheck.email });
+    if (existing) {
+      return res.status(409).json({ success: false, message: 'Email already registered.' });
+    }
+    const user = await User.create({
+      fullName: fullName || 'Site Contractor',
+      email: emailCheck.email,
+      password: password || 'password123',
+      phone: phone || '',
+      role: role || 'Contractor',
+      preferredCity: preferredCity || 'Bhilai',
+    });
+    const token = generateToken(user._id);
+    return res.status(201).json({
+      success: true,
+      token,
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        preferredCity: user.preferredCity,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Registration failed', error: err.message });
+  }
+};
+
+export const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const emailCheck = validateEmail(email);
+    if (!emailCheck.isValid) {
+      return res.status(400).json({ success: false, message: emailCheck.error });
+    }
+    const user = await User.findOne({ email: emailCheck.email }).select('+password');
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+    const match = await user.comparePassword(password);
+    if (!match) {
+      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+    const token = generateToken(user._id);
+    return res.status(200).json({
+      success: true,
+      token,
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        preferredCity: user.preferredCity,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Login failed', error: err.message });
   }
 };

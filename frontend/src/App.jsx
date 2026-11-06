@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
+import LandingPageView from './components/LandingPageView';
 import MarketplaceView from './components/MarketplaceView';
 import CivilEstimatorView from './components/CivilEstimatorView';
 import SupplierDeskView from './components/SupplierDeskView';
+import AdminSecretView from './components/AdminSecretView';
 import RfqModal from './components/RfqModal';
 import CompareModal from './components/CompareModal';
 import LocationModal from './components/LocationModal';
-import AuthModal from './components/AuthModal';
+import UserAuthModal from './components/UserAuthModal';
+import SupplierAuthModal from './components/SupplierAuthModal';
 import { useGeo } from './context/GeoContext';
 import { useAuth, AuthProvider } from './context/AuthContext';
 import { GeoProvider } from './context/GeoContext';
@@ -15,14 +18,16 @@ import api from './services/api';
 
 export function AppContent() {
   const { coordinates } = useGeo();
-  const { isAuthenticated } = useAuth();
   const { t, lang } = useLang();
 
-  // Navigation: 'marketplace' | 'estimator' | 'portal'
-  const [activeView, setActiveView] = useState('marketplace');
+  // Navigation: 'landing' | 'marketplace' | 'estimator' | 'portal' | 'admin'
+  const [activeView, setActiveView] = useState('landing');
 
-  // Modal States
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  // Separate Modal States for Buyer and Supplier
+  const [isUserAuthModalOpen, setIsUserAuthModalOpen] = useState(false);
+  const [isSupplierAuthModalOpen, setIsSupplierAuthModalOpen] = useState(false);
+
+  // Other Modals
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [rfqVendor, setRfqVendor] = useState(null);
   const [rfqInitialData, setRfqInitialData] = useState(null);
@@ -38,6 +43,32 @@ export function AppContent() {
   const [selectedSort, setSelectedSort] = useState('distance_asc');
   const [selectedRadius, setSelectedRadius] = useState(35);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Secret URL Detection: /admin-secret-access or ?admin=portal or #admin-secret-access
+  useEffect(() => {
+    const handleUrlRoute = () => {
+      const search = window.location.search || '';
+      const hash = window.location.hash || '';
+      const path = window.location.pathname || '';
+
+      if (
+        search.includes('admin') ||
+        hash === '#admin-secret-access' ||
+        path.includes('admin-secret') ||
+        path.includes('buildplus-admin')
+      ) {
+        setActiveView('admin');
+      }
+    };
+
+    handleUrlRoute();
+    window.addEventListener('popstate', handleUrlRoute);
+    window.addEventListener('hashchange', handleUrlRoute);
+    return () => {
+      window.removeEventListener('popstate', handleUrlRoute);
+      window.removeEventListener('hashchange', handleUrlRoute);
+    };
+  }, []);
 
   // Fetch nearest vendors from backend
   const fetchVendors = useCallback(async () => {
@@ -88,19 +119,48 @@ export function AppContent() {
     }
   };
 
+  // If in Secret Admin View, render the Admin Console directly
+  if (activeView === 'admin') {
+    return (
+      <AdminSecretView
+        vendors={vendors}
+        onRefreshVendors={fetchVendors}
+        onExitAdmin={() => {
+          window.location.hash = '';
+          setActiveView('landing');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col w-full max-w-full overflow-x-hidden font-body antialiased">
       
-      {/* 1. Modern Top Navigation */}
+      {/* 1. Top Navigation with Separate User/Supplier Logins */}
       <Navbar
         activeView={activeView}
         setActiveView={setActiveView}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
+        onOpenSupplierLogin={() => setIsSupplierAuthModalOpen(true)}
         onOpenLocationModal={() => setIsLocationModalOpen(true)}
       />
 
-      {/* 2. Main Page Content View */}
+      {/* 2. Main Page Views */}
       <main className="flex-1">
+        
+        {/* Landing Page View */}
+        {activeView === 'landing' && (
+          <LandingPageView
+            onNavigateMarketplace={() => setActiveView('marketplace')}
+            onNavigateEstimator={() => setActiveView('estimator')}
+            onNavigateSupplier={() => setActiveView('portal')}
+            onSelectCategory={(cat) => setSelectedMaterial(cat)}
+            onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
+            onOpenSupplierLogin={() => setIsSupplierAuthModalOpen(true)}
+          />
+        )}
+
+        {/* Marketplace View */}
         {activeView === 'marketplace' && (
           <MarketplaceView
             vendors={vendors}
@@ -123,6 +183,7 @@ export function AppContent() {
           />
         )}
 
+        {/* Civil Estimator View */}
         {activeView === 'estimator' && (
           <CivilEstimatorView
             onSelectMaterialFilter={(material) => {
@@ -133,12 +194,14 @@ export function AppContent() {
           />
         )}
 
+        {/* Supplier Desk View */}
         {activeView === 'portal' && (
           <SupplierDeskView
-            onOpenAuthModal={() => setIsAuthModalOpen(true)}
+            onOpenAuthModal={() => setIsSupplierAuthModalOpen(true)}
             onSwitchToMarketplace={() => setActiveView('marketplace')}
           />
         )}
+
       </main>
 
       {/* 3. Clean B2B Footer */}
@@ -158,15 +221,26 @@ export function AppContent() {
               {t('footer.tagline')}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-400">
+
+          <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap justify-center">
             <span>{t('footer.cities')}</span>
             <span>•</span>
             <span>{t('footer.standards')}</span>
+            <span>•</span>
+            {/* Secret URL trigger link */}
+            <a
+              href="#admin-secret-access"
+              onClick={() => setActiveView('admin')}
+              className="text-slate-400 hover:text-slate-600 underline font-mono text-[11px]"
+              title="Secret Admin Access Gateway"
+            >
+              Admin Gateway
+            </a>
           </div>
         </div>
       </footer>
 
-      {/* 4. Functional Dialog Modals */}
+      {/* 4. Dialog Modals */}
       <RfqModal
         isOpen={!!rfqVendor}
         vendor={rfqVendor}
@@ -188,10 +262,17 @@ export function AppContent() {
         onClose={() => setIsLocationModalOpen(false)}
       />
 
-      <AuthModal
-        isOpen={isAuthModalOpen}
+      {/* Separate Buyer Auth Modal */}
+      <UserAuthModal
+        isOpen={isUserAuthModalOpen}
+        onClose={() => setIsUserAuthModalOpen(false)}
+      />
+
+      {/* Separate Supplier Auth Modal */}
+      <SupplierAuthModal
+        isOpen={isSupplierAuthModalOpen}
         onClose={() => {
-          setIsAuthModalOpen(false);
+          setIsSupplierAuthModalOpen(false);
           fetchVendors();
         }}
       />

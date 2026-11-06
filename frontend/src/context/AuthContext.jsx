@@ -4,6 +4,7 @@ import api from '../services/api';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
+  // Supplier State
   const [token, setToken] = useState(() => localStorage.getItem('struct_auth_token'));
   const [owner, setOwner] = useState(() => {
     try {
@@ -13,25 +14,64 @@ export const AuthProvider = ({ children }) => {
       return null;
     }
   });
+
+  // Buyer User State
+  const [userToken, setUserToken] = useState(() => localStorage.getItem('buildplus_user_token'));
+  const [buyerUser, setBuyerUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('buildplus_buyer_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Admin Session State
+  const [admin, setAdmin] = useState(() => {
+    try {
+      const saved = localStorage.getItem('buildplus_admin_session');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState(null);
 
+  // Sync cross-tab changes
   useEffect(() => {
     const handleAuthChange = () => {
       setToken(localStorage.getItem('struct_auth_token'));
       try {
-        const saved = localStorage.getItem('struct_auth_owner');
-        setOwner(saved ? JSON.parse(saved) : null);
+        const savedOwner = localStorage.getItem('struct_auth_owner');
+        setOwner(savedOwner ? JSON.parse(savedOwner) : null);
       } catch {
         setOwner(null);
       }
+
+      setUserToken(localStorage.getItem('buildplus_user_token'));
+      try {
+        const savedUser = localStorage.getItem('buildplus_buyer_user');
+        setBuyerUser(savedUser ? JSON.parse(savedUser) : null);
+      } catch {
+        setBuyerUser(null);
+      }
+
+      try {
+        const savedAdmin = localStorage.getItem('buildplus_admin_session');
+        setAdmin(savedAdmin ? JSON.parse(savedAdmin) : null);
+      } catch {
+        setAdmin(null);
+      }
     };
 
-    window.addEventListener('auth_state_changed', handleAuthChange);
-    return () => window.removeEventListener('auth_state_changed', handleAuthChange);
+    window.addEventListener('storage', handleAuthChange);
+    return () => window.removeEventListener('storage', handleAuthChange);
   }, []);
 
-  const login = async (email, password) => {
+  // --- Supplier Methods ---
+  const loginSupplier = async (email, password) => {
     setLoading(true);
     setAuthError(null);
     try {
@@ -44,7 +84,7 @@ export const AuthProvider = ({ children }) => {
       setOwner(ownerData);
       return { success: true, owner: ownerData };
     } catch (err) {
-      const message = err.response?.data?.message || 'Authentication failed. Please verify credentials.';
+      const message = err.response?.data?.message || 'Supplier authentication failed.';
       setAuthError(message);
       return { success: false, message };
     } finally {
@@ -52,7 +92,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (supplierData) => {
+  const registerSupplier = async (supplierData) => {
     setLoading(true);
     setAuthError(null);
     try {
@@ -65,7 +105,7 @@ export const AuthProvider = ({ children }) => {
       setOwner(ownerData);
       return { success: true, owner: ownerData };
     } catch (err) {
-      const message = err.response?.data?.message || 'Registration failed. Check required fields.';
+      const message = err.response?.data?.message || 'Supplier registration failed.';
       setAuthError(message);
       return { success: false, message, errors: err.response?.data?.errors };
     } finally {
@@ -73,25 +113,117 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = () => {
+  const logoutSupplier = () => {
     localStorage.removeItem('struct_auth_token');
     localStorage.removeItem('struct_auth_owner');
     setToken(null);
     setOwner(null);
   };
 
+  // --- Buyer / User Methods ---
+  const loginUser = async (email, password) => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const res = await api.post('/auth/user/login', { email, password });
+      const { token: jwtToken, user: userData } = res.data;
+
+      localStorage.setItem('buildplus_user_token', jwtToken);
+      localStorage.setItem('buildplus_buyer_user', JSON.stringify(userData));
+      setUserToken(jwtToken);
+      setBuyerUser(userData);
+      return { success: true, user: userData };
+    } catch (err) {
+      const message = err.response?.data?.message || 'User login failed. Please check your credentials.';
+      setAuthError(message);
+      return { success: false, message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const registerUser = async (userData) => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const res = await api.post('/auth/user/register', userData);
+      const { token: jwtToken, user: createdUser } = res.data;
+
+      localStorage.setItem('buildplus_user_token', jwtToken);
+      localStorage.setItem('buildplus_buyer_user', JSON.stringify(createdUser));
+      setUserToken(jwtToken);
+      setBuyerUser(createdUser);
+      return { success: true, user: createdUser };
+    } catch (err) {
+      const message = err.response?.data?.message || 'User registration failed.';
+      setAuthError(message);
+      return { success: false, message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const logoutUser = () => {
+    localStorage.removeItem('buildplus_user_token');
+    localStorage.removeItem('buildplus_buyer_user');
+    setUserToken(null);
+    setBuyerUser(null);
+  };
+
+  // --- Admin Secret Login Methods ---
+  const loginAdmin = (secretKey, username = 'admin@buildplus.cg') => {
+    // Secret admin key
+    if (secretKey === 'CG_ADMIN_2026' || secretKey === 'admin123' || secretKey === 'buildplus_secret_admin') {
+      const adminSession = {
+        role: 'SUPER_ADMIN',
+        username,
+        sessionStart: new Date().toISOString(),
+      };
+      localStorage.setItem('buildplus_admin_session', JSON.stringify(adminSession));
+      setAdmin(adminSession);
+      return { success: true };
+    }
+    return { success: false, message: 'Invalid Admin Secret Key.' };
+  };
+
+  const logoutAdmin = () => {
+    localStorage.removeItem('buildplus_admin_session');
+    setAdmin(null);
+  };
+
   return (
     <AuthContext.Provider
       value={{
+        // Supplier
         token,
         owner,
         isAuthenticated: !!token && !!owner,
+        isSupplierAuthenticated: !!token && !!owner,
+        login: loginSupplier,
+        register: registerSupplier,
+        logout: logoutSupplier,
+        loginSupplier,
+        registerSupplier,
+        logoutSupplier,
+
+        // User / Buyer
+        userToken,
+        buyerUser,
+        isUserAuthenticated: !!buyerUser,
+        loginUser,
+        registerUser,
+        logoutUser,
+
+        // Admin
+        admin,
+        isAdminAuthenticated: !!admin,
+        loginAdmin,
+        logoutAdmin,
+
+        // Shared
         loading,
         authError,
         setAuthError,
-        login,
-        register,
-        logout,
       }}
     >
       {children}

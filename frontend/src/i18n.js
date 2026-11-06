@@ -8,13 +8,17 @@ export const LANGUAGES = [
 const strings = {
   en: {
     // Navbar
+    'nav.home': 'Home',
     'nav.tagline': 'Your Local Construction Marketplace',
-    'nav.market': 'Market',
+    'nav.market': 'Marketplace',
     'nav.estimator': 'Estimator',
-    'nav.supplier': 'Supplier Portal',
+    'nav.supplier': 'Supplier Desk',
+    'nav.userLogin': 'Buyer Login',
+    'nav.supplierLogin': 'Supplier Login',
     'nav.login': 'Login',
     'nav.deliverTo': 'Deliver to',
     'nav.yardOwner': 'Yard Owner',
+    'nav.contractor': 'Contractor',
     
     // Hero
     'hero.badge': 'Chhattisgarh Verified Network',
@@ -165,13 +169,17 @@ const strings = {
   
   hi: {
     // Navbar
+    'nav.home': 'होम',
     'nav.tagline': 'आपका लोकल निर्माण सामग्री बाज़ार',
     'nav.market': 'बाज़ार',
     'nav.estimator': 'कैलकुलेटर',
-    'nav.supplier': 'सप्लायर पोर्टल',
+    'nav.supplier': 'सप्लायर डेस्क',
+    'nav.userLogin': 'खरीदार / ठेकेदार लॉगिन',
+    'nav.supplierLogin': 'डिपो मालिक लॉगिन',
     'nav.login': 'लॉगिन',
     'nav.deliverTo': 'डिलीवरी',
     'nav.yardOwner': 'यार्ड मालिक',
+    'nav.contractor': 'ठेकेदार',
 
     // Hero
     'hero.badge': 'छत्तीसगढ़ वेरिफाइड नेटवर्क',

@@ -13,6 +13,8 @@ import {
   SlidersHorizontal,
   PhoneCall,
   CheckCircle,
+  Sparkles,
+  ArrowRight,
 } from 'lucide-react';
 import MandiSpotGrid from './MandiSpotGrid';
 import DepotCard from './DepotCard';
@@ -39,12 +41,12 @@ export const MarketplaceView = ({
   const { locationName, isGpsActive } = useGeo();
 
   const categories = [
-    { id: 'All', label: t('cat.all'), icon: Layers, count: '50+ Items', startPrice: 'Best Spot' },
-    { id: 'Cement', label: t('cat.cement'), icon: Box, count: '12 Brands', startPrice: '₹315 / Bag' },
-    { id: 'Steel/Saria', label: t('cat.steel'), icon: Split, count: 'Fe-550D', startPrice: '₹52,400 / MT' },
-    { id: 'Sand', label: t('cat.sand'), icon: Hourglass, count: 'Zone-II Clean', startPrice: '₹38 / cu.ft' },
-    { id: 'Aggregate', label: t('cat.aggregate'), icon: CircleDot, count: '10mm/20mm', startPrice: '₹24 / cu.ft' },
-    { id: 'Bricks', label: t('cat.bricks'), icon: Grid3X3, count: 'Fly-Ash / Red', startPrice: '₹6.50 / pc' },
+    { id: 'All', label: t('cat.all'), icon: Layers, count: '50+ Items', startPrice: 'Best Spot', img: '/construction-bg.jpg' },
+    { id: 'Cement', label: t('cat.cement'), icon: Box, count: '12 Brands', startPrice: '₹315 / Bag', img: '/materials-cement.jpg' },
+    { id: 'Steel/Saria', label: t('cat.steel'), icon: Split, count: 'Fe-550D', startPrice: '₹52,400 / MT', img: '/materials-steel.jpg' },
+    { id: 'Sand', label: t('cat.sand'), icon: Hourglass, count: 'Zone-II Clean', startPrice: '₹38 / cu.ft', img: '/materials-sand.jpg' },
+    { id: 'Aggregate', label: t('cat.aggregate'), icon: CircleDot, count: '10mm/20mm', startPrice: '₹24 / cu.ft', img: '/materials-aggregate.jpg' },
+    { id: 'Bricks', label: t('cat.bricks'), icon: Grid3X3, count: 'Fly-Ash / Red', startPrice: '₹6.50 / pc', img: '/materials-bricks.jpg' },
   ];
 
   const quickSearches = [
@@ -54,6 +56,47 @@ export const MarketplaceView = ({
     { label: '20mm Gitti', query: 'Aggregate' },
     { label: 'AAC Blocks', query: 'Bricks' },
   ];
+
+  const materialBanners = {
+    'Cement': {
+      title: lang === 'hi' ? 'सीमेंट डिपो एवं थोक टर्मिनल' : 'Verified Portland Cement Terminals',
+      desc: lang === 'hi' ? 'अल्ट्राटेक, एसीसी, अंबुजा 53 ग्रेड एवं PPC बैग्स सीधे डिपो भाव पर' : 'Direct ex-depot bag and bulk dispatches with IS 1489 / IS 269 test compliance.',
+      image: '/materials-cement.jpg',
+      tag: 'IS 1489 PPC / IS 269 OPC',
+    },
+    'Steel/Saria': {
+      title: lang === 'hi' ? 'TMT सरिया रोलिंग मिल एवं डिपो' : 'TMT Rebars (Fe-550D) Direct Stockists',
+      desc: lang === 'hi' ? 'SAIL, जिंदल और प्राइमरी मिल डक्टाइल सरिया — आईएस 1786 प्रमाणित' : 'High-ductility seismic resistance rebars directly dispatched from regional stockyards.',
+      image: '/materials-steel.jpg',
+      tag: 'IS 1786:2008 Fe-550D',
+    },
+    'Sand': {
+      title: lang === 'hi' ? 'रेत खदान एवं वाश यार्ड' : 'Quarry-Direct River Sand & M-Sand',
+      desc: lang === 'hi' ? 'जोन-II ट्रिपल-वाश गारा-मुक्त कंक्रीट और प्लास्टर रेत' : 'Triple-washed Zone-II sand for high-strength RCC casting and fine masonry.',
+      image: '/materials-sand.jpg',
+      tag: 'Zone-II Silt < 3%',
+    },
+    'Aggregate': {
+      title: lang === 'hi' ? 'ब्लू ग्रेनाइट क्रशर यार्ड' : 'Blue Granite Crushed Aggregates',
+      desc: lang === 'hi' ? '10mm एवं 20mm कंक्रीट गिट्टी — 100% कंप्यूटराइज्ड कांटा तौल पर्ची' : 'Clean angular crushed stone for slab casting with calibrated weighbridge slips.',
+      image: '/materials-aggregate.jpg',
+      tag: '10mm & 20mm Graded Gitti',
+    },
+    'Bricks': {
+      title: lang === 'hi' ? 'फ्लाई-ऐश ईंट एवं हल्के AAC ब्लॉक' : 'Fly-Ash Bricks & Lightweight AAC Blocks',
+      desc: lang === 'hi' ? 'मानक क्लास-1 मॉड्यूलर ईंटें सीधे भट्ठे और फैक्ट्री से' : 'Class-1 modular bricks & autoclaved blocks with high compressive strength.',
+      image: '/materials-bricks.jpg',
+      tag: 'Class-1 Modular Standard',
+    },
+    'All': {
+      title: lang === 'hi' ? 'छत्तीसगढ़ प्रमाणित सप्लायर नेटवर्क' : 'Chhattisgarh Verified Supply Network',
+      desc: lang === 'hi' ? 'भिलाई, रायपुर, बिलासपुर, कोरबा और रायगढ़ के प्रमाणित डिपो से सीधे भाव प्राप्त करें' : 'Browse verified local stockists across all structural construction commodities with zero broker margins.',
+      image: '/construction-bg.jpg',
+      tag: 'Direct Mill & Quarry Dispatches',
+    },
+  };
+
+  const activeBanner = materialBanners[selectedMaterial] || materialBanners['All'];
 
   return (
     <div className="w-full">
@@ -201,7 +244,7 @@ export const MarketplaceView = ({
                   type="button"
                   key={cat.id}
                   onClick={() => setSelectedMaterial(cat.id)}
-                  className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between ${
+                  className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between ${
                     isActive
                       ? 'bg-orange-50 border-orange-500 ring-2 ring-orange-500/20 shadow-sm'
                       : 'bg-white border-slate-200 hover:border-slate-300 hover:shadow-xs'
@@ -209,7 +252,7 @@ export const MarketplaceView = ({
                 >
                   <div className="flex items-center justify-between w-full mb-2">
                     <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center ${
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                         isActive ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700'
                       }`}
                     >
@@ -275,8 +318,30 @@ export const MarketplaceView = ({
         </div>
       </div>
 
-      {/* 5. Depot Listings Section */}
+      {/* 5. Depot Listings Section with Material Spotlight Banner */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        
+        {/* Dynamic Commodity Spotlight Banner with Generated Image Background */}
+        <div className="relative rounded-3xl overflow-hidden mb-8 p-6 sm:p-8 text-white shadow-lg">
+          <div
+            className="absolute inset-0 bg-cover bg-center transition-all duration-700"
+            style={{ backgroundImage: `url(${activeBanner.image})` }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-900/75" />
+
+          <div className="relative z-10 max-w-2xl space-y-2">
+            <span className="px-2.5 py-1 rounded-full bg-orange-600 text-white text-[10px] font-bold tracking-wider inline-block">
+              {activeBanner.tag}
+            </span>
+            <h3 className="font-extrabold text-xl sm:text-2xl text-white leading-tight">
+              {activeBanner.title}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              {activeBanner.desc}
+            </p>
+          </div>
+        </div>
+
         {/* Error Notice */}
         {error && (
           <div className="p-4 mb-6 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-start gap-3">

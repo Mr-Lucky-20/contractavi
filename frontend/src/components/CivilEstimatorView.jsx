@@ -148,22 +148,28 @@ Generated via BUILDPLUS Construction Marketplace`;
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       
-      {/* Title & Introduction: Bright & Professional Industrial Card */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 text-slate-900 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Title & Introduction: Rich Industrial Banner with Cement Warehouse Background */}
+      <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 text-white shadow-xl">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url('/materials-cement.jpg')" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/92 to-slate-900/80" />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-semibold">
+              <span className="px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-semibold">
                 IS 456:2000 & CPWD
               </span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-300">
                 Civil Engineering Technical Formulas
               </span>
             </div>
-            <h1 className="font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+            <h1 className="font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
               {lang === 'hi' ? 'निर्माण सामग्री कैलकुलेटर' : 'Civil Material Estimator'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
               {lang === 'hi'
                 ? 'अपने साइट के लिए आवश्यक सीमेंट, सरिया (TMT), रेत, और गिट्टी की सटीक मात्रा का अनुमान लगाएं।'
                 : 'Calculate exact cement bags, steel rebar tonnage, sand brass, and aggregate requirements for your project site.'}
@@ -172,12 +178,12 @@ Generated via BUILDPLUS Construction Marketplace`;
 
           {/* Language & Reset */}
           <div className="flex items-center gap-2 self-start md:self-center">
-            <div className="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-semibold">
+            <div className="flex items-center bg-slate-900/80 backdrop-blur-xs p-1 rounded-xl border border-slate-700 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setLang('en')}
-                className={`px-3 py-1.5 rounded-md transition-all ${
-                  lang === 'en' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`px-3 py-1.5 rounded-lg transition-all ${
+                  lang === 'en' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 English
@@ -185,8 +191,8 @@ Generated via BUILDPLUS Construction Marketplace`;
               <button
                 type="button"
                 onClick={() => setLang('hi')}
-                className={`px-3 py-1.5 rounded-md transition-all ${
-                  lang === 'hi' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`px-3 py-1.5 rounded-lg transition-all ${
+                  lang === 'hi' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 हिन्दी
@@ -194,8 +200,8 @@ Generated via BUILDPLUS Construction Marketplace`;
               <button
                 type="button"
                 onClick={() => setLang('hinglish')}
-                className={`px-3 py-1.5 rounded-md transition-all ${
-                  lang === 'hinglish' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`px-3 py-1.5 rounded-lg transition-all ${
+                  lang === 'hinglish' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 Hinglish
@@ -205,7 +211,7 @@ Generated via BUILDPLUS Construction Marketplace`;
             <button
               type="button"
               onClick={handleReset}
-              className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors shadow-xs"
+              className="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
               title="Reset Calculation"
             >
               <RotateCcw className="w-4 h-4" />

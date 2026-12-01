@@ -234,33 +234,33 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       
       {/* Supplier Profile Banner: Industrial Yard Manager Banner with Background Image */}
-      <div className="relative rounded-3xl overflow-hidden p-6 sm:p-7 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="relative rounded-2xl overflow-hidden p-6 sm:p-7 border border-slate-300 shadow-sm bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center opacity-85"
           style={{ backgroundImage: "url('/materials-steel.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/92 to-slate-900/85" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/50 backdrop-blur-[0.5px]" />
 
         <div className="relative z-10 space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold">
               {t('sup.verified')}
             </span>
             {owner?.gstNumber && (
-              <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-slate-200 border border-white/10 text-xs">
+              <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-300 text-slate-700 text-xs font-medium">
                 GSTIN: {owner.gstNumber}
               </span>
             )}
-            <span className="px-2.5 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/30 text-xs font-medium">
+            <span className="px-2.5 py-0.5 rounded-md bg-orange-100 text-orange-800 border border-orange-200 text-xs font-semibold">
               {t('sup.radius')}: {owner?.operationalRadiusKm || 35} km
             </span>
           </div>
 
-          <h1 className="font-extrabold text-2xl sm:text-3xl text-white">
+          <h1 className="font-extrabold text-2xl sm:text-3xl text-slate-950">
             {owner?.storeName}
           </h1>
 
-          <address className="not-italic flex flex-wrap items-center gap-3 text-xs text-slate-300 pt-0.5">
+          <address className="not-italic flex flex-wrap items-center gap-3 text-xs text-slate-700 pt-0.5 font-medium">
             <span className="flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-orange-400" />
               {owner?.physicalAddress}, {owner?.city} ({owner?.pincode})

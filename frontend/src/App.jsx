@@ -194,8 +194,8 @@ export function AppContent() {
           />
         )}
 
-        {/* Supplier Desk View */}
-        {activeView === 'portal' && (
+        {/* Supplier Desk View - strictly guarded until supplier logs in */}
+        {activeView === 'portal' && isSupplierAuthenticated && (
           <SupplierDeskView
             onOpenAuthModal={() => setIsSupplierAuthModalOpen(true)}
             onSwitchToMarketplace={() => setActiveView('marketplace')}
@@ -273,6 +273,11 @@ export function AppContent() {
         isOpen={isSupplierAuthModalOpen}
         onClose={() => {
           setIsSupplierAuthModalOpen(false);
+          fetchVendors();
+        }}
+        onSuccess={() => {
+          setIsSupplierAuthModalOpen(false);
+          setActiveView('portal');
           fetchVendors();
         }}
       />

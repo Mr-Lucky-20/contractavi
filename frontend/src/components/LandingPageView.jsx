@@ -117,43 +117,44 @@ export const LandingPageView = ({
   return (
     <div className="w-full bg-slate-50 text-slate-900">
       
-      {/* 1. Hero Banner with Construction Background */}
-      <section className="relative bg-slate-950 text-white overflow-hidden py-14 sm:py-20 border-b border-slate-800">
-        <div className="absolute inset-0">
+      {/* 1. Bright & Clean B2B Hero Banner with Light Construction Background */}
+      <section className="relative bg-gradient-to-b from-orange-50/70 via-white to-slate-100 border-b border-slate-200 py-12 sm:py-16 px-4 sm:px-6 overflow-hidden">
+        {/* Subtle, bright background image showing civil construction works */}
+        <div className="absolute inset-0 pointer-events-none">
           <img
             src="/construction-bg.jpg"
-            alt="Heavy civil construction works"
-            className="w-full h-full object-cover object-center opacity-30"
+            alt="Civil construction site"
+            className="w-full h-full object-cover object-center opacity-10"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-900/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-white/60" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="relative max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
-            <div className="lg:col-span-8 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-semibold">
-                <ShieldCheck className="w-4 h-4 text-orange-400" />
+            <div className="lg:col-span-8 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 border border-orange-200 text-orange-800 text-xs font-semibold">
+                <ShieldCheck className="w-4 h-4 text-orange-600" />
                 <span>{lang === 'hi' ? 'छत्तीसगढ़ का सबसे बड़ा निर्माण बाज़ार' : "Chhattisgarh's Premier B2B Building Materials Network"}</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-black text-slate-950 tracking-tight leading-tight">
                 {lang === 'hi' ? (
                   <>
                     सीमेंट, सरिया, रेत और गिट्टी <br />
-                    <span className="text-orange-500">सीधे यार्ड भाव</span> पर खरीदें
+                    <span className="text-orange-600">सीधे यार्ड भाव</span> पर खरीदें
                   </>
                 ) : (
                   <>
                     Buy Steel, Cement & Aggregates <br />
-                    <span className="text-orange-500">Direct From Verified Yards</span>
+                    <span className="text-orange-600">Direct From Verified Yards</span>
                   </>
                 )}
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
                 {lang === 'hi'
-                  ? 'ठेकेदारों, बिल्डरों और डेवलपर्स के लिए विश्वसनीय प्लेटफॉर्म। सत्यापित डिपो खोजें, दैनिक मंडी भाव की तुलना करें और तुरंत कोटेशन प्राप्त करें।'
+                  ? 'ठेकेदारों, बिल्डरों और डेवलपर्स के लिए विश्वसनीय B2B प्लेटफॉर्म। भिलाई, रायपुर, बिलासपुर, कोरबा और रायगढ़ के प्रमाणित डिपो से सीधे भाव प्राप्त करें।'
                   : 'Connect directly with primary steel stockists, cement terminals, and crushed stone quarries across Bhilai, Raipur, Bilaspur, Korba, and Raigarh.'}
               </p>
 
@@ -162,7 +163,7 @@ export const LandingPageView = ({
                 <button
                   type="button"
                   onClick={onNavigateMarketplace}
-                  className="px-6 py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-lg transition-all"
+                  className="px-6 py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all"
                 >
                   <Search className="w-4 h-4" />
                   <span>{lang === 'hi' ? 'सामग्री बाज़ार देखें' : 'Explore Live Marketplace'}</span>
@@ -172,33 +173,33 @@ export const LandingPageView = ({
                 <button
                   type="button"
                   onClick={onNavigateEstimator}
-                  className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all"
+                  className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-xs"
                 >
-                  <Calculator className="w-4 h-4 text-orange-400" />
+                  <Calculator className="w-4 h-4 text-orange-600" />
                   <span>{lang === 'hi' ? 'सामग्री कैलकुलेटर (BOQ)' : 'Civil Material Estimator'}</span>
                 </button>
               </div>
 
               {/* Micro stats */}
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800/80 max-w-xl text-xs text-slate-300">
+              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200 max-w-xl text-xs text-slate-600">
                 <div>
-                  <div className="text-xl sm:text-2xl font-bold text-white">50+</div>
-                  <div className="text-slate-400 text-[11px]">{lang === 'hi' ? 'वेरिफाइड डिपो' : 'Verified Yards'}</div>
+                  <div className="text-xl sm:text-2xl font-bold text-slate-900">50+</div>
+                  <div className="text-slate-500 text-[11px]">{lang === 'hi' ? 'वेरिफाइड डिपो' : 'Verified Yards'}</div>
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-bold text-orange-400">0%</div>
-                  <div className="text-slate-400 text-[11px]">{lang === 'hi' ? 'बिचौलिया कमीशन' : 'Brokerage / Margin'}</div>
+                  <div className="text-xl sm:text-2xl font-bold text-orange-600">0%</div>
+                  <div className="text-slate-500 text-[11px]">{lang === 'hi' ? 'बिचौलिया कमीशन' : 'Brokerage / Margin'}</div>
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-bold text-emerald-400">100%</div>
-                  <div className="text-slate-400 text-[11px]">{lang === 'hi' ? 'कांटा पर्ची गारंटी' : 'Weighbridge Verified'}</div>
+                  <div className="text-xl sm:text-2xl font-bold text-emerald-600">100%</div>
+                  <div className="text-slate-500 text-[11px]">{lang === 'hi' ? 'कांटा पर्ची गारंटी' : 'Weighbridge Verified'}</div>
                 </div>
               </div>
 
             </div>
 
-            {/* Quick Procurement Box */}
-            <div className="lg:col-span-4 bg-white/95 backdrop-blur-md rounded-2xl p-5 sm:p-6 text-slate-900 shadow-2xl border border-white/20">
+            {/* Quick Procurement Card */}
+            <div className="lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 text-slate-900 shadow-md border border-slate-200">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="font-bold text-sm sm:text-base text-slate-900">
@@ -227,7 +228,7 @@ export const LandingPageView = ({
                           onSelectCategory(cat);
                           onNavigateMarketplace();
                         }}
-                        className="p-2 rounded-lg border border-slate-200 hover:border-orange-500 hover:bg-orange-50 text-xs font-medium text-slate-800 text-left transition-colors"
+                        className="p-2 rounded-lg border border-slate-200 hover:border-orange-500 hover:bg-orange-50 text-xs font-semibold text-slate-800 text-left transition-colors"
                       >
                         {cat === 'Steel/Saria' ? 'TMT Steel' : cat}
                       </button>
@@ -270,7 +271,7 @@ export const LandingPageView = ({
         </div>
       </section>
 
-      {/* 2. Visual Material Commodity Grid with FULL IMAGE BACKGROUND CARDS */}
+      {/* 2. Visual Material Commodity Grid with REAL PRODUCT CARDS (Clean B2B look, NO BLACK BOXES) */}
       <section className="py-12 px-4 sm:px-6 max-w-7xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
@@ -291,7 +292,7 @@ export const LandingPageView = ({
           </button>
         </div>
 
-        {/* 5 Material Cards each with full realistic photo as background */}
+        {/* 5 Real B2B Commodity Cards: Realistic Photo on Top, Clean White Content on Bottom */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {materials.map((m) => (
             <div
@@ -300,49 +301,55 @@ export const LandingPageView = ({
                 onSelectCategory(m.id);
                 onNavigateMarketplace();
               }}
-              className="relative min-h-[290px] rounded-3xl overflow-hidden p-5 flex flex-col justify-between group shadow-sm hover:shadow-xl hover:ring-2 hover:ring-orange-500 transition-all duration-300 cursor-pointer text-white"
+              className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:border-orange-400 transition-all cursor-pointer group flex flex-col justify-between"
             >
-              {/* Full Background Image */}
-              <div
-                className="absolute inset-0 bg-cover bg-center group-hover:scale-108 transition-transform duration-700"
-                style={{ backgroundImage: `url(${m.image})` }}
-              />
-              {/* Multi-layered Dark/Warm Gradient Scrim for crystal clear readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-900/30 group-hover:via-slate-950/60 transition-colors" />
-
-              {/* Top Row: Badge & Category */}
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="px-2.5 py-1 rounded-full bg-orange-600/90 backdrop-blur-xs text-white text-[10px] font-bold tracking-wide shadow-sm">
-                  {m.badge}
-                </span>
-                <span className="px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-xs text-slate-300 text-[10px] font-medium">
-                  {m.tagline}
-                </span>
+              {/* Product Photo with Badge */}
+              <div className="relative h-40 overflow-hidden bg-slate-100">
+                <img
+                  src={m.image}
+                  alt={m.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute top-2 left-2">
+                  <span className="px-2 py-0.5 rounded-md bg-white/95 text-slate-800 text-[10px] font-bold shadow-xs">
+                    {m.badge}
+                  </span>
+                </div>
+                <div className="absolute top-2 right-2">
+                  <span className="px-2 py-0.5 rounded-md bg-orange-600 text-white text-[10px] font-semibold shadow-xs">
+                    {m.tagline}
+                  </span>
+                </div>
               </div>
 
-              {/* Bottom Content */}
-              <div className="relative z-10 space-y-3 pt-8">
+              {/* Card Details */}
+              <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-extrabold text-base sm:text-lg text-white leading-tight group-hover:text-orange-400 transition-colors">
+                  <h3 className="font-bold text-sm text-slate-900 leading-snug group-hover:text-orange-600 transition-colors">
                     {m.name}
                   </h3>
-                  <p className="text-xs text-slate-300 mt-1 line-clamp-1">
+                  <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
                     {m.spec}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-white/20 flex items-center justify-between">
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-slate-300 uppercase block font-medium">
+                    <span className="text-[10px] text-slate-400 block font-medium uppercase">
                       {lang === 'hi' ? 'यार्ड भाव:' : 'Spot Rate:'}
                     </span>
-                    <span className="font-black text-xl text-white">
-                      {m.price}
-                    </span>
-                    <span className="text-xs text-orange-300 ml-1 font-semibold">/ {m.unit}</span>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-extrabold text-base sm:text-lg text-slate-900">
+                        {m.price}
+                      </span>
+                      <span className="text-[11px] text-slate-500 font-semibold">
+                        / {m.unit}
+                      </span>
+                    </div>
                   </div>
-                  <span className="w-8 h-8 rounded-xl bg-orange-600 group-hover:bg-white text-white group-hover:text-orange-600 flex items-center justify-center transition-colors shadow-md">
-                    <ArrowRight className="w-4 h-4" />
+
+                  <span className="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 group-hover:bg-orange-600 group-hover:text-white flex items-center justify-center transition-colors">
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </div>
@@ -351,29 +358,30 @@ export const LandingPageView = ({
         </div>
       </section>
 
-      {/* 3. Regional Logistics & Weighbridge Banner with Sand & Quarry Background */}
+      {/* 3. Regional Logistics & Weighbridge Banner with Sand & Quarry Background (Clean Light Banner) */}
       <section className="py-6 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="relative rounded-3xl overflow-hidden p-8 sm:p-12 text-white shadow-xl">
+        <div className="relative rounded-2xl overflow-hidden p-6 sm:p-10 border border-slate-300 shadow-sm bg-white">
           {/* Background Image: Sand quarry stockpile */}
           <div
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute inset-0 bg-cover bg-center opacity-85"
             style={{ backgroundImage: "url('/materials-sand.jpg')" }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-900/80" />
+          {/* Crisp, light semi-transparent scrim */}
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/50 backdrop-blur-[0.5px]" />
 
           <div className="relative z-10 max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">
-              <Truck className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
+              <Truck className="w-3.5 h-3.5 text-emerald-600" />
               <span>{lang === 'hi' ? 'सीधी खदान एवं मिल आपूर्ति' : 'Quarry & Mill Logistics Network'}</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
               {lang === 'hi'
                 ? 'कांटा तौल पर्ची के साथ सीधी साइट डिलीवरी'
                 : 'Zero-Dispute Transit Dispatches with Computerized Slips'}
             </h2>
 
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
               {lang === 'hi'
                 ? 'भिलाई, रायपुर, बिलासपुर, कोरबा और रायगढ़ के सभी निर्माण स्थलों पर प्रमाणित लोड और सही वजन की गारंटी।'
                 : 'Every truck dispatch of sand, steel, and crushed stone includes an unalterable computerized weighbridge slip ensuring you get 100% of the material you pay for.'}
@@ -383,7 +391,7 @@ export const LandingPageView = ({
               <button
                 type="button"
                 onClick={onNavigateMarketplace}
-                className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors"
               >
                 <span>{lang === 'hi' ? 'डिपो दूरी व डिलीवरी देखें' : 'Check Fleet & Delivery Radius'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -410,13 +418,13 @@ export const LandingPageView = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {valueProps.map((vp, i) => {
               const Icon = vp.icon;
               return (
                 <div
                   key={i}
-                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 hover:border-slate-300 transition-colors"
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 hover:border-slate-300 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold">
                     <Icon className="w-5 h-5" />
@@ -430,81 +438,46 @@ export const LandingPageView = ({
         </div>
       </section>
 
-      {/* 5. Civil Estimator Teaser with Steel & Concrete Background Banner */}
+      {/* 5. Civil Estimator Teaser with Steel & Concrete Background Banner (Clean Light Banner) */}
       <section className="py-12 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="relative rounded-3xl overflow-hidden p-8 sm:p-12 shadow-2xl text-white">
+        <div className="relative rounded-2xl overflow-hidden p-6 sm:p-10 border border-slate-300 shadow-sm bg-white">
           {/* Background Image: TMT Steel Rebar */}
           <div
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute inset-0 bg-cover bg-center opacity-85"
             style={{ backgroundImage: "url('/materials-steel.jpg')" }}
           />
-          {/* Vibrant Orange & Dark Scrim */}
-          <div className="absolute inset-0 bg-gradient-to-r from-orange-950/95 via-orange-900/90 to-orange-800/80" />
+          {/* Light Orange/Warm Scrim */}
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-orange-50/70 backdrop-blur-[0.5px]" />
 
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <div className="space-y-3 max-w-2xl">
-              <span className="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold">
+          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <span className="px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold">
                 IS 456 & CPWD Standards
               </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
                 {lang === 'hi'
-                  ? 'साइट के लिए सामग्री का सटीक अनुमान लगाएं'
-                  : 'Need Exact Material Estimates Before Ordering?'}
+                  ? 'अपने निर्माण कार्य के लिए सटीक सामग्री का अनुमान लगाएं'
+                  : 'Calculate Exact Bill of Quantities (BOQ) Before Buying'}
               </h2>
-              <p className="text-sm text-orange-100 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
                 {lang === 'hi'
-                  ? 'हमारे स्मार्ट सिविल कैलकुलेटर से अपने प्लॉट के लिए आवश्यक सीमेंट बोरियों, सरिया टनेज, और रेत-गिट्टी की मात्रा 30 सेकंड में निकालें।'
-                  : 'Use our civil engineering estimator to generate a thumb-rule Bill of Quantities (BOQ) with live market budgeting.'}
+                  ? 'स्लैब ढलाई, 1000 वर्ग फुट मकान, या बाउंड्री वॉल के लिए आवश्यक सीमेंट बोरियों और सरिया टन का तुरंत हिसाब निकालें।'
+                  : 'Enter your plot dimensions to calculate exact metric tons of steel, bags of cement, and truckloads of sand and stone according to civil engineering schedules.'}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={onNavigateEstimator}
-              className="px-6 py-3.5 rounded-xl bg-white hover:bg-orange-50 text-orange-700 font-bold text-sm inline-flex items-center gap-2 shadow-lg transition-colors whitespace-nowrap self-start lg:self-center"
-            >
-              <Calculator className="w-4 h-4 text-orange-600" />
-              <span>{lang === 'hi' ? 'कैलकुलेटर शुरू करें' : 'Open BOQ Calculator'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex-shrink-0">
+              <button
+                type="button"
+                onClick={onNavigateEstimator}
+                className="px-6 py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs transition-colors"
+              >
+                <Calculator className="w-4 h-4" />
+                <span>{lang === 'hi' ? 'कैलकुलेटर शुरू करें' : 'Open BOQ Estimator'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* 6. Supplier / Depot Owner Onboarding Banner with Aggregate & Warehouse Background */}
-      <section className="relative py-14 px-4 sm:px-6 border-t border-slate-800 text-white overflow-hidden">
-        {/* Background Image: Crushed aggregate bays & tipper */}
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/materials-aggregate.jpg')" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-900/85" />
-
-        <div className="relative z-10 max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center md:text-left">
-            <span className="text-orange-400 text-xs font-semibold uppercase tracking-wider block">
-              {lang === 'hi' ? 'सप्लायर एवं डिपो नेटवर्क' : 'For Yard & Quarry Owners'}
-            </span>
-            <h3 className="text-xl sm:text-2xl font-bold text-white">
-              {lang === 'hi'
-                ? 'क्या आपका सीमेंट डिपो या स्टील यार्ड है?'
-                : 'Are You a Steel Stockist or Cement Depot Owner?'}
-            </h3>
-            <p className="text-xs text-slate-300 max-w-xl">
-              {lang === 'hi'
-                ? 'BUILDPLUS पर अपना यार्ड रजिस्टर करें, दैनिक भाव अपडेट करें और सत्यापित ठेकेदारों से सीधे RFQ प्राप्त करें।'
-                : 'Join our verified supply network to broadcast daily spot rates and receive high-volume contractor procurement requests.'}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenSupplierLogin}
-            className="px-6 py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-colors whitespace-nowrap shadow-lg"
-          >
-            <Building2 className="w-4 h-4" />
-            <span>{lang === 'hi' ? 'डिपो रजिस्टर करें' : 'Register Your Yard'}</span>
-          </button>
         </div>
       </section>
 

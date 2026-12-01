@@ -5,7 +5,7 @@ import { useGeo } from '../context/GeoContext';
 import { useLang } from '../context/LangContext';
 import { validatePhone, validateEmail } from '../utils/validation';
 
-export const SupplierAuthModal = ({ isOpen, onClose }) => {
+export const SupplierAuthModal = ({ isOpen, onClose, onSuccess }) => {
   const { loginSupplier, registerSupplier, loading, authError, setAuthError } = useAuth();
   const { coordinates } = useGeo();
   const { t, lang } = useLang();
@@ -39,7 +39,8 @@ export const SupplierAuthModal = ({ isOpen, onClose }) => {
     e.preventDefault();
     const result = await loginSupplier(loginEmail, loginPassword);
     if (result.success) {
-      onClose();
+      if (onSuccess) onSuccess();
+      else onClose();
     }
   };
 
@@ -67,7 +68,8 @@ export const SupplierAuthModal = ({ isOpen, onClose }) => {
       longitude: parseFloat(regData.longitude) || coordinates.lng,
     });
     if (result.success) {
-      onClose();
+      if (onSuccess) onSuccess();
+      else onClose();
     }
   };
 

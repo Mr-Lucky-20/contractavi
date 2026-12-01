@@ -23,7 +23,7 @@ export default function Navbar({
   onOpenSupplierLogin,
   onOpenLocationModal,
 }) {
-  const { locationName, isGpsActive } = useGeo();
+  const { locationName, pincode, isGpsActive } = useGeo();
   const {
     owner,
     buyerUser,
@@ -40,7 +40,7 @@ export default function Navbar({
     { id: 'landing', label: t('nav.home') },
     { id: 'marketplace', label: t('nav.market') },
     { id: 'estimator', label: t('nav.estimator') },
-    { id: 'portal', label: t('nav.supplier') },
+    ...(isSupplierAuthenticated ? [{ id: 'portal', label: t('nav.supplier') }] : []),
   ];
 
   return (
@@ -111,13 +111,10 @@ export default function Navbar({
               title={isGpsActive ? (lang === 'hi' ? 'वर्तमान स्थान' : 'Current Location') : locationName}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-gray-200 hover:border-gray-300 text-sm transition-colors"
             >
-              <MapPin className="w-3.5 h-3.5 text-orange-600" />
-              <span className="text-gray-700 font-medium max-w-[100px] truncate text-xs">
-                {locationName.split(',')[0]}
+              <MapPin className="w-3.5 h-3.5 text-orange-600 shrink-0" />
+              <span className="text-gray-800 font-semibold max-w-[130px] sm:max-w-[180px] truncate text-xs">
+                {locationName.split('(')[0].split(',')[0].trim()}
               </span>
-              {isGpsActive && (
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              )}
               <ChevronDown className="w-3 h-3 text-gray-400" />
             </button>
 

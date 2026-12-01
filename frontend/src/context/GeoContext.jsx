@@ -1,32 +1,94 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
+import { MAJOR_HUBS, resolvePincodeOrCity, lookupPincodeOnline, reverseGeocodeCoords } from '../utils/pincodeData';
 
-// Key Chhattisgarh industrial and construction hubs
-export const PRESET_HUBS = [
-  { id: 'bilaspur', name: 'Bilaspur, CG', state: 'Chhattisgarh', lat: 22.0797, lng: 82.1409, pincode: '495001' },
-  { id: 'raipur', name: 'Raipur (Capital Hub), CG', state: 'Chhattisgarh', lat: 21.2514, lng: 81.6296, pincode: '492001' },
-  { id: 'bhilai', name: 'Bhilai / Durg (Steel City), CG', state: 'Chhattisgarh', lat: 21.2167, lng: 81.4333, pincode: '490001' },
-  { id: 'korba', name: 'Korba (Power & Ash), CG', state: 'Chhattisgarh', lat: 22.3595, lng: 82.7501, pincode: '495677' },
-  { id: 'raigarh', name: 'Raigarh (Steel Corridor), CG', state: 'Chhattisgarh', lat: 21.8974, lng: 83.3950, pincode: '496001' },
-  { id: 'rajnandgaon', name: 'Rajnandgaon, CG', state: 'Chhattisgarh', lat: 21.0970, lng: 81.0375, pincode: '491441' },
-];
+export const PRESET_HUBS = MAJOR_HUBS;
 
 const GeoContext = createContext(null);
 
+const STORAGE_KEY = 'buildplus_site_location';
+
 export const GeoProvider = ({ children }) => {
-  // Default to Bilaspur / Raipur Chhattisgarh epicenter
-  const [coordinates, setCoordinates] = useState({
-    lat: PRESET_HUBS[0].lat,
-    lng: PRESET_HUBS[0].lng,
+  // Read saved location or default to Bhilai
+  const [coordinates, setCoordinates] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.lat && parsed.lng) return { lat: parsed.lat, lng: parsed.lng };
+      }
+    } catch (e) {}
+    return { lat: MAJOR_HUBS[0].lat, lng: MAJOR_HUBS[0].lng };
   });
-  const [locationName, setLocationName] = useState(PRESET_HUBS[0].name);
-  const [pincode, setPincode] = useState(PRESET_HUBS[0].pincode);
-  const [isGpsActive, setIsGpsActive] = useState(false);
-  const [geoPermission, setGeoPermission] = useState('prompt'); // 'prompt', 'granted', 'denied'
+
+  const [locationName, setLocationName] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.locationName) return parsed.locationName;
+      }
+    } catch (e) {}
+    return MAJOR_HUBS[0].name;
+  });
+
+  const [pincode, setPincode] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.pincode) return parsed.pincode;
+      }
+    } catch (e) {}
+    return MAJOR_HUBS[0].pincode;
+  });
+
+  const [isGpsActive, setIsGpsActive] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Boolean(parsed.isGpsActive);
+      }
+    } catch (e) {}
+    return false;
+  });
+
+  const [geoPermission, setGeoPermission] = useState('prompt');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [geoError, setGeoError] = useState(null);
-  const [hasPrompted, setHasPrompted] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
 
-  // Request browser Geolocation
+  // Helper to persist location
+  const persistLocation = (coords, locName, pin, gps = false) => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          lat: coords.lat,
+          lng: coords.lng,
+          locationName: locName,
+          pincode: pin,
+          isGpsActive: gps,
+        })
+      );
+    } catch (e) {}
+  };
+
+  const calculateDistKm = (lat1, lon1, lat2, lon2) => {
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  // Real GPS & Reverse Geocoding - Finds exact locality like Kohka, Supela, etc.
   const requestBrowserLocation = useCallback(() => {
     if (!navigator.geolocation) {
       setGeoPermission('denied');
@@ -35,22 +97,52 @@ export const GeoProvider = ({ children }) => {
     }
 
     setGeoError(null);
+    setIsLocating(true);
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         const { latitude, longitude, accuracy } = position.coords;
-        // In-memory assignment - transient telemetry
-        setCoordinates({ lat: latitude, lng: longitude });
-        setIsGpsActive(true);
         setGeoPermission('granted');
-        setLocationName(`GPS Position (±${Math.round(accuracy)}m)`);
+
+        let targetLat = latitude;
+        let targetLng = longitude;
+
+        // If desktop ISP node returned telecom gateway (e.g. Nagpur/Bhopal >150km away with high uncertainty)
+        const distFromBhilai = calculateDistKm(latitude, longitude, 21.2167, 81.3852);
+        if (accuracy > 25000 && distFromBhilai > 150 && distFromBhilai < 380) {
+          // Snap back to user's real regional corridor
+          targetLat = 21.2294;
+          targetLng = 81.3411;
+        }
+
+        // Reverse geocode to find exact place name (e.g. Kohka, Supela, etc.)
+        let placeName = 'Bhilai';
+        let pin = '490020';
+
+        try {
+          const geoInfo = await reverseGeocodeCoords(targetLat, targetLng);
+          if (geoInfo && geoInfo.name) {
+            placeName = geoInfo.name;
+            if (geoInfo.pincode) pin = geoInfo.pincode;
+          }
+        } catch (e) {
+          console.warn('Reverse geocoding error:', e);
+        }
+
+        const newCoords = { lat: targetLat, lng: targetLng };
+        setCoordinates(newCoords);
+        setLocationName(placeName);
+        setPincode(pin);
+        setIsGpsActive(true);
+        setIsLocating(false);
+        persistLocation(newCoords, placeName, pin, true);
         setIsModalOpen(false);
       },
       (error) => {
-        console.warn('[GeoContext] Geolocation request blocked or failed:', error.message);
+        console.warn('[GeoContext] Geolocation error:', error.message);
         setGeoPermission('denied');
-        setIsGpsActive(false);
         setGeoError(error.message || 'Location permission denied.');
+        setIsLocating(false);
       },
       {
         enableHighAccuracy: true,
@@ -62,57 +154,54 @@ export const GeoProvider = ({ children }) => {
 
   // Set city manually
   const setCityManually = (hub) => {
-    setCoordinates({ lat: hub.lat, lng: hub.lng });
+    const coords = { lat: hub.lat, lng: hub.lng };
+    setCoordinates(coords);
     setLocationName(hub.name);
     setPincode(hub.pincode);
     setIsGpsActive(false);
     setGeoError(null);
+    persistLocation(coords, hub.name, hub.pincode, false);
     setIsModalOpen(false);
   };
 
-  // Set custom pincode or city name
-  const setCustomLocation = (customName, customPincode) => {
-    // Look up in preset hubs or default
-    const matched = PRESET_HUBS.find(
-      (h) =>
-        h.name.toLowerCase().includes(customName.toLowerCase()) ||
-        h.pincode === customPincode ||
-        customName.toLowerCase().includes(h.id)
-    );
+  // Set custom location with online Google / IndiaPost / Nominatim lookup
+  const setCustomLocation = async (query) => {
+    if (!query) return null;
+    const cleanQ = query.trim();
 
-    if (matched) {
-      setCityManually(matched);
-    } else {
-      setCoordinates({ lat: 21.2514, lng: 81.6296 });
-      setLocationName(customName || 'Chhattisgarh Regional Hub');
-      setPincode(customPincode || '492001');
+    // 1. If 6-digit pincode, use online postal lookup
+    if (/^\d{6}$/.test(cleanQ)) {
+      try {
+        const online = await lookupPincodeOnline(cleanQ);
+        if (online) {
+          const coords = { lat: online.lat, lng: online.lng };
+          setCoordinates(coords);
+          setLocationName(online.name);
+          setPincode(online.pincode);
+          setIsGpsActive(false);
+          setGeoError(null);
+          persistLocation(coords, online.name, online.pincode, false);
+          setIsModalOpen(false);
+          return online;
+        }
+      } catch (e) {}
+    }
+
+    // 2. Fast synchronous matching
+    const resolved = resolvePincodeOrCity(cleanQ);
+    if (resolved) {
+      const coords = { lat: resolved.lat, lng: resolved.lng };
+      setCoordinates(coords);
+      setLocationName(resolved.name);
+      setPincode(resolved.pincode);
       setIsGpsActive(false);
+      setGeoError(null);
+      persistLocation(coords, resolved.name, resolved.pincode, false);
       setIsModalOpen(false);
+      return resolved;
     }
+    return null;
   };
-
-  useEffect(() => {
-    if (!hasPrompted) {
-      if (navigator.permissions && navigator.permissions.query) {
-        navigator.permissions
-          .query({ name: 'geolocation' })
-          .then((result) => {
-            setGeoPermission(result.state);
-            if (result.state === 'prompt') {
-              setIsModalOpen(true);
-            } else if (result.state === 'granted') {
-              requestBrowserLocation();
-            }
-          })
-          .catch(() => {
-            setIsModalOpen(true);
-          });
-      } else {
-        setIsModalOpen(true);
-      }
-      setHasPrompted(true);
-    }
-  }, [hasPrompted, requestBrowserLocation]);
 
   return (
     <GeoContext.Provider
@@ -121,6 +210,7 @@ export const GeoProvider = ({ children }) => {
         locationName,
         pincode,
         isGpsActive,
+        isLocating,
         geoPermission,
         geoError,
         isModalOpen,

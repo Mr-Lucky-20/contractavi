@@ -149,27 +149,27 @@ Generated via BUILDPLUS Construction Marketplace`;
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       
       {/* Title & Introduction: Rich Industrial Banner with Cement Warehouse Background */}
-      <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 text-white shadow-xl">
+      <div className="relative rounded-2xl overflow-hidden p-6 sm:p-8 border border-slate-300 shadow-sm bg-white">
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center opacity-85"
           style={{ backgroundImage: "url('/materials-cement.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/92 to-slate-900/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/50 backdrop-blur-[0.5px]" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-semibold">
+              <span className="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold">
                 IS 456:2000 & CPWD
               </span>
-              <span className="text-xs text-slate-300">
+              <span className="text-xs text-slate-600 font-medium">
                 Civil Engineering Technical Formulas
               </span>
             </div>
-            <h1 className="font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
+            <h1 className="font-extrabold text-2xl sm:text-3xl text-slate-950 tracking-tight">
               {lang === 'hi' ? 'निर्माण सामग्री कैलकुलेटर' : 'Civil Material Estimator'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-700 mt-1 max-w-2xl leading-relaxed font-medium">
               {lang === 'hi'
                 ? 'अपने साइट के लिए आवश्यक सीमेंट, सरिया (TMT), रेत, और गिट्टी की सटीक मात्रा का अनुमान लगाएं।'
                 : 'Calculate exact cement bags, steel rebar tonnage, sand brass, and aggregate requirements for your project site.'}
@@ -178,12 +178,12 @@ Generated via BUILDPLUS Construction Marketplace`;
 
           {/* Language & Reset */}
           <div className="flex items-center gap-2 self-start md:self-center">
-            <div className="flex items-center bg-slate-900/80 backdrop-blur-xs p-1 rounded-xl border border-slate-700 text-xs font-semibold">
+            <div className="flex items-center bg-white p-1 rounded-xl border border-slate-300 text-xs font-semibold shadow-xs">
               <button
                 type="button"
                 onClick={() => setLang('en')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
-                  lang === 'en' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                  lang === 'en' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 English
@@ -192,7 +192,7 @@ Generated via BUILDPLUS Construction Marketplace`;
                 type="button"
                 onClick={() => setLang('hi')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
-                  lang === 'hi' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                  lang === 'hi' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 हिन्दी
@@ -201,7 +201,7 @@ Generated via BUILDPLUS Construction Marketplace`;
                 type="button"
                 onClick={() => setLang('hinglish')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
-                  lang === 'hinglish' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-300 hover:text-white'
+                  lang === 'hinglish' ? 'bg-orange-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Hinglish

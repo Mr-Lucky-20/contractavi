@@ -10,9 +10,12 @@ import {
   X,
   ShieldCheck,
   AlertTriangle,
+  ShoppingCart,
+  Check,
 } from 'lucide-react';
 import api from '../services/api';
 import { useLang } from '../context/LangContext';
+import { useCart } from '../context/CartContext';
 
 export const DepotCard = ({
   vendor,
@@ -22,6 +25,8 @@ export const DepotCard = ({
   onVendorUpdated,
 }) => {
   const { t, lang } = useLang();
+  const { addToCart } = useCart();
+  const [addedKey, setAddedKey] = useState(null);
   const {
     _id,
     storeName,
@@ -232,6 +237,7 @@ export const DepotCard = ({
                 <th scope="col" className="py-2 px-3">{lang === 'hi' ? 'ब्रांड और ग्रेड' : 'Brand & Grade'}</th>
                 <th scope="col" className="py-2 px-3">{lang === 'hi' ? 'यार्ड भाव' : 'Spot Rate'}</th>
                 <th scope="col" className="py-2 px-3">{lang === 'hi' ? 'उपलब्धता' : 'Stock'}</th>
+                <th scope="col" className="py-2 px-3 text-right">{lang === 'hi' ? 'कार्ट' : 'Cart'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -281,6 +287,35 @@ export const DepotCard = ({
                       <span className="text-[11px] text-slate-400 block mt-0.5">
                         Min: {item.minOrderQty || 1} {item.unit}
                       </span>
+                    </td>
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addToCart(vendor, item);
+                          const k = item._id || item.materialType;
+                          setAddedKey(k);
+                          setTimeout(() => setAddedKey(null), 1400);
+                        }}
+                        disabled={item.stockStatus === 'Out of Stock'}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold border transition-colors ${
+                          addedKey === (item._id || item.materialType)
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-[#FDF3EF] text-orange-700 border-orange-200 hover:bg-orange-600 hover:text-white hover:border-orange-600'
+                        } disabled:opacity-40`}
+                      >
+                        {addedKey === (item._id || item.materialType) ? (
+                          <>
+                            <Check className="w-3 h-3" />
+                            <span>{lang === 'hi' ? 'जुड़ा' : 'Added'}</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingCart className="w-3 h-3" />
+                            <span>{lang === 'hi' ? 'जोड़ें' : 'Add'}</span>
+                          </>
+                        )}
+                      </button>
                     </td>
                   </tr>
                 );

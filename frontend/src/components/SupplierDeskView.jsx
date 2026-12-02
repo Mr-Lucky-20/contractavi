@@ -30,6 +30,7 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
   const { t, lang } = useLang();
 
   const [inventory, setInventory] = useState([]);
+  const [supplierOrders, setSupplierOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
@@ -67,9 +68,35 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
     }
   };
 
+  const fetchSupplierOrders = async () => {
+    if (!isAuthenticated) return;
+    try {
+      const res = await api.get('/orders/supplier');
+      if (res.data?.success) {
+        setSupplierOrders(res.data.orders || []);
+      }
+    } catch (err) {
+      console.error('Failed to load supplier orders:', err);
+    }
+  };
+
+  const handleOrderStatusChange = async (orderId, newStatus) => {
+    try {
+      const res = await api.patch(`/orders/${orderId}/status`, { status: newStatus });
+      if (res.data?.success) {
+        setSupplierOrders((prev) =>
+          prev.map((o) => (o._id === orderId ? { ...o, status: newStatus } : o))
+        );
+      }
+    } catch (err) {
+      console.error('Failed to update order status:', err);
+    }
+  };
+
   useEffect(() => {
     if (isAuthenticated) {
       fetchInventory();
+      fetchSupplierOrders();
     }
   }, [isAuthenticated]);
 
@@ -577,6 +604,74 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
           </div>
         </div>
       )}
+
+      {/* Incoming Buyer Order Requests */}
+      <div className="bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <h2 className="font-bold text-base sm:text-lg text-slate-900">
+              {lang === 'hi' ? 'ग्राहक ऑर्डर अनुरोध (Incoming Orders)' : 'Incoming Buyer Order Requests'}
+            </h2>
+            <p className="text-xs text-slate-500">
+              {lang === 'hi' ? 'ठेकेदारों से प्राप्त ऑर्डर और RFQ कोटेशन प्रबंधित करें' : 'Manage incoming cart orders and quote requests from site contractors'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={fetchSupplierOrders}
+            className="px-3 py-1.5 border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{lang === 'hi' ? 'रीफ्रेश' : 'Refresh'}</span>
+          </button>
+        </div>
+
+        {supplierOrders.length === 0 ? (
+          <div className="py-8 text-center text-xs text-slate-500">
+            {lang === 'hi' ? 'अभी कोई नया ऑर्डर अनुरोध नहीं है।' : 'No incoming order requests yet.'}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {supplierOrders.map((ord) => (
+              <div key={ord._id} className="p-4 border border-slate-200 bg-[#FAF9F7] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono font-bold text-slate-950">{ord.orderCode}</span>
+                    <span className="px-2 py-0.5 bg-white border border-slate-300 text-[10px] font-bold uppercase">
+                      {ord.orderType}
+                    </span>
+                    <span className="text-slate-500">
+                      {new Date(ord.createdAt).toLocaleDateString('en-IN')}
+                    </span>
+                  </div>
+                  <div className="font-bold text-slate-900">
+                    {ord.contractorName} • {ord.phone}
+                  </div>
+                  <div className="text-slate-600">{ord.siteAddress}</div>
+                  <div className="text-slate-800 font-medium pt-1">
+                    {(ord.items || []).map((i) => `${i.quantity} ${i.unit} ${i.materialType} (${i.brand})`).join(' | ')}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 self-start sm:self-center">
+                  <select
+                    value={ord.status}
+                    onChange={(e) => handleOrderStatusChange(ord._id, e.target.value)}
+                    className="px-3 py-2 bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-orange-600"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Quoted">Quoted</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
     </div>
   );

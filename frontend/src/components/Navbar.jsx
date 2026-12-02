@@ -1,19 +1,18 @@
 import React, { useState } from 'react';
 import {
   MapPin,
-  Store,
-  Calculator,
   LogIn,
   LogOut,
   ChevronDown,
-  Globe,
   HardHat,
   Building,
   User,
+  ShoppingCart,
 } from 'lucide-react';
 import { useGeo } from '../context/GeoContext';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
+import { useCart } from '../context/CartContext';
 import { LANGUAGES } from '../i18n';
 
 export default function Navbar({
@@ -23,7 +22,7 @@ export default function Navbar({
   onOpenSupplierLogin,
   onOpenLocationModal,
 }) {
-  const { locationName, pincode, isGpsActive } = useGeo();
+  const { locationName, isGpsActive } = useGeo();
   const {
     owner,
     buyerUser,
@@ -33,6 +32,7 @@ export default function Navbar({
     logoutUser,
   } = useAuth();
   const { lang, switchLang, t } = useLang();
+  const { cartCount, setIsCartOpen } = useCart();
 
   const [isLoginDropdownOpen, setIsLoginDropdownOpen] = useState(false);
 
@@ -40,15 +40,16 @@ export default function Navbar({
     { id: 'landing', label: t('nav.home') },
     { id: 'marketplace', label: t('nav.market') },
     { id: 'estimator', label: t('nav.estimator') },
+    { id: 'orders', label: lang === 'hi' ? 'ऑर्डर हिस्ट्री' : 'Order Requests' },
     ...(isSupplierAuthenticated ? [{ id: 'portal', label: t('nav.supplier') }] : []),
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-xs">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-14 sm:h-16">
+        <div className="flex items-center justify-between h-16">
 
-          {/* Logo */}
+          {/* Left: Brand Wordmark + Logo */}
           <button
             onClick={() => setActiveView('landing')}
             className="flex items-center gap-2.5 shrink-0 text-left"
@@ -56,28 +57,23 @@ export default function Navbar({
             <img
               src="/buildplus-logo.jpg"
               alt="BuildPlus"
-              className="h-9 sm:h-10 w-auto rounded object-contain"
+              className="h-8 w-auto object-contain"
             />
-            <div className="hidden sm:block">
-              <div className="text-lg font-bold text-gray-900 leading-none">
-                Build<span className="text-orange-600">Plus</span>
-              </div>
-              <div className="text-[11px] text-gray-500 leading-tight">
-                {t('nav.tagline')}
-              </div>
-            </div>
+            <span className="text-lg font-extrabold tracking-tight text-slate-950 uppercase">
+              BUILD<span className="text-orange-600">PLUS.</span>
+            </span>
           </button>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          {/* Center: Clean Editorial Navigation */}
+          <nav className="hidden lg:flex items-center gap-6">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveView(tab.id)}
-                className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors ${
+                className={`text-xs font-bold uppercase tracking-wider py-2 border-b-2 transition-colors ${
                   activeView === tab.id
-                    ? 'bg-orange-50 text-orange-700'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                    ? 'text-orange-600 border-orange-600'
+                    : 'text-slate-600 border-transparent hover:text-slate-950'
                 }`}
               >
                 {tab.label}
@@ -89,15 +85,15 @@ export default function Navbar({
           <div className="flex items-center gap-2">
 
             {/* Language switcher */}
-            <div className="hidden sm:flex items-center border border-gray-200 rounded-xl overflow-hidden text-xs">
+            <div className="hidden sm:flex items-center border border-slate-300 text-[11px]">
               {LANGUAGES.map((l) => (
                 <button
                   key={l.code}
                   onClick={() => switchLang(l.code)}
-                  className={`px-2.5 py-1.5 font-semibold transition-colors ${
+                  className={`px-2.5 py-1.5 font-bold transition-colors ${
                     lang === l.code
-                      ? 'bg-orange-600 text-white'
-                      : 'text-gray-600 hover:bg-gray-50'
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
                   {l.nativeLabel}
@@ -105,17 +101,33 @@ export default function Navbar({
               ))}
             </div>
 
-            {/* Location Selector */}
+            {/* Location Selector (Place Name Only) */}
             <button
               onClick={onOpenLocationModal}
               title={isGpsActive ? (lang === 'hi' ? 'वर्तमान स्थान' : 'Current Location') : locationName}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-gray-200 hover:border-gray-300 text-sm transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 border border-slate-300 hover:border-slate-500 text-xs transition-colors bg-white"
             >
               <MapPin className="w-3.5 h-3.5 text-orange-600 shrink-0" />
-              <span className="text-gray-800 font-semibold max-w-[130px] sm:max-w-[180px] truncate text-xs">
+              <span className="text-slate-900 font-semibold max-w-[110px] sm:max-w-[150px] truncate">
                 {locationName.split('(')[0].split(',')[0].trim()}
               </span>
-              <ChevronDown className="w-3 h-3 text-gray-400" />
+              <ChevronDown className="w-3 h-3 text-slate-400" />
+            </button>
+
+            {/* Cart Button */}
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              className="relative flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 hover:border-orange-600 bg-white text-slate-900 text-xs font-bold transition-colors"
+              title={lang === 'hi' ? 'सामग्री कार्ट' : 'Material Cart'}
+            >
+              <ShoppingCart className="w-4 h-4 text-orange-600" />
+              <span className="hidden sm:inline">{lang === 'hi' ? 'कार्ट' : 'Cart'}</span>
+              {cartCount > 0 && (
+                <span className="px-1.5 py-0.2 bg-orange-600 text-white text-[10px] font-extrabold leading-tight">
+                  {cartCount}
+                </span>
+              )}
             </button>
 
             {/* User or Supplier Auth Session */}
@@ -125,15 +137,20 @@ export default function Navbar({
                   onClick={() => setActiveView('portal')}
                   className="hidden sm:block text-right"
                 >
-                  <div className="text-[10px] text-orange-600 font-bold uppercase">{t('nav.yardOwner')}</div>
-                  <div className="text-xs font-semibold text-gray-800 truncate max-w-[110px]">
-                    {owner?.storeName || 'My Depot'}
+                  <div className="text-xs font-bold text-slate-900 leading-tight max-w-[120px] truncate">
+                    {owner?.storeName}
+                  </div>
+                  <div className="text-[10px] text-orange-600 font-bold uppercase tracking-wider">
+                    {t('nav.yardOwner')}
                   </div>
                 </button>
                 <button
-                  onClick={logoutSupplier}
-                  title="Supplier Logout"
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  onClick={() => {
+                    logoutSupplier();
+                    if (activeView === 'portal') setActiveView('landing');
+                  }}
+                  title="Logout Supplier"
+                  className="p-1.5 border border-slate-300 text-slate-600 hover:text-rose-600 hover:border-rose-300 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -141,45 +158,27 @@ export default function Navbar({
             ) : isUserAuthenticated ? (
               <div className="flex items-center gap-2">
                 <div className="hidden sm:block text-right">
-                  <div className="text-[10px] text-emerald-600 font-bold uppercase">{buyerUser?.role || 'Contractor'}</div>
-                  <div className="text-xs font-semibold text-gray-800 truncate max-w-[110px]">
-                    {buyerUser?.fullName}
+                  <div className="text-xs font-bold text-slate-900 leading-tight max-w-[120px] truncate">
+                    {buyerUser?.name}
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-semibold uppercase">
+                    {buyerUser?.role || t('nav.contractor')}
                   </div>
                 </div>
                 <button
                   onClick={logoutUser}
-                  title="Buyer Logout"
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  title="Logout Buyer"
+                  className="p-1.5 border border-slate-300 text-slate-600 hover:text-rose-600 hover:border-rose-300 transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              /* Separate Logins Dropdown / Buttons */
-              <div className="relative">
-                <div className="hidden sm:flex items-center gap-1.5">
-                  <button
-                    onClick={onOpenUserLogin}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold transition-colors shadow-xs"
-                  >
-                    <HardHat className="w-3.5 h-3.5" />
-                    <span>{t('nav.userLogin')}</span>
-                  </button>
-
-                  <button
-                    onClick={onOpenSupplierLogin}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-colors"
-                  >
-                    <Building className="w-3.5 h-3.5 text-gray-500" />
-                    <span>{t('nav.supplierLogin')}</span>
-                  </button>
-                </div>
-
-                {/* Mobile Single Button with Dropdown */}
-                <div className="sm:hidden">
+              <div className="flex items-center gap-1.5">
+                <div className="relative">
                   <button
                     onClick={() => setIsLoginDropdownOpen(!isLoginDropdownOpen)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-wider transition-colors"
                   >
                     <LogIn className="w-3.5 h-3.5" />
                     <span>{t('nav.login')}</span>
@@ -187,13 +186,13 @@ export default function Navbar({
                   </button>
 
                   {isLoginDropdownOpen && (
-                    <div className="absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-xl p-1.5 text-xs z-50 space-y-1">
+                    <div className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 shadow-xl p-1.5 space-y-1 z-50 text-xs">
                       <button
                         onClick={() => {
                           setIsLoginDropdownOpen(false);
                           onOpenUserLogin();
                         }}
-                        className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-orange-50 text-gray-800 font-semibold flex items-center gap-2"
+                        className="w-full text-left px-3 py-2.5 hover:bg-[#FDF3EF] text-slate-900 font-semibold flex items-center gap-2"
                       >
                         <HardHat className="w-3.5 h-3.5 text-orange-600" />
                         <span>{t('nav.userLogin')}</span>
@@ -203,9 +202,9 @@ export default function Navbar({
                           setIsLoginDropdownOpen(false);
                           onOpenSupplierLogin();
                         }}
-                        className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-orange-50 text-gray-800 font-semibold flex items-center gap-2 border-t border-gray-100"
+                        className="w-full text-left px-3 py-2.5 hover:bg-[#FDF3EF] text-slate-900 font-semibold flex items-center gap-2 border-t border-slate-100"
                       >
-                        <Building className="w-3.5 h-3.5 text-gray-600" />
+                        <Building className="w-3.5 h-3.5 text-slate-700" />
                         <span>{t('nav.supplierLogin')}</span>
                       </button>
                     </div>
@@ -219,24 +218,23 @@ export default function Navbar({
       </div>
 
       {/* Mobile tabs */}
-      <div className="md:hidden flex border-t border-gray-100 bg-white">
+      <div className="lg:hidden flex border-t border-slate-200 bg-white overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveView(tab.id)}
-            className={`flex-1 py-2.5 text-xs font-medium text-center transition-colors ${
+            className={`flex-1 min-w-[80px] py-2.5 px-2 text-[11px] font-bold uppercase tracking-wider text-center transition-colors whitespace-nowrap ${
               activeView === tab.id
-                ? 'text-orange-700 border-b-2 border-orange-600 bg-orange-50/50 font-bold'
-                : 'text-gray-500'
+                ? 'text-orange-600 border-b-2 border-orange-600 bg-[#FDF3EF]'
+                : 'text-slate-500'
             }`}
           >
             {tab.label}
           </button>
         ))}
-        {/* Mobile lang switcher */}
         <button
           onClick={() => switchLang(lang === 'en' ? 'hi' : 'en')}
-          className="px-3 py-2.5 text-xs font-bold text-orange-600 border-l border-gray-100"
+          className="px-3 py-2.5 text-xs font-bold text-orange-600 border-l border-slate-200 shrink-0"
         >
           {lang === 'en' ? 'हिन्दी' : 'EN'}
         </button>

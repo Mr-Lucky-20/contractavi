@@ -17,11 +17,15 @@
   }
 
   body {
-    background-color: #F8FAFC;
+    background-color: #FFFFFF;
     color: var(--text-primary);
     font-family: 'Plus Jakarta Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-headline {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
   }
 
   /* Clean architectural scrollbar */

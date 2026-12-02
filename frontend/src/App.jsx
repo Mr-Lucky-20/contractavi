@@ -4,7 +4,9 @@ import LandingPageView from './components/LandingPageView';
 import MarketplaceView from './components/MarketplaceView';
 import CivilEstimatorView from './components/CivilEstimatorView';
 import SupplierDeskView from './components/SupplierDeskView';
+import OrderRequestsView from './components/OrderRequestsView';
 import AdminSecretView from './components/AdminSecretView';
+import CartDrawer from './components/CartDrawer';
 import RfqModal from './components/RfqModal';
 import CompareModal from './components/CompareModal';
 import LocationModal from './components/LocationModal';
@@ -14,11 +16,14 @@ import { useGeo } from './context/GeoContext';
 import { useAuth, AuthProvider } from './context/AuthContext';
 import { GeoProvider } from './context/GeoContext';
 import { LangProvider, useLang } from './context/LangContext';
+import { CartProvider, useCart } from './context/CartContext';
 import api from './services/api';
 
 export function AppContent() {
   const { coordinates } = useGeo();
   const { t, lang } = useLang();
+  const { isSupplierAuthenticated } = useAuth();
+  const { setIsCartOpen } = useCart();
 
   // Navigation: 'landing' | 'marketplace' | 'estimator' | 'portal' | 'admin'
   const [activeView, setActiveView] = useState('landing');
@@ -153,6 +158,7 @@ export function AppContent() {
           <LandingPageView
             onNavigateMarketplace={() => setActiveView('marketplace')}
             onNavigateEstimator={() => setActiveView('estimator')}
+            onNavigateOrders={() => setActiveView('orders')}
             onNavigateSupplier={() => setActiveView('portal')}
             onSelectCategory={(cat) => setSelectedMaterial(cat)}
             onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
@@ -191,6 +197,14 @@ export function AppContent() {
               setActiveView('marketplace');
             }}
             onRequestRfq={handleRfqFromEstimator}
+          />
+        )}
+
+        {/* Order Requests & Previous History View */}
+        {activeView === 'orders' && (
+          <OrderRequestsView
+            onNavigateMarketplace={() => setActiveView('marketplace')}
+            onOpenCart={() => setIsCartOpen(true)}
           />
         )}
 
@@ -282,6 +296,10 @@ export function AppContent() {
         }}
       />
 
+      <CartDrawer
+        onViewOrderHistory={() => setActiveView('orders')}
+      />
+
     </div>
   );
 }
@@ -291,7 +309,9 @@ export default function App() {
     <LangProvider>
       <AuthProvider>
         <GeoProvider>
-          <AppContent />
+          <CartProvider>
+            <AppContent />
+          </CartProvider>
         </GeoProvider>
       </AuthProvider>
     </LangProvider>

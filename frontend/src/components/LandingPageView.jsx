@@ -1,355 +1,450 @@
 import React from 'react';
 import {
-  Search,
   ArrowRight,
   ShieldCheck,
-  TrendingUp,
-  MapPin,
   Truck,
   Calculator,
-  Building2,
-  CheckCircle2,
-  Boxes,
-  Zap,
-  PhoneCall,
-  HardHat,
   Scale,
-  Sparkles,
+  PhoneCall,
+  MapPin,
+  ChevronRight,
+  Star,
+  HardHat,
+  Layers,
+  Hammer,
 } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { useGeo } from '../context/GeoContext';
+import ConstructionHeroTitle from './ConstructionHeroTitle';
 
 export const LandingPageView = ({
   onNavigateMarketplace,
   onNavigateEstimator,
-  onNavigateSupplier,
+  onNavigateOrders,
   onSelectCategory,
   onOpenUserLogin,
   onOpenSupplierLogin,
 }) => {
-  const { t, lang } = useLang();
+  const { lang } = useLang();
   const { locationName } = useGeo();
+
+  const highlights = [
+    {
+      icon: Scale,
+      title: lang === 'hi' ? 'सीधे यार्ड भाव — शून्य बिचौलिया' : 'Direct Yard Rates Everywhere',
+      desc: lang === 'hi'
+        ? 'सीधे प्राइमरी रोलिंग मिल, सीमेंट डिपो और क्रशर यार्ड से थोक भाव पर सामग्री खरीदें।'
+        : 'Every depot is verified for ex-yard wholesale pricing so your site gets primary mill rates without broker markups.',
+      action: () => onNavigateMarketplace(),
+    },
+    {
+      icon: ShieldCheck,
+      title: lang === 'hi' ? 'सत्यापित तौल पर्ची एवं मानक' : 'Weighbridge Verified Loads',
+      desc: lang === 'hi'
+        ? 'प्रत्येक लोड के साथ डिजिटल कांटा पर्ची और IS 456 / BIS गुणवत्ता परीक्षण रिपोर्ट।'
+        : 'Guaranteed dispatch volume backed by computerized weighbridge receipts and IS 456 compliance.',
+      action: () => onNavigateMarketplace(),
+    },
+    {
+      icon: Calculator,
+      title: lang === 'hi' ? 'स्मार्ट सिविल BOQ कैलकुलेटर' : 'Just a Click Away Estimation',
+      desc: lang === 'hi'
+        ? 'अपने प्लॉट साइज़ के आधार पर आवश्यक सीमेंट, सरिया (kg) और रेत (m³) का सटीक अनुमान लगाएं।'
+        : 'Calculate exact steel tonnage, cement bags, and sand cubic meters in seconds before placing your order.',
+      action: () => onNavigateEstimator(),
+    },
+  ];
 
   const materials = [
     {
       id: 'Steel/Saria',
       name: lang === 'hi' ? 'TMT सरिया (Fe-550D)' : 'TMT Steel Rebar (Fe-550D)',
-      price: '₹52,400',
-      unit: 'MT',
+      price: '₹52.4 / kg',
+      subPrice: '₹52,400 / MT',
       image: '/materials-steel.jpg',
       spec: 'SAIL, Jindal & Primary Mills',
-      badge: lang === 'hi' ? 'उच्च मांग' : 'High Demand',
-      tagline: lang === 'hi' ? 'रोलिंग मिल डायरेक्ट' : 'Mill Direct Dispatch',
+      location: 'Bhilai & Raipur Yards',
     },
     {
       id: 'Cement',
       name: lang === 'hi' ? 'सीमेंट (PPC / OPC 53G)' : 'Portland Cement (PPC/OPC)',
-      price: '₹315',
-      unit: lang === 'hi' ? 'बोरी (50kg)' : 'Bag (50kg)',
+      price: '₹315 / Bag',
+      subPrice: '50kg Standard Bag',
       image: '/materials-cement.jpg',
       spec: 'UltraTech, ACC, Ambuja Grade',
-      badge: lang === 'hi' ? 'दैनिक भाव' : 'Daily Rates',
-      tagline: lang === 'hi' ? 'थोक टर्मिनल' : 'Bulk Terminal Stock',
+      location: 'Direct Terminal Stock',
     },
     {
       id: 'Sand',
-      name: lang === 'hi' ? 'रेत (रिवर सैंड / M-सैंड)' : 'Construction Sand (River/M-Sand)',
-      price: '₹38',
-      unit: 'cu.ft',
+      name: lang === 'hi' ? 'रेत (रिवर सैंड / M-सैंड)' : 'Construction Sand (Zone-II)',
+      price: '₹1,480 / m³',
+      subPrice: '₹42 / cu.ft',
       image: '/materials-sand.jpg',
-      spec: 'Zone-II Silt-Free Clean Grade',
-      badge: lang === 'hi' ? 'क्वेरी डायरेक्ट' : 'Quarry Direct',
-      tagline: lang === 'hi' ? 'ट्रिपल-वाश ग्रेड' : 'Triple-Washed Sand',
+      spec: 'Triple-Washed Clean Concrete Sand',
+      location: 'Quarry Direct Dispatch',
     },
     {
       id: 'Aggregate',
-      name: lang === 'hi' ? 'गिट्टी (10mm / 20mm)' : 'Crushed Aggregate (10/20mm)',
-      price: '₹24',
-      unit: 'cu.ft',
+      name: lang === 'hi' ? 'गिट्टी (10mm / 20mm)' : 'Blue Granite Aggregate',
+      price: '₹1,130 / m³',
+      subPrice: '₹32 / cu.ft',
       image: '/materials-aggregate.jpg',
-      spec: 'Machine-Crushed Blue Granite',
-      badge: lang === 'hi' ? 'तौल पर्ची' : 'Weighbridge Slip',
-      tagline: lang === 'hi' ? 'कांटा पर्ची गारंटी' : 'Digital Weighbridge',
+      spec: 'Machine-Crushed 10mm & 20mm Gitti',
+      location: 'Crusher Yards',
     },
     {
       id: 'Bricks',
-      name: lang === 'hi' ? 'फ्लाई ऐश ईंट एवं AAC ब्लॉक' : 'Bricks & AAC Lightweight Blocks',
-      price: '₹6.50',
-      unit: lang === 'hi' ? 'प्रति नग' : 'per piece',
+      name: lang === 'hi' ? 'फ्लाई ऐश ईंट एवं AAC ब्लॉक' : 'Fly-Ash Bricks & AAC Blocks',
+      price: '₹6.50 / pc',
+      subPrice: 'Class-1 Modular',
       image: '/materials-bricks.jpg',
-      spec: 'Class-1 Modular Strength',
-      badge: lang === 'hi' ? 'थोक भाव' : 'Bulk Rate',
-      tagline: lang === 'hi' ? 'फैक्ट्री डायरेक्ट' : 'Factory Direct',
-    },
-  ];
-
-  const valueProps = [
-    {
-      icon: Scale,
-      title: lang === 'hi' ? 'सीधे यार्ड भाव — शून्य बिचौलिया' : 'Direct Yard Rates — 0% Middleman',
-      desc: lang === 'hi'
-        ? 'सीधे प्राइमरी रोलिंग मिल, सीमेंट डिपो और क्रशर यार्ड से थोक भाव पर सामग्री खरीदें।'
-        : 'Procure construction supplies directly from verified regional stockists and quarries at ex-depot prices.',
-    },
-    {
-      icon: ShieldCheck,
-      title: lang === 'hi' ? 'सत्यापित तौल पर्ची एवं मानक' : 'Calibrated Weighbridge Slips',
-      desc: lang === 'hi'
-        ? 'प्रत्येक लोड के साथ डिजिटल कांटा पर्ची और IS 456 / BIS गुणवत्ता परीक्षण रिपोर्ट।'
-        : 'Guaranteed dispatch volume backed by computerized weighbridge receipts and IS 456 test certificates.',
-    },
-    {
-      icon: Truck,
-      title: lang === 'hi' ? 'तेज़ साइट डिलीवरी' : 'Transit Fleet & Site Delivery',
-      desc: lang === 'hi'
-        ? 'भिलाई, रायपुर, बिलासपुर, कोरबा और रायगढ़ के औद्योगिक क्षेत्रों में 24-48 घंटे में सीधी आपूर्ति।'
-        : 'GPS-coordinated transit fleets delivering directly to contractor job sites across Chhattisgarh industrial corridors.',
-    },
-    {
-      icon: Calculator,
-      title: lang === 'hi' ? 'स्मार्ट सिविल कैलकुलेटर' : 'Engineered BOQ Estimator',
-      desc: lang === 'hi'
-        ? 'अपने प्लॉट साइज़ के आधार पर आवश्यक सीमेंट, सरिया और गिट्टी का 30 सेकंड में सटीक अनुमान लगाएं।'
-        : 'Calculate exact structural tonnage and thumb-rule quantities according to CPWD schedule of rates.',
+      spec: 'High Compressive Strength Blocks',
+      location: 'Factory Direct',
     },
   ];
 
   return (
-    <div className="w-full bg-slate-50 text-slate-900">
+    <div className="w-full bg-white text-slate-900">
       
-      {/* 1. Bright & Clean B2B Hero Banner with Light Construction Background */}
-      <section className="relative bg-gradient-to-b from-orange-50/70 via-white to-slate-100 border-b border-slate-200 py-12 sm:py-16 px-4 sm:px-6 overflow-hidden">
-        {/* Subtle, bright background image showing civil construction works */}
-        <div className="absolute inset-0 pointer-events-none">
-          <img
-            src="/construction-bg.jpg"
-            alt="Civil construction site"
-            className="w-full h-full object-cover object-center opacity-10"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-white/60" />
-        </div>
+      {/* 1. Full-Bleed Architectural Hero (BRICKLINE Editorial Style) */}
+      <section className="relative min-h-[540px] sm:min-h-[600px] flex items-end sm:items-center overflow-hidden border-b border-slate-200">
+        {/* Background Image */}
+        <img
+          src="/construction-bg.jpg"
+          alt="Construction materials supply network"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        {/* Clean Editorial Scrim for White Typography Readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/45 to-slate-900/20" />
 
-        <div className="relative max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
             
-            <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 border border-orange-200 text-orange-800 text-xs font-semibold">
-                <ShieldCheck className="w-4 h-4 text-orange-600" />
-                <span>{lang === 'hi' ? 'छत्तीसगढ़ का सबसे बड़ा निर्माण बाज़ार' : "Chhattisgarh's Premier B2B Building Materials Network"}</span>
-              </div>
+            {/* Left Editorial Headline */}
+            <div className="max-w-2xl space-y-5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 bg-white/20 backdrop-blur-sm border border-white/30 text-white text-[11px] font-bold tracking-wider uppercase">
+                <HardHat className="w-3.5 h-3.5 text-orange-400" />
+                <span>{lang === 'hi' ? 'IS 456:2000 एवं CPWD प्रमाणित सप्लाई' : 'IS 456:2000 & CPWD Grade Construction Supply'}</span>
+              </span>
 
-              <h1 className="text-3xl sm:text-5xl font-black text-slate-950 tracking-tight leading-tight">
-                {lang === 'hi' ? (
-                  <>
-                    सीमेंट, सरिया, रेत और गिट्टी <br />
-                    <span className="text-orange-600">सीधे यार्ड भाव</span> पर खरीदें
-                  </>
-                ) : (
-                  <>
-                    Buy Steel, Cement & Aggregates <br />
-                    <span className="text-orange-600">Direct From Verified Yards</span>
-                  </>
-                )}
-              </h1>
+              <ConstructionHeroTitle lang={lang} />
 
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+              <p className="text-sm sm:text-base text-white/90 max-w-xl leading-relaxed font-normal">
                 {lang === 'hi'
-                  ? 'ठेकेदारों, बिल्डरों और डेवलपर्स के लिए विश्वसनीय B2B प्लेटफॉर्म। भिलाई, रायपुर, बिलासपुर, कोरबा और रायगढ़ के प्रमाणित डिपो से सीधे भाव प्राप्त करें।'
-                  : 'Connect directly with primary steel stockists, cement terminals, and crushed stone quarries across Bhilai, Raipur, Bilaspur, Korba, and Raigarh.'}
+                  ? 'भिलाई, रायपुर, बिलासपुर, कोरबा और रायगढ़ की निर्माण साइट्स के लिए सीधे डिपो भाव पर Fe-550D TMT सरिया (kg), OPC/PPC सीमेंट, ज़ोन-II रेत (m³) और 20mm गिट्टी मंगाएं।'
+                  : 'Procure Fe-550D TMT Steel (kg), OPC 53 / PPC Cement, Zone-II Washed Sand (m³), and 20mm Crushed Aggregate directly from regional depots with weighbridge slips.'}
               </p>
 
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              {/* Construction Material Quick Tags */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {[
+                  { id: 'Steel/Saria', label: lang === 'hi' ? 'Fe-550D सरिया (kg)' : 'Fe-550D TMT Steel (kg)' },
+                  { id: 'Cement', label: lang === 'hi' ? 'PPC / OPC 53 सीमेंट' : 'OPC 53 / PPC Cement' },
+                  { id: 'Sand', label: lang === 'hi' ? 'ज़ोन-II रेत (m³)' : 'Zone-II River Sand (m³)' },
+                  { id: 'Aggregate', label: lang === 'hi' ? '20mm गिट्टी (m³)' : '20mm Blue Metal (m³)' },
+                  { id: 'Bricks', label: lang === 'hi' ? 'फ्लाई ऐश ईंट' : 'Fly-Ash Bricks' },
+                ].map((tag) => (
+                  <button
+                    key={tag.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectCategory(tag.id);
+                      onNavigateMarketplace();
+                    }}
+                    className="px-3 py-1 bg-slate-950/55 hover:bg-orange-600 border border-white/25 text-white text-[11px] font-semibold transition-colors backdrop-blur-xs"
+                  >
+                    {tag.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={onNavigateMarketplace}
-                  className="px-6 py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all"
+                  className="px-6 py-3.5 bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs uppercase tracking-widest inline-flex items-center gap-2.5 transition-colors shadow-lg"
                 >
-                  <Search className="w-4 h-4" />
-                  <span>{lang === 'hi' ? 'सामग्री बाज़ार देखें' : 'Explore Live Marketplace'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{lang === 'hi' ? 'निर्माण सामग्री खोजें' : 'Find Materials'}</span>
+                  <ChevronRight className="w-4 h-4 text-orange-600" />
                 </button>
 
                 <button
                   type="button"
                   onClick={onNavigateEstimator}
-                  className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-xs"
+                  className="px-5 py-3.5 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-widest inline-flex items-center gap-2 transition-colors shadow-lg"
                 >
-                  <Calculator className="w-4 h-4 text-orange-600" />
-                  <span>{lang === 'hi' ? 'सामग्री कैलकुलेटर (BOQ)' : 'Civil Material Estimator'}</span>
+                  <Calculator className="w-4 h-4" />
+                  <span>{lang === 'hi' ? 'सिविल BOQ कैलकुलेटर' : 'BOQ Estimator'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onNavigateOrders}
+                  className="px-5 py-3.5 bg-slate-950/50 hover:bg-slate-950/75 backdrop-blur-sm border border-white/30 text-white font-bold text-xs uppercase tracking-widest inline-flex items-center gap-2 transition-colors"
+                >
+                  <span>{lang === 'hi' ? 'ऑर्डर हिस्ट्री' : 'Order History'}</span>
                 </button>
               </div>
-
-              {/* Micro stats */}
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200 max-w-xl text-xs text-slate-600">
-                <div>
-                  <div className="text-xl sm:text-2xl font-bold text-slate-900">50+</div>
-                  <div className="text-slate-500 text-[11px]">{lang === 'hi' ? 'वेरिफाइड डिपो' : 'Verified Yards'}</div>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-bold text-orange-600">0%</div>
-                  <div className="text-slate-500 text-[11px]">{lang === 'hi' ? 'बिचौलिया कमीशन' : 'Brokerage / Margin'}</div>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-bold text-emerald-600">100%</div>
-                  <div className="text-slate-500 text-[11px]">{lang === 'hi' ? 'कांटा पर्ची गारंटी' : 'Weighbridge Verified'}</div>
-                </div>
-              </div>
-
             </div>
 
-            {/* Quick Procurement Card */}
-            <div className="lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 text-slate-900 shadow-md border border-slate-200">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                  <h3 className="font-bold text-sm sm:text-base text-slate-900">
-                    {lang === 'hi' ? 'तुरंत भाव खोजें' : 'Quick Rate Finder'}
-                  </h3>
-                  <span className="text-xs text-slate-500">
-                    {lang === 'hi' ? 'अपने साइट के पास डिपो ढूंढें' : 'Find yards near your site'}
-                  </span>
-                </div>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">
-                  LIVE
+            {/* Right Floating Terracotta Consultation / Quick Finder Card */}
+            <div className="w-full max-w-xs bg-white shadow-2xl border border-slate-200 self-start lg:self-end">
+              <div className="bg-orange-600 px-5 py-3.5 text-white flex items-center gap-2.5">
+                <PhoneCall className="w-4 h-4 shrink-0" />
+                <span className="font-bold text-xs uppercase tracking-wider">
+                  {lang === 'hi' ? 'तुरंत कोटेशन एवं रेट कार्ड' : 'Book a Yard Quote'}
                 </span>
               </div>
-
-              <div className="space-y-3 pt-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-700">
-                    {lang === 'hi' ? 'सामग्री श्रेणी' : 'Commodity'}
-                  </label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {['Cement', 'Steel/Saria', 'Sand', 'Aggregate'].map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => {
-                          onSelectCategory(cat);
-                          onNavigateMarketplace();
-                        }}
-                        className="p-2 rounded-lg border border-slate-200 hover:border-orange-500 hover:bg-orange-50 text-xs font-semibold text-slate-800 text-left transition-colors"
-                      >
-                        {cat === 'Steel/Saria' ? 'TMT Steel' : cat}
-                      </button>
-                    ))}
-                  </div>
+              <div className="p-4 space-y-3">
+                <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2">
+                  <span className="text-slate-500">{lang === 'hi' ? 'सक्रिय क्षेत्र' : 'Active Site'}</span>
+                  <span className="font-bold text-slate-900 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-orange-600" />
+                    {locationName.split('(')[0].split(',')[0].trim()}
+                  </span>
                 </div>
-
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={onNavigateMarketplace}
-                    className="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs transition-colors shadow-xs"
-                  >
-                    {lang === 'hi' ? 'सारे डिपो ब्राउज़ करें' : 'Browse All Nearby Yards'}
-                  </button>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {['Steel/Saria', 'Cement', 'Sand', 'Aggregate'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        onSelectCategory(cat);
+                        onNavigateMarketplace();
+                      }}
+                      className="px-2.5 py-2 bg-[#FAF9F7] hover:bg-[#FDF3EF] border border-slate-200 hover:border-orange-400 text-[11px] font-bold text-slate-800 text-left transition-colors"
+                    >
+                      {cat === 'Steel/Saria' ? 'TMT Steel (kg)' : cat === 'Sand' ? 'Sand (m³)' : cat}
+                    </button>
+                  ))}
                 </div>
-
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between pt-1 text-[11px]">
                   <button
                     type="button"
                     onClick={onOpenUserLogin}
-                    className="text-orange-600 hover:underline font-semibold"
+                    className="text-orange-600 font-bold hover:underline"
                   >
-                    {lang === 'hi' ? 'खरीदार लॉगिन' : 'Contractor Login'}
+                    {lang === 'hi' ? 'खरीदार लॉगिन' : 'Buyer Login'}
                   </button>
-                  <span className="text-slate-300">•</span>
                   <button
                     type="button"
                     onClick={onOpenSupplierLogin}
-                    className="text-slate-600 hover:text-slate-900 font-semibold"
+                    className="text-slate-600 font-bold hover:text-slate-950"
                   >
-                    {lang === 'hi' ? 'डिपो मालिक पोर्टल' : 'Supplier Portal'}
+                    {lang === 'hi' ? 'सप्लायर लॉगिन' : 'Supplier Login'}
                   </button>
                 </div>
               </div>
-
             </div>
 
           </div>
         </div>
       </section>
 
-      {/* 2. Visual Material Commodity Grid with REAL PRODUCT CARDS (Clean B2B look, NO BLACK BOXES) */}
-      <section className="py-12 px-4 sm:px-6 max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">
-              {lang === 'hi' ? 'मुख्य निर्माण सामग्रियां' : 'Primary Construction Commodities'}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-              {lang === 'hi' ? 'सामग्री कैटलॉग एवं आज के थोक भाव' : 'Materials Catalog & Spot Benchmarks'}
-            </h2>
+      {/* 1.5 Construction Stage Quick-Access Strip */}
+      <section className="border-b border-slate-200 bg-[#FAF9F7]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                icon: Layers,
+                stage: lang === 'hi' ? 'नींव एवं फुटिंग' : 'Foundation & Footing',
+                mats: lang === 'hi' ? 'OPC सीमेंट • 20mm गिट्टी • रेत' : 'OPC Cement • 20mm Gitti • Sand',
+                cat: 'Aggregate',
+              },
+              {
+                icon: Hammer,
+                stage: lang === 'hi' ? 'RCC स्लैब एवं कॉलम' : 'RCC Slab & Columns',
+                mats: lang === 'hi' ? 'Fe-550D सरिया (kg) • कंक्रीट ग्रेड' : 'Fe-550D TMT (kg) • M20 Mix',
+                cat: 'Steel/Saria',
+              },
+              {
+                icon: HardHat,
+                stage: lang === 'hi' ? 'दीवार एवं चिनाई' : 'Brickwork & Masonry',
+                mats: lang === 'hi' ? 'फ्लाई ऐश ईंट • AAC ब्लॉक • रेत' : 'Fly-Ash Bricks • AAC • Mortar Sand',
+                cat: 'Bricks',
+              },
+              {
+                icon: Truck,
+                stage: lang === 'hi' ? 'प्लास्टर एवं फिनिशिंग' : 'Plastering & Finishing',
+                mats: lang === 'hi' ? 'ट्रिपल-वाश प्लास्टर रेत (m³) • PPC' : 'Fine Plaster Sand (m³) • PPC',
+                cat: 'Sand',
+              },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    onSelectCategory(item.cat);
+                    onNavigateMarketplace();
+                  }}
+                  className="p-3.5 bg-white border border-slate-200 hover:border-orange-500 text-left flex items-start gap-3 transition-colors group"
+                >
+                  <div className="p-2 bg-[#FDF3EF] text-orange-600 shrink-0 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="font-bold text-xs sm:text-sm text-slate-950">{item.stage}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{item.mats}</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
+        </div>
+      </section>
+
+      {/* 2. "Outstanding highlights" 3-Column Peach/Blush Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
+            {lang === 'hi' ? 'प्रमुख विशेषताएं' : 'Outstanding highlights'}
+          </h2>
           <button
             type="button"
             onClick={onNavigateMarketplace}
-            className="text-xs font-semibold text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 self-start sm:self-auto"
+            className="px-4 py-2 border border-slate-300 hover:border-slate-900 text-slate-900 text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
           >
-            <span>{lang === 'hi' ? 'सभी 50+ सामग्रियां देखें' : 'View all items in marketplace'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>{lang === 'hi' ? 'शुरू करें' : 'Get Started'}</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* 5 Real B2B Commodity Cards: Realistic Photo on Top, Clean White Content on Bottom */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {materials.map((m) => (
-            <div
-              key={m.id}
-              onClick={() => {
-                onSelectCategory(m.id);
-                onNavigateMarketplace();
-              }}
-              className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:border-orange-400 transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              {/* Product Photo with Badge */}
-              <div className="relative h-40 overflow-hidden bg-slate-100">
-                <img
-                  src={m.image}
-                  alt={m.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-2 left-2">
-                  <span className="px-2 py-0.5 rounded-md bg-white/95 text-slate-800 text-[10px] font-bold shadow-xs">
-                    {m.badge}
-                  </span>
-                </div>
-                <div className="absolute top-2 right-2">
-                  <span className="px-2 py-0.5 rounded-md bg-orange-600 text-white text-[10px] font-semibold shadow-xs">
-                    {m.tagline}
-                  </span>
-                </div>
-              </div>
-
-              {/* Card Details */}
-              <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                <div>
-                  <h3 className="font-bold text-sm text-slate-900 leading-snug group-hover:text-orange-600 transition-colors">
-                    {m.name}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {highlights.map((hl, idx) => {
+            const Icon = hl.icon;
+            return (
+              <div
+                key={idx}
+                onClick={hl.action}
+                className="bg-[#FDF3EF] p-7 sm:p-8 flex flex-col justify-between space-y-6 cursor-pointer hover:bg-[#FCE8E0] transition-colors border border-orange-100"
+              >
+                <div className="space-y-4">
+                  <Icon className="w-7 h-7 text-orange-600 stroke-[1.5]" />
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-950 leading-snug">
+                    {hl.title}
                   </h3>
-                  <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
-                    {m.spec}
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    {hl.desc}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] text-slate-400 block font-medium uppercase">
-                      {lang === 'hi' ? 'यार्ड भाव:' : 'Spot Rate:'}
-                    </span>
-                    <div className="flex items-baseline gap-1">
-                      <span className="font-extrabold text-base sm:text-lg text-slate-900">
-                        {m.price}
-                      </span>
-                      <span className="text-[11px] text-slate-500 font-semibold">
-                        / {m.unit}
-                      </span>
-                    </div>
-                  </div>
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-900">
+                  <span>{lang === 'hi' ? 'और जानें' : 'Learn More'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-orange-600" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-                  <span className="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 group-hover:bg-orange-600 group-hover:text-white flex items-center justify-center transition-colors">
-                    <ArrowRight className="w-3.5 h-3.5" />
+      {/* 3. Featured Materials Showcase (Editorial Grid like "Executed & in-progress projects") */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-slate-200 space-y-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div className="lg:col-span-6">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-orange-600 block mb-2">
+              {lang === 'hi' ? 'निर्माण सामग्री कैटलॉग' : 'Direct Depot Catalog'}
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight">
+              {lang === 'hi' ? 'सत्यापित सामग्री एवं आज के थोक भाव —' : 'Verified commodities & daily spot rates —'}
+            </h2>
+          </div>
+          <div className="lg:col-span-6 lg:pl-8 space-y-3">
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md">
+              {lang === 'hi'
+                ? 'गुणवत्ता और पारदर्शिता के साथ निर्मित — हमारे सत्यापित डिपो नेटवर्क से सीधे अपनी साइट के लिए सामग्री चुनें।'
+                : 'Built on transparency and calibrated weighbridge standards — explore direct stockist rates across Chhattisgarh.'}
+            </p>
+            <button
+              type="button"
+              onClick={onNavigateMarketplace}
+              className="text-xs font-bold text-slate-950 underline underline-offset-4 hover:text-orange-600 transition-colors"
+            >
+              {lang === 'hi' ? 'सभी सप्लायर डिपो देखें' : 'Explore all verified depots'}
+            </button>
+          </div>
+        </div>
+
+        {/* Clean Editorial Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {materials.slice(0, 3).map((mat, idx) => (
+            <div
+              key={mat.id}
+              onClick={() => {
+                onSelectCategory(mat.id);
+                onNavigateMarketplace();
+              }}
+              className="group cursor-pointer flex flex-col justify-between bg-white border border-slate-200 hover:border-slate-400 transition-all"
+            >
+              <div className="relative h-60 overflow-hidden bg-slate-100">
+                <img
+                  src={mat.image}
+                  alt={mat.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute top-3 left-3 bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-900">
+                  {mat.location}
+                </div>
+              </div>
+
+              <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-bold text-base text-slate-950">{mat.name}</h3>
+                    <span className="text-sm font-extrabold text-orange-600 shrink-0">{mat.price}</span>
+                  </div>
+                  <p className="text-xs text-slate-500">{mat.spec} • {mat.subPrice}</p>
+                </div>
+
+                <button
+                  type="button"
+                  className={`w-full py-2.5 px-4 text-[11px] font-bold uppercase tracking-wider flex items-center justify-between transition-colors ${
+                    idx === 0
+                      ? 'bg-orange-600 text-white group-hover:bg-orange-700'
+                      : 'bg-white border border-slate-300 text-slate-900 group-hover:bg-slate-900 group-hover:text-white'
+                  }`}
+                >
+                  <span>{lang === 'hi' ? 'भाव देखें' : 'View Details'}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Remaining 2 Materials */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {materials.slice(3).map((mat) => (
+            <div
+              key={mat.id}
+              onClick={() => {
+                onSelectCategory(mat.id);
+                onNavigateMarketplace();
+              }}
+              className="group cursor-pointer flex flex-col sm:flex-row bg-white border border-slate-200 hover:border-slate-400 transition-all overflow-hidden"
+            >
+              <div className="sm:w-48 h-44 sm:h-auto overflow-hidden bg-slate-100 shrink-0">
+                <img
+                  src={mat.image}
+                  alt={mat.name}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600">
+                    {mat.location}
+                  </span>
+                  <h3 className="font-bold text-base text-slate-950 mt-1">{mat.name}</h3>
+                  <p className="text-xs text-slate-500 mt-1">{mat.spec}</p>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <span className="font-extrabold text-base text-slate-950">{mat.price}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-orange-600 inline-flex items-center gap-1">
+                    {lang === 'hi' ? 'देखें' : 'View'} <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </div>
@@ -358,124 +453,77 @@ export const LandingPageView = ({
         </div>
       </section>
 
-      {/* 3. Regional Logistics & Weighbridge Banner with Sand & Quarry Background (Clean Light Banner) */}
-      <section className="py-6 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="relative rounded-2xl overflow-hidden p-6 sm:p-10 border border-slate-300 shadow-sm bg-white">
-          {/* Background Image: Sand quarry stockpile */}
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-85"
-            style={{ backgroundImage: "url('/materials-sand.jpg')" }}
+      {/* 4. Full-Width Quarry Spotlight Banner */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div className="relative min-h-[340px] flex items-center overflow-hidden border border-slate-200">
+          <img
+            src="/materials-sand.jpg"
+            alt="River Sand & Aggregates"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
-          {/* Crisp, light semi-transparent scrim */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/50 backdrop-blur-[0.5px]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/50 to-transparent" />
 
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
-              <Truck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{lang === 'hi' ? 'सीधी खदान एवं मिल आपूर्ति' : 'Quarry & Mill Logistics Network'}</span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
+          <div className="relative z-10 p-8 sm:p-12 max-w-xl space-y-4">
+            <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-xs text-white text-[10px] font-bold uppercase tracking-widest">
+              {lang === 'hi' ? 'स्पॉटलाइट सप्लाई' : 'Logistics Spotlight'}
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
               {lang === 'hi'
-                ? 'कांटा तौल पर्ची के साथ सीधी साइट डिलीवरी'
-                : 'Zero-Dispute Transit Dispatches with Computerized Slips'}
+                ? 'हर निर्माण में सही वजन और गुणवत्ता की गारंटी'
+                : 'Where every site receives calibrated, weighbridge-verified supply'}
             </h2>
-
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-              {lang === 'hi'
-                ? 'भिलाई, रायपुर, बिलासपुर, कोरबा और रायगढ़ के सभी निर्माण स्थलों पर प्रमाणित लोड और सही वजन की गारंटी।'
-                : 'Every truck dispatch of sand, steel, and crushed stone includes an unalterable computerized weighbridge slip ensuring you get 100% of the material you pay for.'}
-            </p>
-
-            <div className="pt-2 flex items-center gap-3">
+            <div className="pt-2 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={onNavigateMarketplace}
-                className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors"
+                className="px-5 py-3 bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
               >
-                <span>{lang === 'hi' ? 'डिपो दूरी व डिलीवरी देखें' : 'Check Fleet & Delivery Radius'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>{lang === 'hi' ? 'नजदीकी डिपो देखें' : 'Find Nearby Depots'}</span>
+                <ChevronRight className="w-4 h-4 text-orange-600" />
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Why Contractors & Developers Choose BUILDPLUS */}
-      <section className="bg-white border-y border-slate-200 py-12 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-bold text-orange-600 uppercase tracking-wider">
-              {lang === 'hi' ? 'विश्वास एवं पारदर्शिता' : 'Guaranteed Transparency'}
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              {lang === 'hi' ? 'BUILDPLUS से सामग्री क्यों खरीदें?' : 'Why Contractors Buy Through BUILDPLUS'}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600">
+      {/* 5. Client Testimonial Strip */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 border-t border-slate-200">
+        <div className="flex items-center justify-between mb-8">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
+            {lang === 'hi' ? 'ठेकेदारों का विश्वास' : 'Our contractor testimonial'}
+          </h2>
+          <button
+            type="button"
+            onClick={onNavigateOrders}
+            className="px-4 py-2 border border-slate-300 hover:border-slate-900 text-slate-900 text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
+          >
+            <span>{lang === 'hi' ? 'ऑर्डर हिस्ट्री' : 'Order History'}</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center bg-[#FAF9F7] border border-slate-200 p-6 sm:p-8">
+          <div className="md:col-span-4 h-48 overflow-hidden bg-slate-200">
+            <img
+              src="/materials-cement.jpg"
+              alt="Verified Cement Depot"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="md:col-span-8 space-y-4">
+            <div className="flex items-center gap-1 text-orange-600">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <Star key={s} className="w-4 h-4 fill-orange-600" />
+              ))}
+            </div>
+            <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
               {lang === 'hi'
-                ? 'पारंपरिक दलालों और मनमाने दामों को अलविदा कहें। सीधे प्रमाणित स्रोतों से सामग्री प्राप्त करें।'
-                : 'Replace opaque distributor chains with transparent yard pricing and direct weighbridge dispatches.'}
+                ? '“BUILDPLUS के साथ काम करने का अनुभव शानदार रहा। भिलाई में हमारे प्रोजेक्ट के लिए सही कीमत पर TMT सरिया और सीमेंट समय पर साइट पर डिलीवर हुआ।”'
+                : '“Working with BUILDPLUS transformed how we procure cement and TMT steel in Bhilai. Direct depot rates saved us over 8% on our residential slab casting.”'}
             </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {valueProps.map((vp, i) => {
-              const Icon = vp.icon;
-              return (
-                <div
-                  key={i}
-                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 hover:border-slate-300 transition-colors"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-bold text-sm text-slate-900 leading-snug">{vp.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{vp.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Civil Estimator Teaser with Steel & Concrete Background Banner (Clean Light Banner) */}
-      <section className="py-12 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="relative rounded-2xl overflow-hidden p-6 sm:p-10 border border-slate-300 shadow-sm bg-white">
-          {/* Background Image: TMT Steel Rebar */}
-          <div
-            className="absolute inset-0 bg-cover bg-center opacity-85"
-            style={{ backgroundImage: "url('/materials-steel.jpg')" }}
-          />
-          {/* Light Orange/Warm Scrim */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-orange-50/70 backdrop-blur-[0.5px]" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div className="space-y-2.5 max-w-2xl">
-              <span className="px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold">
-                IS 456 & CPWD Standards
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-                {lang === 'hi'
-                  ? 'अपने निर्माण कार्य के लिए सटीक सामग्री का अनुमान लगाएं'
-                  : 'Calculate Exact Bill of Quantities (BOQ) Before Buying'}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
-                {lang === 'hi'
-                  ? 'स्लैब ढलाई, 1000 वर्ग फुट मकान, या बाउंड्री वॉल के लिए आवश्यक सीमेंट बोरियों और सरिया टन का तुरंत हिसाब निकालें।'
-                  : 'Enter your plot dimensions to calculate exact metric tons of steel, bags of cement, and truckloads of sand and stone according to civil engineering schedules.'}
-              </p>
-            </div>
-
-            <div className="flex-shrink-0">
-              <button
-                type="button"
-                onClick={onNavigateEstimator}
-                className="px-6 py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-xs transition-colors"
-              >
-                <Calculator className="w-4 h-4" />
-                <span>{lang === 'hi' ? 'कैलकुलेटर शुरू करें' : 'Open BOQ Estimator'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            <div>
+              <div className="font-bold text-sm text-slate-950">Rajeshwar Verma</div>
+              <div className="text-xs text-slate-500">Civil Contractor • Bhilai & Raipur Corridor</div>
             </div>
           </div>
         </div>

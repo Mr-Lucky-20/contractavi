@@ -65,9 +65,13 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateQuantity = (key, newQty) => {
-    const qty = Math.max(0.1, Number(newQty) || 1);
     setCartItems((prev) =>
-      prev.map((item) => (item.key === key ? { ...item, quantity: qty } : item))
+      prev.map((item) => {
+        if (item.key !== key) return item;
+        const minLimit = item.minQty || 1;
+        const qty = Math.max(minLimit, Number(newQty) || minLimit);
+        return { ...item, quantity: qty };
+      })
     );
   };
 

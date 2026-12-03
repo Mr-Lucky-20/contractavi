@@ -80,7 +80,7 @@ export const MandiSpotGrid = ({ onSelectMaterial, activeCategory }) => {
 
         {/* Clean, interactive benchmark tiles */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          {MANDI_BENCHMARKS.map((item) => {
+          {MANDI_BENCHMARKS.map((item, idx) => {
             const isSelected = activeCategory === item.category;
 
             return (
@@ -89,6 +89,8 @@ export const MandiSpotGrid = ({ onSelectMaterial, activeCategory }) => {
                 key={item.category}
                 onClick={() => onSelectMaterial && onSelectMaterial(item.category)}
                 className={`p-3 rounded-xl border text-left transition-all ${
+                  idx === MANDI_BENCHMARKS.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+                } ${
                   isSelected
                     ? 'bg-orange-50 border-orange-500 ring-1 ring-orange-500/50 shadow-xs'
                     : 'bg-slate-50/70 border-slate-200 hover:border-slate-300 hover:bg-white'

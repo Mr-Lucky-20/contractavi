@@ -252,15 +252,23 @@ export const RfqModal = ({ isOpen, onClose, vendor, initialData }) => {
 
               <div>
                 <label className="block text-slate-700 font-semibold text-xs mb-1">
-                  {lang === 'hi' ? `मात्रा (${activeCfg.unitLabelHi})` : `Quantity (${formData.unit})`}
+                  {lang === 'hi'
+                    ? `मात्रा (${activeCfg.unitLabelHi}) • न्यूनतम ${activeCfg.minQty}`
+                    : `Quantity (${formData.unit}) • Min ${activeCfg.minQty}`}
                 </label>
                 <div className="flex items-stretch">
                   <input
                     type="number"
-                    min="1"
+                    min={activeCfg.minQty}
                     step={activeCfg.step}
                     value={formData.quantity}
                     onChange={(e) => setFormData({ ...formData, quantity: Number(e.target.value) })}
+                    onBlur={(e) => {
+                      const val = Number(e.target.value) || activeCfg.minQty;
+                      if (val < activeCfg.minQty) {
+                        setFormData((prev) => ({ ...prev, quantity: activeCfg.minQty }));
+                      }
+                    }}
                     className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-r-0 border-slate-300 text-slate-900 focus:outline-none focus:bg-white focus:border-orange-600 transition-colors font-bold"
                   />
                   <span className="px-3 py-2.5 bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs flex items-center whitespace-nowrap">

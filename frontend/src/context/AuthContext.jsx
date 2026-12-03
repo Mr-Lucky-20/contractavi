@@ -78,6 +78,12 @@ export const AuthProvider = ({ children }) => {
       const res = await api.post('/auth/login', { email, password });
       const { token: jwtToken, owner: ownerData } = res.data;
 
+      // Enforce single active role: clear any existing buyer session
+      localStorage.removeItem('buildplus_user_token');
+      localStorage.removeItem('buildplus_buyer_user');
+      setUserToken(null);
+      setBuyerUser(null);
+
       localStorage.setItem('struct_auth_token', jwtToken);
       localStorage.setItem('struct_auth_owner', JSON.stringify(ownerData));
       setToken(jwtToken);
@@ -98,6 +104,12 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post('/auth/register', supplierData);
       const { token: jwtToken, owner: ownerData } = res.data;
+
+      // Enforce single active role: clear any existing buyer session
+      localStorage.removeItem('buildplus_user_token');
+      localStorage.removeItem('buildplus_buyer_user');
+      setUserToken(null);
+      setBuyerUser(null);
 
       localStorage.setItem('struct_auth_token', jwtToken);
       localStorage.setItem('struct_auth_owner', JSON.stringify(ownerData));
@@ -128,6 +140,12 @@ export const AuthProvider = ({ children }) => {
       const res = await api.post('/auth/user/login', { email, password });
       const { token: jwtToken, user: userData } = res.data;
 
+      // Enforce single active role: clear any existing supplier session
+      localStorage.removeItem('struct_auth_token');
+      localStorage.removeItem('struct_auth_owner');
+      setToken(null);
+      setOwner(null);
+
       localStorage.setItem('buildplus_user_token', jwtToken);
       localStorage.setItem('buildplus_buyer_user', JSON.stringify(userData));
       setUserToken(jwtToken);
@@ -148,6 +166,12 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post('/auth/user/register', userData);
       const { token: jwtToken, user: createdUser } = res.data;
+
+      // Enforce single active role: clear any existing supplier session
+      localStorage.removeItem('struct_auth_token');
+      localStorage.removeItem('struct_auth_owner');
+      setToken(null);
+      setOwner(null);
 
       localStorage.setItem('buildplus_user_token', jwtToken);
       localStorage.setItem('buildplus_buyer_user', JSON.stringify(createdUser));

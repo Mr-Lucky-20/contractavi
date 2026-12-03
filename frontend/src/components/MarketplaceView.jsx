@@ -116,12 +116,12 @@ export const MarketplaceView = ({
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold mb-2">
-                <CheckCircle className="w-3.5 h-3.5 text-orange-600" />
+              <div className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-orange-100 text-orange-800 text-[11px] sm:text-xs font-semibold mb-2 max-w-full">
+                <CheckCircle className="w-3.5 h-3.5 text-orange-600 shrink-0" />
                 <span>{t('hero.badge')}</span>
-                <span className="text-orange-300">•</span>
+                <span className="text-orange-300 hidden sm:inline">•</span>
                 <span className="flex items-center gap-1 text-slate-800 font-semibold">
-                  <MapPin className="w-3 h-3 text-orange-600" />
+                  <MapPin className="w-3 h-3 text-orange-600 shrink-0" />
                   {locationName.split('(')[0].split(',')[0].trim()} {isGpsActive ? `(${lang === 'hi' ? 'वर्तमान स्थान' : 'Current Location'})` : ''}
                 </span>
               </div>
@@ -166,11 +166,11 @@ export const MarketplaceView = ({
                 />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <select
                   value={selectedRadius}
                   onChange={(e) => setSelectedRadius(Number(e.target.value))}
-                  className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-orange-500 cursor-pointer"
+                  className="flex-1 sm:flex-none px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-orange-500 cursor-pointer"
                 >
                   <option value={15}>15 {t('list.km')}</option>
                   <option value={35}>35 {t('list.km')}</option>
@@ -182,7 +182,7 @@ export const MarketplaceView = ({
                 <button
                   type="button"
                   onClick={() => onRefreshVendors && onRefreshVendors()}
-                  className="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
+                  className="flex-1 sm:flex-none px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-xs transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
                 >
                   <Search className="w-4 h-4" />
                   <span>{t('hero.findBtn')}</span>

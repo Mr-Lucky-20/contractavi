@@ -107,7 +107,7 @@ export const LandingPageView = ({
     <div className="w-full bg-white text-slate-900">
       
       {/* 1. Full-Bleed Architectural Hero (BRICKLINE Editorial Style) */}
-      <section className="relative min-h-[540px] sm:min-h-[600px] flex items-end sm:items-center overflow-hidden border-b border-slate-200">
+      <section className="relative min-h-[450px] sm:min-h-[540px] lg:min-h-[580px] flex items-end sm:items-center overflow-hidden border-b border-slate-200">
         {/* Background Image */}
         <img
           src="/construction-bg.jpg"
@@ -158,11 +158,11 @@ export const LandingPageView = ({
                 ))}
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center gap-3">
+              <div className="pt-2 grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={onNavigateMarketplace}
-                  className="px-6 py-3.5 bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs uppercase tracking-widest inline-flex items-center gap-2.5 transition-colors shadow-lg"
+                  className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2.5 transition-colors shadow-lg"
                 >
                   <span>{lang === 'hi' ? 'निर्माण सामग्री खोजें' : 'Find Materials'}</span>
                   <ChevronRight className="w-4 h-4 text-orange-600" />
@@ -171,7 +171,7 @@ export const LandingPageView = ({
                 <button
                   type="button"
                   onClick={onNavigateEstimator}
-                  className="px-5 py-3.5 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-widest inline-flex items-center gap-2 transition-colors shadow-lg"
+                  className="w-full sm:w-auto px-5 py-3.5 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors shadow-lg"
                 >
                   <Calculator className="w-4 h-4" />
                   <span>{lang === 'hi' ? 'सिविल BOQ कैलकुलेटर' : 'BOQ Estimator'}</span>
@@ -180,60 +180,10 @@ export const LandingPageView = ({
                 <button
                   type="button"
                   onClick={onNavigateOrders}
-                  className="px-5 py-3.5 bg-slate-950/50 hover:bg-slate-950/75 backdrop-blur-sm border border-white/30 text-white font-bold text-xs uppercase tracking-widest inline-flex items-center gap-2 transition-colors"
+                  className="w-full sm:w-auto px-5 py-3.5 bg-slate-950/50 hover:bg-slate-950/75 backdrop-blur-sm border border-white/30 text-white font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <span>{lang === 'hi' ? 'ऑर्डर हिस्ट्री' : 'Order History'}</span>
                 </button>
-              </div>
-            </div>
-
-            {/* Right Floating Terracotta Consultation / Quick Finder Card */}
-            <div className="w-full max-w-xs bg-white shadow-2xl border border-slate-200 self-start lg:self-end">
-              <div className="bg-orange-600 px-5 py-3.5 text-white flex items-center gap-2.5">
-                <PhoneCall className="w-4 h-4 shrink-0" />
-                <span className="font-bold text-xs uppercase tracking-wider">
-                  {lang === 'hi' ? 'तुरंत कोटेशन एवं रेट कार्ड' : 'Book a Yard Quote'}
-                </span>
-              </div>
-              <div className="p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2">
-                  <span className="text-slate-500">{lang === 'hi' ? 'सक्रिय क्षेत्र' : 'Active Site'}</span>
-                  <span className="font-bold text-slate-900 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-orange-600" />
-                    {locationName.split('(')[0].split(',')[0].trim()}
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {['Steel/Saria', 'Cement', 'Sand', 'Aggregate'].map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => {
-                        onSelectCategory(cat);
-                        onNavigateMarketplace();
-                      }}
-                      className="px-2.5 py-2 bg-[#FAF9F7] hover:bg-[#FDF3EF] border border-slate-200 hover:border-orange-400 text-[11px] font-bold text-slate-800 text-left transition-colors"
-                    >
-                      {cat === 'Steel/Saria' ? 'TMT Steel (kg)' : cat === 'Sand' ? 'Sand (m³)' : cat}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex items-center justify-between pt-1 text-[11px]">
-                  <button
-                    type="button"
-                    onClick={onOpenUserLogin}
-                    className="text-orange-600 font-bold hover:underline"
-                  >
-                    {lang === 'hi' ? 'खरीदार लॉगिन' : 'Buyer Login'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onOpenSupplierLogin}
-                    className="text-slate-600 font-bold hover:text-slate-950"
-                  >
-                    {lang === 'hi' ? 'सप्लायर लॉगिन' : 'Supplier Login'}
-                  </button>
-                </div>
               </div>
             </div>
 
@@ -244,7 +194,7 @@ export const LandingPageView = ({
       {/* 1.5 Construction Stage Quick-Access Strip */}
       <section className="border-b border-slate-200 bg-[#FAF9F7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[
               {
                 icon: Layers,
@@ -312,14 +262,16 @@ export const LandingPageView = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {highlights.map((hl, idx) => {
             const Icon = hl.icon;
             return (
               <div
                 key={idx}
                 onClick={hl.action}
-                className="bg-[#FDF3EF] p-7 sm:p-8 flex flex-col justify-between space-y-6 cursor-pointer hover:bg-[#FCE8E0] transition-colors border border-orange-100"
+                className={`bg-[#FDF3EF] p-5 sm:p-7 flex flex-col justify-between space-y-5 cursor-pointer hover:bg-[#FCE8E0] transition-colors border border-orange-100 ${
+                  idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
+                }`}
               >
                 <div className="space-y-4">
                   <Icon className="w-7 h-7 text-orange-600 stroke-[1.5]" />
@@ -369,7 +321,7 @@ export const LandingPageView = ({
         </div>
 
         {/* Clean Editorial Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {materials.slice(0, 3).map((mat, idx) => (
             <div
               key={mat.id}
@@ -377,7 +329,9 @@ export const LandingPageView = ({
                 onSelectCategory(mat.id);
                 onNavigateMarketplace();
               }}
-              className="group cursor-pointer flex flex-col justify-between bg-white border border-slate-200 hover:border-slate-400 transition-all"
+              className={`group cursor-pointer flex flex-col justify-between bg-white border border-slate-200 hover:border-slate-400 transition-all ${
+                idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
+              }`}
             >
               <div className="relative h-60 overflow-hidden bg-slate-100">
                 <img

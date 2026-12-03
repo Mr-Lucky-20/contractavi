@@ -11,14 +11,14 @@ export const MATERIAL_UNIT_CONFIG = {
     unit: 'Cubic Meter (m³)',
     unitLabelHi: 'घन मीटर (m³)',
     defaultQty: 10,
-    minQty: 1,
+    minQty: 3,
     step: 1,
   },
   Aggregate: {
     unit: 'Cubic Meter (m³)',
     unitLabelHi: 'घन मीटर (m³)',
     defaultQty: 10,
-    minQty: 1,
+    minQty: 3,
     step: 1,
   },
   Cement: {

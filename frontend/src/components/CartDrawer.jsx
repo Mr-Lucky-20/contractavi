@@ -275,7 +275,8 @@ export const CartDrawer = ({ onViewOrderHistory }) => {
                         </button>
                         <input
                           type="number"
-                          min="1"
+                          min={item.minQty || 1}
+                          step={item.step || 1}
                           value={item.quantity}
                           onChange={(e) => updateQuantity(item.key, e.target.value)}
                           className="w-16 text-center text-xs font-bold bg-transparent py-1 focus:outline-none"

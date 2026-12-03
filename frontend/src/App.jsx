@@ -5,6 +5,7 @@ import MarketplaceView from './components/MarketplaceView';
 import CivilEstimatorView from './components/CivilEstimatorView';
 import SupplierDeskView from './components/SupplierDeskView';
 import OrderRequestsView from './components/OrderRequestsView';
+import ProfileView from './components/ProfileView';
 import AdminSecretView from './components/AdminSecretView';
 import CartDrawer from './components/CartDrawer';
 import RfqModal from './components/RfqModal';
@@ -200,8 +201,8 @@ export function AppContent() {
           />
         )}
 
-        {/* Order Requests & Previous History View */}
-        {activeView === 'orders' && (
+        {/* Order Requests & Previous History View (hidden for supplier) */}
+        {activeView === 'orders' && !isSupplierAuthenticated && (
           <OrderRequestsView
             onNavigateMarketplace={() => setActiveView('marketplace')}
             onOpenCart={() => setIsCartOpen(true)}
@@ -213,6 +214,18 @@ export function AppContent() {
           <SupplierDeskView
             onOpenAuthModal={() => setIsSupplierAuthModalOpen(true)}
             onSwitchToMarketplace={() => setActiveView('marketplace')}
+          />
+        )}
+
+        {/* Profile View */}
+        {activeView === 'profile' && (
+          <ProfileView
+            onNavigateOrders={() => setActiveView('orders')}
+            onNavigateSupplierDesk={() => setActiveView('portal')}
+            onNavigateMarketplace={() => setActiveView('marketplace')}
+            onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
+            onOpenSupplierLogin={() => setIsSupplierAuthModalOpen(true)}
+            onLogoutDone={() => setActiveView('landing')}
           />
         )}
 

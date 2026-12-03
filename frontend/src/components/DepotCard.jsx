@@ -227,9 +227,90 @@ export const DepotCard = ({
         )}
       </div>
 
-      {/* 2. Stocked Materials Rates Table */}
-      <div className="p-4 sm:p-5 flex-1">
-        <div className="border border-slate-200 rounded-xl overflow-hidden">
+      {/* 2. Stocked Materials Rates (Mobile Cards + Tablet/Desktop Table) */}
+      <div className="p-3.5 sm:p-5 flex-1">
+        {/* Mobile View (< md) */}
+        <div className="md:hidden space-y-2.5">
+          {inventory.map((item) => {
+            const isTarget =
+              selectedMaterial &&
+              selectedMaterial !== 'All' &&
+              item.materialType.toLowerCase() === selectedMaterial.toLowerCase();
+            const k = item._id || item.materialType;
+            const isAdded = addedKey === k;
+
+            return (
+              <div
+                key={k}
+                className={`p-3 border rounded-xl space-y-2 ${
+                  isTarget ? 'bg-orange-50/60 border-orange-300' : 'bg-[#FAF9F7] border-slate-200'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600 block">
+                      {item.materialType}
+                    </span>
+                    <div className="font-bold text-xs text-slate-900 leading-snug">{item.brand}</div>
+                    {item.spec && (
+                      <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{item.spec}</div>
+                    )}
+                  </div>
+                  <span
+                    className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border shrink-0 ${
+                      item.stockStatus === 'In Stock'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : item.stockStatus === 'Limited Stock'
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200'
+                    }`}
+                  >
+                    {getStockLabel(item.stockStatus)}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                  <div>
+                    <span className="font-extrabold text-sm text-slate-950">
+                      {formatPrice(item.unitPrice)}
+                    </span>
+                    <span className="text-[11px] text-slate-500 ml-1">/ {item.unit}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addToCart(vendor, item);
+                      setAddedKey(k);
+                      setTimeout(() => setAddedKey(null), 1400);
+                    }}
+                    disabled={item.stockStatus === 'Out of Stock'}
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold border transition-colors ${
+                      isAdded
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-orange-700 border-orange-300 hover:bg-orange-600 hover:text-white'
+                    } disabled:opacity-40`}
+                  >
+                    {isAdded ? (
+                      <>
+                        <Check className="w-3 h-3" />
+                        <span>{lang === 'hi' ? 'जुड़ा' : 'Added'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingCart className="w-3 h-3" />
+                        <span>{lang === 'hi' ? 'जोड़ें' : 'Add'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Tablet & Desktop Table (>= md) */}
+        <div className="hidden md:block border border-slate-200 rounded-xl overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
               <tr>

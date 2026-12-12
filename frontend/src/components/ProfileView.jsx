@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   User,
   Building2,
@@ -11,10 +11,20 @@ import {
   Truck,
   FileText,
   HardHat,
+  LayoutDashboard,
+  Edit3,
+  ClipboardList,
+  Store,
+  Save,
+  CheckCircle2,
+  AlertCircle,
+  Package,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import { useGeo } from '../context/GeoContext';
+import { useCart } from '../context/CartContext';
+import api from '../services/api';
 
 export const ProfileView = ({
   onNavigateOrders,
@@ -31,11 +41,99 @@ export const ProfileView = ({
     isUserAuthenticated,
     logoutSupplier,
     logoutUser,
+    updateSupplierProfile,
+    updateUserProfile,
+    loading: authLoading,
   } = useAuth();
   const { lang } = useLang();
   const { locationName } = useGeo();
+  const { getLocalOrdersCache } = useCart();
 
-  // Not logged in
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'edit'
+  const [saveMessage, setSaveMessage] = useState(null);
+  const [saveError, setSaveError] = useState(null);
+
+  // Live stats for Supplier / Buyer
+  const [supplierStats, setSupplierStats] = useState({ itemsCount: 0, ordersCount: 0, recentOrders: [] });
+  const [buyerOrders, setBuyerOrders] = useState([]);
+
+  const isSupplier = isSupplierAuthenticated;
+
+  // Form state for editing
+  const [supplierForm, setSupplierForm] = useState({
+    storeName: '',
+    contactPerson: '',
+    contact: '',
+    physicalAddress: '',
+    city: '',
+    pincode: '',
+    gstNumber: '',
+    operationalRadiusKm: 35,
+  });
+
+  const [buyerForm, setBuyerForm] = useState({
+    fullName: '',
+    phone: '',
+    role: 'Contractor',
+    preferredCity: 'Bhilai',
+  });
+
+  // Sync form state whenever owner or buyerUser changes (including right after registration!)
+  useEffect(() => {
+    if (isSupplier && owner) {
+      setSupplierForm({
+        storeName: owner.storeName || '',
+        contactPerson: owner.contactPerson || '',
+        contact: owner.contact || '',
+        physicalAddress: owner.physicalAddress || '',
+        city: owner.city || '',
+        pincode: owner.pincode || '',
+        gstNumber: owner.gstNumber || '',
+        operationalRadiusKm: owner.operationalRadiusKm || 35,
+      });
+    } else if (!isSupplier && buyerUser) {
+      setBuyerForm({
+        fullName: buyerUser.fullName || buyerUser.name || '',
+        phone: buyerUser.phone || '',
+        role: buyerUser.role || 'Contractor',
+        preferredCity: buyerUser.preferredCity || buyerUser.city || 'Bhilai',
+      });
+    }
+  }, [isSupplier, owner, buyerUser]);
+
+  // Fetch live counts/activity for dashboard cards
+  useEffect(() => {
+    if (isSupplier) {
+      Promise.all([
+        api.get('/inventory/my-inventory').catch(() => null),
+        api.get('/orders/supplier').catch(() => null),
+      ]).then(([invRes, ordRes]) => {
+        const itemsCount = invRes?.data?.items?.length || 0;
+        const orders = ordRes?.data?.orders || [];
+        setSupplierStats({
+          itemsCount,
+          ordersCount: orders.length,
+          recentOrders: orders.slice(0, 3),
+        });
+      });
+    } else if (isUserAuthenticated && buyerUser) {
+      const params = {};
+      if (buyerUser.id || buyerUser._id) params.buyerUserId = buyerUser.id || buyerUser._id;
+      if (buyerUser.email) params.email = buyerUser.email;
+      api
+        .get('/orders/my-orders', { params })
+        .then((res) => {
+          if (res.data?.success) {
+            setBuyerOrders(res.data.orders || []);
+          }
+        })
+        .catch(() => {
+          setBuyerOrders(getLocalOrdersCache());
+        });
+    }
+  }, [isSupplier, isUserAuthenticated, buyerUser]);
+
+  // Not logged in state
   if (!isSupplierAuthenticated && !isUserAuthenticated) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-5">
@@ -47,8 +145,8 @@ export const ProfileView = ({
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
           {lang === 'hi'
-            ? 'खरीदार या सप्लायर के रूप में लॉगिन करके अपना नाम, पता, फोन नंबर और खाता विवरण देखें।'
-            : 'Sign in as a Contractor / Buyer or Depot Supplier to view your personal profile, contact details, and saved address.'}
+            ? 'खरीदार या सप्लायर के रूप में लॉगिन करके अपना नाम, पता, फोन नंबर और खाता विवरण देखें और अपडेट करें।'
+            : 'Sign in as a Contractor / Buyer or Depot Supplier to view and update your personal profile, contact details, and address.'}
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <button
@@ -72,15 +170,17 @@ export const ProfileView = ({
     );
   }
 
-  const isSupplier = isSupplierAuthenticated;
-  const profileName = isSupplier ? owner?.storeName : buyerUser?.name;
-  const contactName = isSupplier ? owner?.contactPerson : buyerUser?.name;
+  // Display values (ensuring Supplier's own name `contactPerson` is ALWAYS shown prominently!)
+  const personalName = isSupplier
+    ? owner?.contactPerson || owner?.storeName || 'Supplier'
+    : buyerUser?.fullName || buyerUser?.name || 'Contractor';
+  const businessName = isSupplier ? owner?.storeName : buyerUser?.role || 'Contractor';
   const email = isSupplier ? owner?.email : buyerUser?.email;
   const phone = isSupplier ? owner?.contact : buyerUser?.phone;
-  const city = isSupplier ? owner?.city : buyerUser?.city || locationName;
+  const city = isSupplier ? owner?.city : buyerUser?.preferredCity || buyerUser?.city || locationName;
   const address = isSupplier
-    ? `${owner?.physicalAddress || ''}${owner?.city ? `, ${owner.city}` : ''}${owner?.pincode ? ` (${owner.pincode})` : ''}`
-    : `${buyerUser?.city || locationName || 'Chhattisgarh'}`;
+    ? [owner?.physicalAddress, owner?.city, owner?.pincode ? `(${owner.pincode})` : ''].filter(Boolean).join(', ')
+    : buyerUser?.preferredCity || locationName || 'Chhattisgarh';
 
   const handleLogout = () => {
     if (isSupplier) logoutSupplier();
@@ -88,178 +188,686 @@ export const ProfileView = ({
     if (onLogoutDone) onLogoutDone();
   };
 
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setSaveMessage(null);
+    setSaveError(null);
+
+    if (isSupplier) {
+      const res = await updateSupplierProfile(supplierForm);
+      if (res.success) {
+        setSaveMessage(lang === 'hi' ? 'प्रोफाइल सफलतापूर्वक अपडेट हो गई!' : 'Supplier profile updated successfully!');
+        setActiveTab('overview');
+      } else {
+        setSaveError(res.message || 'Could not update supplier profile.');
+      }
+    } else {
+      const res = await updateUserProfile(buyerForm);
+      if (res.success) {
+        setSaveMessage(lang === 'hi' ? 'प्रोफाइल सफलतापूर्वक अपडेट हो गई!' : 'Your profile has been updated!');
+        setActiveTab('overview');
+      } else {
+        setSaveError(res.message || 'Could not update profile.');
+      }
+    }
+  };
+
   return (
-    <div className="bg-white min-h-screen">
-      {/* Header */}
-      <section className="border-b border-slate-200 bg-[#FAF9F7] py-10 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-orange-600 text-white flex items-center justify-center text-2xl font-extrabold uppercase shrink-0">
-              {(profileName || 'U').charAt(0)}
-            </div>
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-[#FDF3EF] border border-orange-200 text-orange-700 text-[10px] font-bold uppercase tracking-wider">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>
-                  {isSupplier
-                    ? lang === 'hi'
-                      ? 'सत्यापित सप्लायर डिपो'
-                      : 'Verified Yard Supplier'
-                    : buyerUser?.role || (lang === 'hi' ? 'ठेकेदार / खरीदार' : 'Contractor / Buyer')}
-                </span>
+    <div className="bg-[#FAF9F7] min-h-screen py-6 sm:py-8 px-3 sm:px-6">
+      <div className="max-w-7xl mx-auto bg-white border border-slate-200 shadow-sm flex flex-col lg:flex-row min-h-[620px]">
+        
+        {/* LEFT SIDEBAR (Matching SaaS Dashboard Template with BUILDPLUS Colors) */}
+        <aside className="lg:w-64 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white flex flex-col justify-between shrink-0">
+          <div className="p-4 sm:p-5 space-y-5">
+            {/* Account Pill */}
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-10 h-10 bg-orange-600 text-white flex items-center justify-center font-extrabold text-base uppercase shrink-0">
+                {personalName.charAt(0)}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
-                {profileName}
-              </h1>
-              <p className="text-xs text-slate-500">{email}</p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="self-start sm:self-center px-4 py-2 border border-slate-300 hover:border-rose-400 hover:text-rose-700 text-slate-700 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors bg-white"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>{lang === 'hi' ? 'लॉगआउट' : 'Logout'}</span>
-          </button>
-        </div>
-      </section>
-
-      {/* Self Details Grid */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <div className="border border-slate-200 bg-white">
-          <div className="px-6 py-4 border-b border-slate-200 bg-[#FAF9F7]">
-            <h2 className="font-bold text-sm uppercase tracking-wider text-slate-900">
-              {lang === 'hi' ? 'व्यक्तिगत एवं खाता विवरण (Self Details)' : 'Account & Self Details'}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-            <div className="p-6 space-y-5">
-              <div className="flex items-start gap-3">
-                <User className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
-                    {isSupplier
-                      ? lang === 'hi'
-                        ? 'प्रबंधक / संपर्क व्यक्ति'
-                        : 'Contact Person'
-                      : lang === 'hi'
-                      ? 'पूरा नाम'
-                      : 'Full Name'}
-                  </span>
-                  <span className="text-sm font-bold text-slate-950">{contactName || '—'}</span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
-                    {lang === 'hi' ? 'मोबाइल नंबर' : 'Phone Number'}
-                  </span>
-                  <span className="text-sm font-bold text-slate-950">{phone || '—'}</span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
-                    {lang === 'hi' ? 'ईमेल पता' : 'Email Address'}
-                  </span>
-                  <span className="text-sm font-bold text-slate-950">{email || '—'}</span>
+              <div className="min-w-0">
+                <div className="font-bold text-sm text-slate-950 truncate">{personalName}</div>
+                <div className="text-[11px] font-semibold text-orange-600 truncate">
+                  {businessName}
                 </div>
               </div>
             </div>
 
-            <div className="p-6 space-y-5">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
-                    {lang === 'hi' ? 'पता एवं शहर' : 'Address & City'}
-                  </span>
-                  <span className="text-sm font-bold text-slate-950">{address || city || '—'}</span>
-                </div>
-              </div>
+            {/* Sidebar Navigation */}
+            <nav className="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('overview');
+                  setSaveError(null);
+                }}
+                className={`flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                  activeTab === 'overview'
+                    ? 'bg-[#FDF3EF] text-orange-700 border-l-2 border-orange-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                }`}
+              >
+                <LayoutDashboard className="w-4 h-4 shrink-0" />
+                <span>{lang === 'hi' ? 'प्रोफाइल ओवरव्यू' : 'Overview'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('edit');
+                  setSaveMessage(null);
+                  setSaveError(null);
+                }}
+                className={`flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                  activeTab === 'edit'
+                    ? 'bg-[#FDF3EF] text-orange-700 border-l-2 border-orange-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                }`}
+              >
+                <Edit3 className="w-4 h-4 shrink-0" />
+                <span>{lang === 'hi' ? 'प्रोफाइल अपडेट करें' : 'Edit Profile'}</span>
+              </button>
 
               {isSupplier ? (
-                <>
-                  <div className="flex items-start gap-3">
-                    <FileText className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
-                    <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
-                        GSTIN
+                <button
+                  type="button"
+                  onClick={onNavigateSupplierDesk}
+                  className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors whitespace-nowrap"
+                >
+                  <Building2 className="w-4 h-4 shrink-0" />
+                  <span>{lang === 'hi' ? 'सप्लायर डेस्क' : 'Supplier Desk'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onNavigateOrders}
+                  className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors whitespace-nowrap"
+                >
+                  <ClipboardList className="w-4 h-4 shrink-0" />
+                  <span>{lang === 'hi' ? 'ऑर्डर हिस्ट्री' : 'Order Requests'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={onNavigateMarketplace}
+                className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors whitespace-nowrap"
+              >
+                <Store className="w-4 h-4 shrink-0" />
+                <span>{lang === 'hi' ? 'मार्केटप्लेस' : 'Marketplace'}</span>
+              </button>
+            </nav>
+          </div>
+
+          {/* Bottom Logout */}
+          <div className="hidden lg:block p-4 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>{lang === 'hi' ? 'लॉगआउट' : 'Log out'}</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* MAIN DASHBOARD PANEL */}
+        <main className="flex-1 bg-[#FAF9F7]/60 p-4 sm:p-7 space-y-6">
+          
+          {/* Top Greeting + Action Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                {isSupplier
+                  ? lang === 'hi'
+                    ? 'सप्लायर अकाउंट ओवरव्यू'
+                    : 'Supplier Account Overview'
+                  : lang === 'hi'
+                  ? 'खरीदार अकाउंट ओवरव्यू'
+                  : 'Buyer Account Overview'}
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight mt-0.5">
+                {lang === 'hi' ? `नमस्ते, ${personalName}` : `Hello, ${personalName}`}
+              </h1>
+              {isSupplier && (
+                <p className="text-xs sm:text-sm font-semibold text-orange-600 mt-0.5">
+                  {owner?.storeName} • {email}
+                </p>
+              )}
+              {!isSupplier && (
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  {buyerUser?.role || 'Contractor'} • {email}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 self-start sm:self-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab(activeTab === 'edit' ? 'overview' : 'edit');
+                  setSaveMessage(null);
+                  setSaveError(null);
+                }}
+                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>
+                  {activeTab === 'edit'
+                    ? lang === 'hi'
+                      ? 'विवरण देखें'
+                      : 'View Overview'
+                    : lang === 'hi'
+                    ? 'प्रोफाइल एडिट करें'
+                    : 'Update Profile'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="lg:hidden px-3 py-2 border border-slate-300 bg-white text-slate-700 text-xs font-bold"
+                title="Logout"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Success / Error Alerts */}
+          {saveMessage && (
+            <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{saveMessage}</span>
+            </div>
+          )}
+          {saveError && (
+            <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{saveError}</span>
+            </div>
+          )}
+
+          {/* Top 3 KPI Stat Cards (Matching Template Top Row) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-white border border-slate-200 p-4 sm:p-5 flex items-start justify-between">
+              <div>
+                <span className="text-xs font-medium text-slate-500 block">
+                  {isSupplier
+                    ? lang === 'hi'
+                      ? 'लिस्टेड सामग्री'
+                      : 'Listed Materials'
+                    : lang === 'hi'
+                    ? 'कुल ऑर्डर अनुरोध'
+                    : 'Total Order Requests'}
+                </span>
+                <div className="text-2xl font-extrabold text-slate-950 mt-1">
+                  {isSupplier ? supplierStats.itemsCount : buyerOrders.length}
+                </div>
+                <span className="text-[11px] font-semibold text-emerald-700 mt-1 block">
+                  {isSupplier ? 'Live Yard Catalog' : 'Saved in MongoDB'}
+                </span>
+              </div>
+              <div className="w-9 h-9 bg-[#FDF3EF] text-orange-600 flex items-center justify-center shrink-0">
+                <Package className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 p-4 sm:p-5 flex items-start justify-between">
+              <div>
+                <span className="text-xs font-medium text-slate-500 block">
+                  {isSupplier
+                    ? lang === 'hi'
+                      ? 'प्राप्त ऑर्डर'
+                      : 'Incoming Orders'
+                    : lang === 'hi'
+                    ? 'पसंदीदा शहर'
+                    : 'Preferred City'}
+                </span>
+                <div className="text-2xl font-extrabold text-slate-950 mt-1 truncate max-w-[160px]">
+                  {isSupplier ? supplierStats.ordersCount : city}
+                </div>
+                <span className="text-[11px] font-semibold text-slate-500 mt-1 block">
+                  {isSupplier ? 'Buyer Requests' : 'Active Delivery Zone'}
+                </span>
+              </div>
+              <div className="w-9 h-9 bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <ClipboardList className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-white border border-slate-200 p-4 sm:p-5 flex items-start justify-between">
+              <div>
+                <span className="text-xs font-medium text-slate-500 block">
+                  {isSupplier
+                    ? lang === 'hi'
+                      ? 'डिलीवरी दायरा'
+                      : 'Delivery Radius'
+                    : lang === 'hi'
+                    ? 'खाता प्रकार'
+                    : 'Account Role'}
+                </span>
+                <div className="text-2xl font-extrabold text-slate-950 mt-1">
+                  {isSupplier ? `${owner?.operationalRadiusKm || 35} km` : buyerUser?.role || 'Contractor'}
+                </div>
+                <span className="text-[11px] font-semibold text-orange-600 mt-1 block">
+                  {isSupplier ? owner?.city || 'Chhattisgarh' : 'Verified Buyer'}
+                </span>
+              </div>
+              <div className="w-9 h-9 bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+                <Truck className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+
+          {/* Main Content Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            {/* Left / Primary Card: View Details OR Edit Form */}
+            <div className="lg:col-span-8 bg-white border border-slate-200">
+              <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 className="font-bold text-sm uppercase tracking-wider text-slate-900">
+                  {activeTab === 'edit'
+                    ? lang === 'hi'
+                      ? 'प्रोफाइल विवरण अपडेट करें'
+                      : 'Edit Profile Information'
+                    : lang === 'hi'
+                    ? 'व्यक्तिगत एवं खाता विवरण'
+                    : 'Personal & Account Details'}
+                </h2>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase">
+                  <ShieldCheck className="w-3 h-3" />
+                  <span>{isSupplier ? 'Verified Supplier' : 'Active Buyer'}</span>
+                </span>
+              </div>
+
+              {activeTab === 'edit' ? (
+                <form onSubmit={handleSaveProfile} className="p-5 sm:p-6 space-y-4 text-xs">
+                  {isSupplier ? (
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'अपना पूरा नाम (मालिक)' : 'Your Name (Owner / Contact Person)'} *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={supplierForm.contactPerson}
+                            onChange={(e) => setSupplierForm({ ...supplierForm, contactPerson: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'डिपो / दुकान का नाम' : 'Depot / Store Name'} *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={supplierForm.storeName}
+                            onChange={(e) => setSupplierForm({ ...supplierForm, storeName: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'मोबाइल नंबर' : 'Phone Number'} *
+                          </label>
+                          <input
+                            type="tel"
+                            required
+                            value={supplierForm.contact}
+                            onChange={(e) => setSupplierForm({ ...supplierForm, contact: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            GSTIN
+                          </label>
+                          <input
+                            type="text"
+                            value={supplierForm.gstNumber}
+                            onChange={(e) => setSupplierForm({ ...supplierForm, gstNumber: e.target.value })}
+                            placeholder="Optional"
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block font-bold text-slate-700 mb-1">
+                          {lang === 'hi' ? 'पूरा पता' : 'Physical Address'} *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={supplierForm.physicalAddress}
+                          onChange={(e) => setSupplierForm({ ...supplierForm, physicalAddress: e.target.value })}
+                          className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'शहर' : 'City'} *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={supplierForm.city}
+                            onChange={(e) => setSupplierForm({ ...supplierForm, city: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'पिनकोड' : 'Pincode'} *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={supplierForm.pincode}
+                            onChange={(e) => setSupplierForm({ ...supplierForm, pincode: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'डिलीवरी दायरा (km)' : 'Radius (km)'}
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            max="500"
+                            value={supplierForm.operationalRadiusKm}
+                            onChange={(e) =>
+                              setSupplierForm({ ...supplierForm, operationalRadiusKm: Number(e.target.value) })
+                            }
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'पूरा नाम' : 'Full Name'} *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={buyerForm.fullName}
+                            onChange={(e) => setBuyerForm({ ...buyerForm, fullName: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'मोबाइल नंबर' : 'Phone Number'}
+                          </label>
+                          <input
+                            type="tel"
+                            value={buyerForm.phone}
+                            onChange={(e) => setBuyerForm({ ...buyerForm, phone: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'भूमिका' : 'Account Role'}
+                          </label>
+                          <select
+                            value={buyerForm.role}
+                            onChange={(e) => setBuyerForm({ ...buyerForm, role: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          >
+                            <option value="Contractor">Contractor</option>
+                            <option value="Builder">Builder / Developer</option>
+                            <option value="Architect">Architect / Civil Engineer</option>
+                            <option value="Individual Home Builder">Individual Home Builder</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'शहर / क्षेत्र' : 'Preferred City'}
+                          </label>
+                          <input
+                            type="text"
+                            value={buyerForm.preferredCity}
+                            onChange={(e) => setBuyerForm({ ...buyerForm, preferredCity: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('overview')}
+                      className="px-4 py-2.5 border border-slate-300 text-slate-700 font-bold hover:bg-slate-50"
+                    >
+                      {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={authLoading}
+                      className="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>
+                        {authLoading
+                          ? lang === 'hi'
+                            ? 'सेव हो रहा है...'
+                            : 'Saving...'
+                          : lang === 'hi'
+                          ? 'बदलाव सेव करें'
+                          : 'Save Changes'}
                       </span>
-                      <span className="text-sm font-bold text-slate-950">
-                        {owner?.gstNumber || 'Not Provided'}
-                      </span>
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+                  <div className="p-5 sm:p-6 space-y-5">
+                    <div className="flex items-start gap-3">
+                      <User className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                          {isSupplier
+                            ? lang === 'hi'
+                              ? 'सप्लायर का नाम'
+                              : 'Supplier Name (Owner)'
+                            : lang === 'hi'
+                            ? 'पूरा नाम'
+                            : 'Full Name'}
+                        </span>
+                        <span className="text-sm font-bold text-slate-950">{personalName}</span>
+                      </div>
+                    </div>
+
+                    {isSupplier && (
+                      <div className="flex items-start gap-3">
+                        <Building2 className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                        <div>
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                            {lang === 'hi' ? 'डिपो / स्टोर का नाम' : 'Depot / Store Name'}
+                          </span>
+                          <span className="text-sm font-bold text-slate-950">{owner?.storeName || '—'}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-start gap-3">
+                      <Phone className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                          {lang === 'hi' ? 'मोबाइल नंबर' : 'Phone Number'}
+                        </span>
+                        <span className="text-sm font-bold text-slate-950">{phone || '—'}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <Mail className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                          {lang === 'hi' ? 'ईमेल पता' : 'Email Address'}
+                        </span>
+                        <span className="text-sm font-bold text-slate-950 break-all">{email || '—'}</span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3">
-                    <Truck className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
-                    <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
-                        {lang === 'hi' ? 'डिलीवरी दायरा' : 'Operational Delivery Radius'}
-                      </span>
-                      <span className="text-sm font-bold text-slate-950">
-                        {owner?.operationalRadiusKm || 35} km
-                      </span>
+                  <div className="p-5 sm:p-6 space-y-5">
+                    <div className="flex items-start gap-3">
+                      <MapPin className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                          {lang === 'hi' ? 'पता एवं शहर' : 'Address & City'}
+                        </span>
+                        <span className="text-sm font-bold text-slate-950">{address || city || '—'}</span>
+                      </div>
                     </div>
-                  </div>
-                </>
-              ) : (
-                <div className="flex items-start gap-3">
-                  <HardHat className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
-                      {lang === 'hi' ? 'खाता भूमिका' : 'Account Role'}
-                    </span>
-                    <span className="text-sm font-bold text-slate-950">
-                      {buyerUser?.role || 'Contractor'}
-                    </span>
+
+                    {isSupplier ? (
+                      <>
+                        <div className="flex items-start gap-3">
+                          <FileText className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                          <div>
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                              GSTIN
+                            </span>
+                            <span className="text-sm font-bold text-slate-950">
+                              {owner?.gstNumber || 'Not Provided'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-3">
+                          <Truck className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                          <div>
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                              {lang === 'hi' ? 'डिलीवरी दायरा' : 'Operational Delivery Radius'}
+                            </span>
+                            <span className="text-sm font-bold text-slate-950">
+                              {owner?.operationalRadiusKm || 35} km
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex items-start gap-3">
+                        <HardHat className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                        <div>
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                            {lang === 'hi' ? 'खाता भूमिका' : 'Account Role'}
+                          </span>
+                          <span className="text-sm font-bold text-slate-950">
+                            {buyerUser?.role || 'Contractor'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Quick Navigation */}
-        <div className="flex flex-wrap items-center gap-3">
-          {isSupplier ? (
-            <button
-              type="button"
-              onClick={onNavigateSupplierDesk}
-              className="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
-            >
-              <span>{lang === 'hi' ? 'सप्लायर डेस्क खोलें' : 'Go to Supplier Desk'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={onNavigateOrders}
-                className="px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
-              >
-                <span>{lang === 'hi' ? 'मेरे ऑर्डर अनुरोध देखें' : 'View My Order Requests'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onNavigateMarketplace}
-                className="px-6 py-3 border border-slate-300 hover:border-slate-900 text-slate-900 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
-              >
-                <span>{lang === 'hi' ? 'मार्केटप्लेस देखें' : 'Browse Marketplace'}</span>
-              </button>
-            </>
-          )}
-        </div>
-      </section>
+            {/* Right Column: Recent Activity + Deep Navy Highlight Card (matching template) */}
+            <div className="lg:col-span-4 space-y-5">
+              {/* Recent Orders / Requests Card */}
+              <div className="bg-white border border-slate-200 p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-xs uppercase tracking-wider text-slate-900">
+                    {isSupplier
+                      ? lang === 'hi'
+                        ? 'हाल के ग्राहक ऑर्डर'
+                        : 'Recent Incoming Orders'
+                      : lang === 'hi'
+                      ? 'हाल के ऑर्डर अनुरोध'
+                      : 'Recent Order Requests'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={isSupplier ? onNavigateSupplierDesk : onNavigateOrders}
+                    className="text-[11px] font-bold text-orange-600 hover:underline"
+                  >
+                    {lang === 'hi' ? 'सभी देखें' : 'See All'}
+                  </button>
+                </div>
+
+                {(isSupplier ? supplierStats.recentOrders : buyerOrders.slice(0, 3)).length === 0 ? (
+                  <p className="text-xs text-slate-500 py-3">
+                    {lang === 'hi' ? 'अभी कोई हालिया गतिविधि नहीं है।' : 'No recent orders yet.'}
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {(isSupplier ? supplierStats.recentOrders : buyerOrders.slice(0, 3)).map((ord) => (
+                      <div key={ord._id || ord.orderCode} className="p-2.5 bg-[#FAF9F7] border border-slate-200 text-xs">
+                        <div className="flex items-center justify-between font-bold text-slate-900">
+                          <span>{ord.orderCode}</span>
+                          <span className="text-[10px] px-2 py-0.5 bg-white border border-slate-300">
+                            {ord.status}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-600 mt-0.5 truncate">
+                          {isSupplier ? `${ord.contractorName} • ${ord.phone}` : ord.storeName}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Deep Navy Action Card (matches bottom-right dark card in template using BUILDPLUS Navy + Orange) */}
+              <div className="bg-[#163A5F] text-white p-6 space-y-4">
+                <span className="inline-block px-2.5 py-0.5 bg-orange-600 text-white text-[10px] font-bold uppercase tracking-wider">
+                  BUILDPLUS EXCHANGE
+                </span>
+                <h3 className="font-bold text-lg leading-snug">
+                  {isSupplier
+                    ? lang === 'hi'
+                      ? 'अपने दैनिक यार्ड भाव लाइव अपडेट करें'
+                      : 'Keep your daily yard rates & stock up to date'
+                    : lang === 'hi'
+                    ? 'सीधे डिपो से सर्वोत्तम निर्माण सामग्री मंगाएं'
+                    : 'Procure direct yard rates for your next site'}
+                </h3>
+                <button
+                  type="button"
+                  onClick={isSupplier ? onNavigateSupplierDesk : onNavigateMarketplace}
+                  className="px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-950 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+                >
+                  <span>
+                    {isSupplier
+                      ? lang === 'hi'
+                        ? 'सप्लायर डेस्क खोलें'
+                        : 'Open Supplier Desk'
+                      : lang === 'hi'
+                      ? 'मार्केटप्लेस देखें'
+                      : 'Browse Marketplace'}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-orange-600" />
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </main>
+      </div>
     </div>
   );
 };

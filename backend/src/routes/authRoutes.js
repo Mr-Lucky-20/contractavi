@@ -5,6 +5,8 @@ import {
   getMe,
   registerUser,
   loginUser,
+  updateSupplierProfile,
+  updateUserProfile,
   registerOwnerSchema,
   loginOwnerSchema,
 } from '../controllers/authController.js';
@@ -18,9 +20,11 @@ const router = Router();
 router.post('/register', authLimiter, validate(registerOwnerSchema), register);
 router.post('/login', authLimiter, validate(loginOwnerSchema), login);
 router.get('/me', requireAuth, getMe);
+router.put('/profile', requireAuth, updateSupplierProfile);
 
 // Buyer / Site Contractor endpoints
 router.post('/user/register', authLimiter, registerUser);
 router.post('/user/login', authLimiter, loginUser);
+router.put('/user/profile', updateUserProfile);
 
 export default router;

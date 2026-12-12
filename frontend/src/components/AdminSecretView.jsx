@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
 import {
-  ShieldAlert,
-  Lock,
+  ShieldCheck,
   CheckCircle2,
   AlertTriangle,
   Store,
   TrendingUp,
   RefreshCw,
   LogOut,
-  Building,
-  Sliders,
-  DollarSign,
   ArrowLeft,
   Key,
+  Lock,
+  Layers,
+  MapPin,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { MANDI_BENCHMARKS } from './MandiSpotGrid';
@@ -24,13 +23,10 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
   const [adminUsername, setAdminUsername] = useState('admin@buildplus.cg');
   const [errorMsg, setErrorMsg] = useState(null);
 
-  // Editable Mandi state for demo admin control
   const [benchmarks, setBenchmarks] = useState(MANDI_BENCHMARKS);
   const [editingHub, setEditingHub] = useState(null);
   const [newPrice, setNewPrice] = useState('');
   const [saveSuccess, setSaveSuccess] = useState(null);
-
-  // Local vendor status overrides (for live admin simulation)
   const [vendorStatuses, setVendorStatuses] = useState({});
 
   const handleLogin = (e) => {
@@ -62,45 +58,39 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
     setTimeout(() => setSaveSuccess(null), 3000);
   };
 
-  // 1. If not authenticated, render the Secret Login Screen
+  // 1. Secret Admin Login Screen (Clean BUILDPLUS Light Editorial Style, No Exposed Passkey)
   if (!isAdminAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 text-white">
-        <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+      <div className="min-h-screen bg-[#FAF9F7] flex flex-col items-center justify-center p-4 text-slate-900">
+        <div className="w-full max-w-md bg-white border border-slate-200 shadow-lg p-6 sm:p-8 space-y-5">
           
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold">
-                <ShieldAlert className="w-5 h-5" />
-              </div>
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-3">
+              <img src="/buildplus-logo.jpg" alt="BUILDPLUS" className="h-9 w-auto object-contain" />
               <div>
-                <h1 className="font-bold text-lg text-white">BUILDPLUS Master Admin</h1>
-                <span className="text-[11px] text-slate-400">Restricted Internal Control URL</span>
+                <h1 className="font-extrabold text-base sm:text-lg text-slate-950 tracking-tight uppercase">
+                  BUILD<span className="text-orange-600">PLUS</span> ADMIN
+                </h1>
+                <span className="text-[11px] text-slate-500 font-medium">
+                  Restricted Control Gateway
+                </span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onExitAdmin}
-              className="text-xs text-slate-400 hover:text-white"
-            >
-              Exit
-            </button>
-          </div>
-
-          <div className="p-3 bg-orange-500/10 border border-orange-500/30 rounded-xl text-xs text-orange-300">
-            <strong>Secret Access Passkey:</strong> Use <code className="bg-slate-800 px-1.5 py-0.5 rounded text-white font-mono">CG_ADMIN_2026</code> to unlock root administration privileges.
+            <div className="w-9 h-9 bg-[#FDF3EF] text-orange-600 flex items-center justify-center">
+              <Lock className="w-4 h-4" />
+            </div>
           </div>
 
           {errorMsg && (
-            <div className="p-3 bg-rose-500/20 border border-rose-500/40 rounded-xl text-rose-300 text-xs flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2 font-medium">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4 text-xs">
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">
+              <label className="block text-slate-700 font-bold mb-1">
                 Admin Email / Handle
               </label>
               <input
@@ -108,40 +98,40 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
                 required
                 value={adminUsername}
                 onChange={(e) => setAdminUsername(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-orange-500"
+                className="w-full px-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
               />
             </div>
 
             <div>
-              <label className="block text-slate-300 font-semibold mb-1">
+              <label className="block text-slate-700 font-bold mb-1">
                 Master Secret Passkey *
               </label>
               <div className="relative">
-                <Key className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Key className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
-                  placeholder="Enter secret key..."
+                  placeholder="Enter admin passkey..."
                   value={secretKey}
                   onChange={(e) => setSecretKey(e.target.value)}
-                  className="w-full pl-9 pr-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-orange-500"
+                  className="w-full pl-9 pr-3.5 py-2.5 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-xl transition-colors shadow-lg"
+              className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold uppercase tracking-wider transition-colors"
             >
-              Authenticate Root Session
+              Sign In to Admin Console
             </button>
           </form>
 
-          <div className="pt-2 text-center">
+          <div className="pt-2 border-t border-slate-100 text-center">
             <button
               type="button"
               onClick={onExitAdmin}
-              className="text-xs text-slate-400 hover:text-white inline-flex items-center gap-1"
+              className="text-xs text-slate-600 hover:text-slate-950 font-semibold inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Return to Public Marketplace</span>
@@ -153,28 +143,26 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
     );
   }
 
-  // 2. Authenticated Admin Dashboard
+  // 2. Authenticated Admin Dashboard (Clean BUILDPLUS Light SaaS Style)
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#FAF9F7] text-slate-900 flex flex-col">
       
       {/* Admin Top Header */}
-      <header className="bg-slate-900 border-b border-slate-800 py-3.5 px-4 sm:px-6 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <header className="bg-white border-b border-slate-200 py-3.5 px-4 sm:px-6 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-orange-500 text-slate-950 flex items-center justify-center font-black text-sm">
-              BP
-            </div>
+            <img src="/buildplus-logo.jpg" alt="BUILDPLUS" className="h-8 w-auto object-contain" />
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-bold text-white text-sm sm:text-base">
-                  BUILDPLUS <span className="text-orange-400">Root Admin Console</span>
+                <h1 className="font-extrabold text-slate-950 text-sm sm:text-base uppercase tracking-tight">
+                  BUILD<span className="text-orange-600">PLUS</span> Admin Console
                 </h1>
-                <span className="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 text-[10px] font-mono font-bold">
-                  SUPERUSER
+                <span className="px-2 py-0.5 bg-[#FDF3EF] border border-orange-200 text-orange-700 text-[10px] font-bold uppercase">
+                  ROOT
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400">
-                Logged in as {admin?.username} • Secret Gateway
+              <span className="text-[11px] text-slate-500">
+                Signed in as {admin?.username}
               </span>
             </div>
           </div>
@@ -183,14 +171,14 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
             <button
               type="button"
               onClick={onExitAdmin}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition-colors"
+              className="px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 transition-colors"
             >
-              View Public Site
+              Public Site
             </button>
             <button
               type="button"
               onClick={logoutAdmin}
-              className="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -203,67 +191,85 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 w-full">
         
         {saveSuccess && (
-          <div className="p-3 bg-emerald-500/20 border border-emerald-500/40 rounded-xl text-emerald-300 text-xs flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
             <span>{saveSuccess}</span>
           </div>
         )}
 
-        {/* Overview Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Registered Depots</span>
-            <div className="text-2xl font-black text-white">{vendors.length}</div>
-            <span className="text-[10px] text-emerald-400">100% active in DB</span>
+        {/* Overview KPI Stats */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 sm:p-5 bg-white border border-slate-200 flex items-start justify-between">
+            <div>
+              <span className="text-xs text-slate-500 font-medium">Registered Depots</span>
+              <div className="text-2xl font-extrabold text-slate-950 mt-1">{vendors.length}</div>
+              <span className="text-[11px] text-emerald-700 font-semibold mt-1 block">Active in Atlas DB</span>
+            </div>
+            <div className="w-9 h-9 bg-[#FDF3EF] text-orange-600 flex items-center justify-center">
+              <Store className="w-4 h-4" />
+            </div>
           </div>
 
-          <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Industrial Corridors</span>
-            <div className="text-2xl font-black text-white">5 Hubs</div>
-            <span className="text-[10px] text-slate-400">Bhilai, Raipur, BSP, Korba, Raigarh</span>
+          <div className="p-4 sm:p-5 bg-white border border-slate-200 flex items-start justify-between">
+            <div>
+              <span className="text-xs text-slate-500 font-medium">Industrial Hubs</span>
+              <div className="text-2xl font-extrabold text-slate-950 mt-1">5 Hubs</div>
+              <span className="text-[11px] text-slate-500 mt-1 block">Bhilai, Raipur, BSP, Korba, RGH</span>
+            </div>
+            <div className="w-9 h-9 bg-slate-100 text-slate-700 flex items-center justify-center">
+              <MapPin className="w-4 h-4" />
+            </div>
           </div>
 
-          <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Spot Commodities</span>
-            <div className="text-2xl font-black text-orange-400">5 Classes</div>
-            <span className="text-[10px] text-slate-400">Steel, Cement, Sand, Aggregate, Bricks</span>
+          <div className="p-4 sm:p-5 bg-white border border-slate-200 flex items-start justify-between">
+            <div>
+              <span className="text-xs text-slate-500 font-medium">Commodities</span>
+              <div className="text-2xl font-extrabold text-orange-600 mt-1">5 Classes</div>
+              <span className="text-[11px] text-slate-500 mt-1 block">Steel, Cement, Sand, Gitti, Bricks</span>
+            </div>
+            <div className="w-9 h-9 bg-[#FDF3EF] text-orange-600 flex items-center justify-center">
+              <Layers className="w-4 h-4" />
+            </div>
           </div>
 
-          <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Weighbridge API</span>
-            <div className="text-2xl font-black text-emerald-400">ONLINE</div>
-            <span className="text-[10px] text-emerald-400">Zero latency</span>
+          <div className="p-4 sm:p-5 bg-[#163A5F] text-white flex items-start justify-between">
+            <div>
+              <span className="text-xs text-slate-300 font-medium">System Health</span>
+              <div className="text-2xl font-extrabold text-white mt-1">ONLINE</div>
+              <span className="text-[11px] text-emerald-300 font-semibold mt-1 block">API & DB Connected</span>
+            </div>
+            <div className="w-9 h-9 bg-white/10 text-orange-400 flex items-center justify-center">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
           </div>
         </div>
 
         {/* 1. Mandi Spot Rate Master Editor */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-bold text-base text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-orange-400" />
-                <span>Chhattisgarh Mandi Benchmark Master Controller</span>
-              </h2>
-              <p className="text-xs text-slate-400">
-                Override published benchmark spot rates displayed across public user banners
-              </p>
-            </div>
+        <div className="bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div className="border-b border-slate-100 pb-3">
+            <h2 className="font-bold text-base text-slate-950 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-orange-600" />
+              <span>Chhattisgarh Mandi Benchmark Controller</span>
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Review and adjust regional benchmark spot prices
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {benchmarks.map((item) => (
               <div
                 key={item.category}
-                className="p-3 bg-slate-800/80 border border-slate-700/80 rounded-xl space-y-2 text-xs"
+                className="p-3.5 bg-[#FAF9F7] border border-slate-200 space-y-2 text-xs"
               >
-                <div className="flex items-center justify-between font-semibold text-slate-300">
+                <div className="flex items-center justify-between font-bold text-slate-800">
                   <span>{item.category}</span>
-                  <span className="text-[10px] text-slate-400">{item.hub.split(' ')[0]}</span>
+                  <span className="text-[10px] text-slate-500 font-medium">{item.hub.split(' ')[0]}</span>
                 </div>
 
-                <div className="text-lg font-bold text-white">
+                <div className="text-lg font-extrabold text-slate-950">
                   {item.price}
-                  <span className="text-[11px] text-slate-400 ml-1 font-normal">/ {item.unit}</span>
+                  <span className="text-[11px] text-slate-500 ml-1 font-normal">/ {item.unit}</span>
                 </div>
 
                 {editingHub === item.category ? (
@@ -273,12 +279,12 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
                       placeholder="e.g. ₹53,000"
                       value={newPrice}
                       onChange={(e) => setNewPrice(e.target.value)}
-                      className="w-full px-2 py-1 bg-slate-900 border border-slate-600 rounded text-xs text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-orange-600"
                     />
                     <button
                       type="button"
                       onClick={() => handleUpdatePrice(item.category)}
-                      className="px-2 py-1 bg-orange-600 rounded text-white text-[10px] font-bold"
+                      className="px-2.5 py-1.5 bg-orange-600 text-white text-[10px] font-bold uppercase"
                     >
                       Save
                     </button>
@@ -290,9 +296,9 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
                       setEditingHub(item.category);
                       setNewPrice(item.price);
                     }}
-                    className="w-full py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 text-[10px] font-semibold"
+                    className="w-full py-1.5 bg-white border border-slate-300 hover:border-slate-900 text-slate-800 text-[11px] font-bold transition-colors"
                   >
-                    Edit Benchmark
+                    Edit Rate
                   </button>
                 )}
               </div>
@@ -301,40 +307,40 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
         </div>
 
         {/* 2. Registered Depot Manager & Verification Overrides */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h2 className="font-bold text-base text-white flex items-center gap-2">
-                <Store className="w-4 h-4 text-orange-400" />
-                <span>Depot Registry & Verification Authority</span>
+              <h2 className="font-bold text-base text-slate-950 flex items-center gap-2">
+                <Store className="w-4 h-4 text-orange-600" />
+                <span>Depot Registry & Verification</span>
               </h2>
-              <p className="text-xs text-slate-400">
-                Authorize, verify, or revoke supplier credentials across Chhattisgarh
+              <p className="text-xs text-slate-500 mt-0.5">
+                Verify or suspend supplier depots across Chhattisgarh
               </p>
             </div>
             <button
               type="button"
               onClick={onRefreshVendors}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 inline-flex items-center gap-1.5"
+              className="self-start sm:self-center px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 inline-flex items-center gap-1.5"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh Yards</span>
             </button>
           </div>
 
-          <div className="border border-slate-800 rounded-xl overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-800/80 border-b border-slate-800 text-[11px] font-semibold text-slate-400">
+          <div className="border border-slate-200 overflow-x-auto">
+            <table className="w-full text-left text-xs min-w-[680px]">
+              <thead className="bg-[#FAF9F7] border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
                 <tr>
                   <th className="py-2.5 px-3">Yard Depot Name</th>
-                  <th className="py-2.5 px-3">City & Address</th>
-                  <th className="py-2.5 px-3">Manager Contact</th>
+                  <th className="py-2.5 px-3">City & Pincode</th>
+                  <th className="py-2.5 px-3">Owner & Contact</th>
                   <th className="py-2.5 px-3">GSTIN</th>
                   <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3 text-right">Admin Action</th>
+                  <th className="py-2.5 px-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-slate-100">
                 {vendors.map((vendor) => {
                   const isVerified =
                     vendorStatuses[vendor._id] !== undefined
@@ -342,27 +348,27 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
                       : true;
 
                   return (
-                    <tr key={vendor._id} className="hover:bg-slate-800/50">
-                      <td className="py-3 px-3 font-semibold text-white">
+                    <tr key={vendor._id} className="hover:bg-slate-50/80">
+                      <td className="py-3 px-3 font-bold text-slate-950">
                         {vendor.storeName}
                       </td>
-                      <td className="py-3 px-3 text-slate-300">
+                      <td className="py-3 px-3 text-slate-700">
                         {vendor.city} ({vendor.pincode})
                       </td>
-                      <td className="py-3 px-3 text-slate-300">
+                      <td className="py-3 px-3 text-slate-700">
                         {vendor.contactPerson} • {vendor.contact}
                       </td>
-                      <td className="py-3 px-3 text-slate-400 font-mono text-[11px]">
+                      <td className="py-3 px-3 text-slate-500 font-mono text-[11px]">
                         {vendor.gstNumber || 'N/A'}
                       </td>
                       <td className="py-3 px-3">
                         {isVerified ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
                             <CheckCircle2 className="w-3 h-3" />
                             <span>VERIFIED</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold">
                             <AlertTriangle className="w-3 h-3" />
                             <span>SUSPENDED</span>
                           </span>
@@ -372,13 +378,13 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
                         <button
                           type="button"
                           onClick={() => toggleVendorVerification(vendor._id)}
-                          className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                          className={`px-3 py-1.5 text-xs font-bold border transition-colors ${
                             isVerified
-                              ? 'bg-rose-600/20 hover:bg-rose-600/30 text-rose-300'
-                              : 'bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300'
+                              ? 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700'
+                              : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-700'
                           }`}
                         >
-                          {isVerified ? 'Suspend Yard' : 'Verify Yard'}
+                          {isVerified ? 'Suspend' : 'Verify'}
                         </button>
                       </td>
                     </tr>

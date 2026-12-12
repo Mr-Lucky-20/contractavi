@@ -55,7 +55,7 @@ const ownerSchema = new mongoose.Schema(
       type: Number,
       default: 35,
       min: 1,
-      max: 200,
+      max: 500,
     },
     rating: {
       type: Number,

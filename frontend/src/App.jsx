@@ -139,6 +139,32 @@ export function AppContent() {
     );
   }
 
+  // Standalone Profile Page (separate from main site header/footer)
+  if (activeView === 'profile') {
+    return (
+      <ProfileView
+        onNavigateOrders={() => setActiveView('orders')}
+        onNavigateSupplierDesk={() => setActiveView('portal')}
+        onNavigateMarketplace={() => setActiveView('marketplace')}
+        onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
+        onOpenSupplierLogin={() => setIsSupplierAuthModalOpen(true)}
+        onLogoutDone={() => setActiveView('landing')}
+      />
+    );
+  }
+
+  // Standalone Supplier Portal Page (opened on Supplier Login, separate from main site)
+  if (activeView === 'portal' && isSupplierAuthenticated) {
+    return (
+      <SupplierDeskView
+        onOpenAuthModal={() => setIsSupplierAuthModalOpen(true)}
+        onSwitchToMarketplace={() => setActiveView('marketplace')}
+        onOpenProfile={() => setActiveView('profile')}
+        onLogoutDone={() => setActiveView('landing')}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col w-full max-w-full overflow-x-hidden font-body antialiased">
       
@@ -253,16 +279,6 @@ export function AppContent() {
             <span>{t('footer.cities')}</span>
             <span>•</span>
             <span>{t('footer.standards')}</span>
-            <span>•</span>
-            {/* Secret URL trigger link */}
-            <a
-              href="#admin-secret-access"
-              onClick={() => setActiveView('admin')}
-              className="text-slate-400 hover:text-slate-600 underline font-mono text-[11px]"
-              title="Secret Admin Access Gateway"
-            >
-              Admin Gateway
-            </a>
           </div>
         </div>
       </footer>

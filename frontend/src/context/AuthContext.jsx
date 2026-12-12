@@ -194,6 +194,49 @@ export const AuthProvider = ({ children }) => {
     setBuyerUser(null);
   };
 
+  const updateSupplierProfile = async (profileData) => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const res = await api.put('/auth/profile', profileData);
+      if (res.data?.success && res.data?.owner) {
+        localStorage.setItem('struct_auth_owner', JSON.stringify(res.data.owner));
+        setOwner(res.data.owner);
+        return { success: true, owner: res.data.owner };
+      }
+      return { success: false, message: 'Failed to update profile.' };
+    } catch (err) {
+      const message = err.response?.data?.message || 'Failed to update supplier profile.';
+      setAuthError(message);
+      return { success: false, message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateUserProfile = async (profileData) => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const activeUserToken = userToken || localStorage.getItem('buildplus_user_token');
+      const res = await api.put('/auth/user/profile', profileData, {
+        headers: activeUserToken ? { Authorization: `Bearer ${activeUserToken}` } : {},
+      });
+      if (res.data?.success && res.data?.user) {
+        localStorage.setItem('buildplus_buyer_user', JSON.stringify(res.data.user));
+        setBuyerUser(res.data.user);
+        return { success: true, user: res.data.user };
+      }
+      return { success: false, message: 'Failed to update profile.' };
+    } catch (err) {
+      const message = err.response?.data?.message || 'Failed to update user profile.';
+      setAuthError(message);
+      return { success: false, message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // --- Admin Secret Login Methods ---
   const loginAdmin = (secretKey, username = 'admin@buildplus.cg') => {
     // Secret admin key
@@ -229,6 +272,7 @@ export const AuthProvider = ({ children }) => {
         loginSupplier,
         registerSupplier,
         logoutSupplier,
+        updateSupplierProfile,
 
         // User / Buyer
         userToken,
@@ -237,6 +281,7 @@ export const AuthProvider = ({ children }) => {
         loginUser,
         registerUser,
         logoutUser,
+        updateUserProfile,
 
         // Admin
         admin,

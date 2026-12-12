@@ -12,6 +12,9 @@ import {
   Clock,
   ArrowRight,
   Zap,
+  User,
+  Store,
+  LogOut,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
@@ -25,8 +28,8 @@ const STANDARD_CATEGORIES = [
   { id: 'Aggregate', label: 'Aggregate (Gitti)', defaultUnit: 'Cubic Foot (cu.ft)', defaultMin: 200 },
 ];
 
-export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => {
-  const { owner, isAuthenticated } = useAuth();
+export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace, onOpenProfile, onLogoutDone }) => {
+  const { owner, isAuthenticated, logoutSupplier } = useAuth();
   const { t, lang } = useLang();
 
   const [inventory, setInventory] = useState([]);
@@ -256,9 +259,59 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
     );
   }
 
-  // If logged in:
+  // If logged in: Standalone Supplier Portal Page
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <div className="min-h-screen bg-[#FAF9F7] text-slate-900">
+      {/* Standalone Supplier Header */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <img src="/buildplus-logo.jpg" alt="BUILDPLUS" className="h-8 w-auto object-contain" />
+            <div>
+              <span className="text-base sm:text-lg font-extrabold tracking-tight text-slate-950 uppercase">
+                BUILD<span className="text-orange-600">PLUS</span>
+              </span>
+              <span className="hidden sm:inline-block ml-2 px-2 py-0.5 bg-[#FDF3EF] border border-orange-200 text-orange-700 text-[10px] font-bold uppercase tracking-wider">
+                {lang === 'hi' ? 'सप्लायर पोर्टल' : 'Supplier Portal'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {onOpenProfile && (
+              <button
+                type="button"
+                onClick={onOpenProfile}
+                className="px-3 py-2 border border-slate-300 hover:border-orange-600 bg-white text-slate-900 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <User className="w-3.5 h-3.5 text-orange-600" />
+                <span>{lang === 'hi' ? 'प्रोफाइल' : 'Profile'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onSwitchToMarketplace}
+              className="px-3 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Store className="w-3.5 h-3.5" />
+              <span>{lang === 'hi' ? 'मार्केटप्लेस' : 'Marketplace'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                logoutSupplier();
+                if (onLogoutDone) onLogoutDone();
+              }}
+              className="p-2 border border-slate-300 text-slate-600 hover:text-rose-600 hover:border-rose-300 transition-colors bg-white"
+              title="Logout"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
       
       {/* Supplier Profile Banner: Industrial Yard Manager Banner with Background Image */}
       <div className="relative rounded-2xl overflow-hidden p-6 sm:p-7 border border-slate-300 shadow-sm bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -672,7 +725,7 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace }) => 
           </div>
         )}
       </div>
-
+      </div>
     </div>
   );
 };

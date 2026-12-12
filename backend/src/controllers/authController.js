@@ -15,7 +15,7 @@ export const registerOwnerSchema = z.object({
   city: z.string().min(2),
   pincode: z.string().min(4).max(10),
   gstNumber: z.string().optional().default(''),
-  operationalRadiusKm: z.number().min(1).max(200).optional().default(35),
+  operationalRadiusKm: z.number().min(1).max(500).optional().default(35),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
 });
@@ -152,8 +152,10 @@ export const register = async (req, res) => {
         contactPerson: owner.contactPerson,
         contact: owner.contact,
         email: owner.email,
+        physicalAddress: owner.physicalAddress,
         city: owner.city,
         pincode: owner.pincode,
+        gstNumber: owner.gstNumber || '',
         rating: 0,
         reviewCount: 0,
         operationalRadiusKm: owner.operationalRadiusKm,
@@ -203,6 +205,7 @@ export const login = async (req, res) => {
         physicalAddress: owner.physicalAddress,
         city: owner.city,
         pincode: owner.pincode,
+        gstNumber: owner.gstNumber || '',
         rating: owner.rating || 0,
         reviewCount: owner.reviewCount || 0,
         operationalRadiusKm: owner.operationalRadiusKm,
@@ -262,6 +265,7 @@ export const registerUser = async (req, res) => {
       user: {
         id: user._id,
         fullName: user.fullName,
+        name: user.fullName,
         email: user.email,
         phone: user.phone,
         role: user.role,
@@ -295,6 +299,7 @@ export const loginUser = async (req, res) => {
       user: {
         id: user._id,
         fullName: user.fullName,
+        name: user.fullName,
         email: user.email,
         phone: user.phone,
         role: user.role,
@@ -303,5 +308,109 @@ export const loginUser = async (req, res) => {
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Login failed', error: err.message });
+  }
+};
+
+export const updateSupplierProfile = async (req, res) => {
+  try {
+    const owner = await Owner.findById(req.owner._id);
+    if (!owner) {
+      return res.status(404).json({ success: false, message: 'Supplier account not found.' });
+    }
+
+    const {
+      storeName,
+      contactPerson,
+      contact,
+      physicalAddress,
+      city,
+      pincode,
+      gstNumber,
+      operationalRadiusKm,
+    } = req.body;
+
+    if (contact) {
+      const phoneCheck = validatePhoneNumber(contact);
+      if (!phoneCheck.isValid) {
+        return res.status(400).json({ success: false, message: phoneCheck.error });
+      }
+      owner.contact = phoneCheck.formatted;
+    }
+
+    if (storeName && storeName.trim()) owner.storeName = storeName.trim();
+    if (contactPerson && contactPerson.trim()) owner.contactPerson = contactPerson.trim();
+    if (physicalAddress && physicalAddress.trim()) owner.physicalAddress = physicalAddress.trim();
+    if (city && city.trim()) owner.city = city.trim();
+    if (pincode && pincode.trim()) owner.pincode = pincode.trim();
+    if (gstNumber !== undefined) owner.gstNumber = String(gstNumber).trim();
+    if (operationalRadiusKm !== undefined) {
+      owner.operationalRadiusKm = Math.min(500, Math.max(1, Number(operationalRadiusKm) || 35));
+    }
+
+    await owner.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Supplier profile updated successfully.',
+      owner: {
+        id: owner._id,
+        storeName: owner.storeName,
+        contactPerson: owner.contactPerson,
+        contact: owner.contact,
+        email: owner.email,
+        physicalAddress: owner.physicalAddress,
+        city: owner.city,
+        pincode: owner.pincode,
+        gstNumber: owner.gstNumber || '',
+        rating: owner.rating || 0,
+        reviewCount: owner.reviewCount || 0,
+        operationalRadiusKm: owner.operationalRadiusKm,
+        location: owner.location,
+      },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to update profile.', error: err.message });
+  }
+};
+
+export const updateUserProfile = async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader?.startsWith('Bearer ')) {
+      return res.status(401).json({ success: false, message: 'Authentication required.' });
+    }
+    const token = authHeader.split(' ')[1];
+    const secret = process.env.JWT_SECRET || 'super_secret_jwt_key_cg_2026';
+    const decoded = jwt.verify(token, secret);
+
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User account not found.' });
+    }
+
+    const { fullName, phone, role, preferredCity } = req.body;
+    if (fullName && fullName.trim()) user.fullName = fullName.trim();
+    if (phone !== undefined) user.phone = String(phone).trim();
+    if (role && role.trim()) user.role = role.trim();
+    if (preferredCity && preferredCity.trim()) user.preferredCity = preferredCity.trim();
+
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully.',
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        name: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        preferredCity: user.preferredCity,
+      },
+    });
+  } catch (err) {
+    const status = err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError' ? 401 : 500;
+    return res.status(status).json({ success: false, message: 'Failed to update user profile.', error: err.message });
   }
 };

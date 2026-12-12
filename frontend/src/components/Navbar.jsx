@@ -174,7 +174,7 @@ export default function Navbar({
                 >
                   <div>
                     <div className="text-xs font-bold text-slate-900 leading-tight max-w-[120px] truncate">
-                      {buyerUser?.name}
+                      {buyerUser?.fullName || buyerUser?.name}
                     </div>
                     <div className="text-[10px] text-slate-500 font-semibold uppercase">
                       {buyerUser?.role || t('nav.contractor')}

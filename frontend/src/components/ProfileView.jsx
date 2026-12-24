@@ -19,19 +19,29 @@ import {
   CheckCircle2,
   AlertCircle,
   Package,
+  Gift,
+  Copy,
+  Check,
+  QrCode,
+  MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import { useGeo } from '../context/GeoContext';
 import { useCart } from '../context/CartContext';
 import api from '../services/api';
+import SupplierDeskView from './SupplierDeskView';
+import MarketplaceView from './MarketplaceView';
 
 export const ProfileView = ({
   onNavigateOrders,
   onNavigateSupplierDesk,
   onNavigateMarketplace,
+  marketplaceProps,
   onOpenUserLogin,
   onOpenSupplierLogin,
+  onOpenShopQr,
+  onOpenWebsiteQr,
   onLogoutDone,
 }) => {
   const {
@@ -49,11 +59,13 @@ export const ProfileView = ({
   const { locationName } = useGeo();
   const { getLocalOrdersCache } = useCart();
 
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'edit'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'edit' | 'referral' | 'supplier_desk' | 'marketplace' | 'orders'
   const [saveMessage, setSaveMessage] = useState(null);
   const [saveError, setSaveError] = useState(null);
+  const [refCopied, setRefCopied] = useState(false);
 
   // Live stats for Supplier / Buyer
+  const [supplierOrders, setSupplierOrders] = useState([]);
   const [supplierStats, setSupplierStats] = useState({ itemsCount: 0, ordersCount: 0, recentOrders: [] });
   const [buyerOrders, setBuyerOrders] = useState([]);
 
@@ -110,6 +122,7 @@ export const ProfileView = ({
       ]).then(([invRes, ordRes]) => {
         const itemsCount = invRes?.data?.items?.length || 0;
         const orders = ordRes?.data?.orders || [];
+        setSupplierOrders(orders);
         setSupplierStats({
           itemsCount,
           ordersCount: orders.length,
@@ -181,6 +194,25 @@ export const ProfileView = ({
   const address = isSupplier
     ? [owner?.physicalAddress, owner?.city, owner?.pincode ? `(${owner.pincode})` : ''].filter(Boolean).join(', ')
     : buyerUser?.preferredCity || locationName || 'Chhattisgarh';
+
+  const handleSupplierOrderStatusChange = async (orderId, newStatus) => {
+    try {
+      const res = await api.patch(`/orders/${orderId}/status`, { status: newStatus });
+      if (res.data?.success) {
+        setSupplierOrders((prev) =>
+          prev.map((o) => (o._id === orderId ? { ...o, status: newStatus } : o))
+        );
+        setSupplierStats((prev) => ({
+          ...prev,
+          recentOrders: prev.recentOrders.map((o) =>
+            o._id === orderId ? { ...o, status: newStatus } : o
+          ),
+        }));
+      }
+    } catch (err) {
+      console.error('Failed to update order status:', err);
+    }
+  };
 
   const handleLogout = () => {
     if (isSupplier) logoutSupplier();
@@ -268,14 +300,48 @@ export const ProfileView = ({
               </button>
 
               {isSupplier ? (
-                <button
-                  type="button"
-                  onClick={onNavigateSupplierDesk}
-                  className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors whitespace-nowrap"
-                >
-                  <Building2 className="w-4 h-4 shrink-0" />
-                  <span>{lang === 'hi' ? 'सप्लायर डेस्क' : 'Supplier Desk'}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('orders');
+                      setSaveMessage(null);
+                      setSaveError(null);
+                    }}
+                    className={`flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                      activeTab === 'orders'
+                        ? 'bg-[#FDF3EF] text-orange-700 border-l-2 border-orange-600'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <ClipboardList className="w-4 h-4 shrink-0" />
+                      <span>{lang === 'hi' ? 'ऑर्डर अनुरोध' : 'Order Requests'}</span>
+                    </span>
+                    {supplierStats.ordersCount > 0 && (
+                      <span className="px-1.5 py-0.5 bg-orange-600 text-white text-[10px] font-extrabold rounded">
+                        {supplierStats.ordersCount}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('supplier_desk');
+                      setSaveMessage(null);
+                      setSaveError(null);
+                    }}
+                    className={`flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                      activeTab === 'supplier_desk'
+                        ? 'bg-[#FDF3EF] text-orange-700 border-l-2 border-orange-600'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                    }`}
+                  >
+                    <Building2 className="w-4 h-4 shrink-0" />
+                    <span>{lang === 'hi' ? 'सप्लायर डेस्क' : 'Supplier Desk'}</span>
+                  </button>
+                </>
               ) : (
                 <button
                   type="button"
@@ -289,8 +355,48 @@ export const ProfileView = ({
 
               <button
                 type="button"
-                onClick={onNavigateMarketplace}
-                className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors whitespace-nowrap"
+                onClick={() => {
+                  setActiveTab('referral');
+                  setSaveMessage(null);
+                  setSaveError(null);
+                }}
+                className={`flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                  activeTab === 'referral'
+                    ? 'bg-[#FDF3EF] text-orange-700 border-l-2 border-orange-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                }`}
+              >
+                <Gift className="w-4 h-4 shrink-0 text-orange-600" />
+                <span>{lang === 'hi' ? 'रेफर और कमाएं' : 'Refer & Earn'}</span>
+              </button>
+
+              {isSupplier && onOpenShopQr && (
+                <button
+                  type="button"
+                  onClick={onOpenShopQr}
+                  className="flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-950 transition-colors whitespace-nowrap"
+                >
+                  <QrCode className="w-4 h-4 shrink-0 text-orange-600" />
+                  <span>{lang === 'hi' ? 'मेरी शॉप QR' : 'My Shop QR'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (marketplaceProps) {
+                    setActiveTab('marketplace');
+                    setSaveMessage(null);
+                    setSaveError(null);
+                  } else if (onNavigateMarketplace) {
+                    onNavigateMarketplace();
+                  }
+                }}
+                className={`flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold transition-colors whitespace-nowrap ${
+                  activeTab === 'marketplace'
+                    ? 'bg-[#FDF3EF] text-orange-700 border-l-2 border-orange-600'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
+                }`}
               >
                 <Store className="w-4 h-4 shrink-0" />
                 <span>{lang === 'hi' ? 'मार्केटप्लेस' : 'Marketplace'}</span>
@@ -312,8 +418,109 @@ export const ProfileView = ({
         </aside>
 
         {/* MAIN DASHBOARD PANEL */}
-        <main className="flex-1 bg-[#FAF9F7]/60 p-4 sm:p-7 space-y-6">
-          
+        <main className="flex-1 bg-[#FAF9F7]/60 p-4 sm:p-7 space-y-6 min-w-0">
+          {activeTab === 'supplier_desk' && isSupplier ? (
+            <SupplierDeskView
+              embedded
+              onOpenAuthModal={onOpenSupplierLogin}
+              onSwitchToMarketplace={() => setActiveTab('marketplace')}
+              onOpenProfile={() => setActiveTab('overview')}
+              onOpenShopQr={onOpenShopQr}
+              onLogoutDone={onLogoutDone}
+            />
+          ) : activeTab === 'marketplace' && marketplaceProps ? (
+            <MarketplaceView {...marketplaceProps} />
+          ) : activeTab === 'orders' && isSupplier ? (
+            <div className="bg-white border border-slate-200 overflow-hidden">
+              <div className="p-4 sm:p-5 border-b border-slate-200 bg-[#FAF9F7] flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-950">
+                    {lang === 'hi' ? 'ग्राहक ऑर्डर और कोटेशन अनुरोध' : 'Incoming Buyer Order Requests'}
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {lang === 'hi'
+                      ? 'अपने डिपो के सभी ऑर्डर देखें और स्टेटस अपडेट करें।'
+                      : 'Manage incoming contractor enquiries and update live order status.'}
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 bg-[#FDF3EF] border border-orange-200 text-orange-700 text-xs font-bold">
+                  {supplierOrders.length} {lang === 'hi' ? 'कुल ऑर्डर' : 'Total Orders'}
+                </span>
+              </div>
+
+              {supplierOrders.length === 0 ? (
+                <div className="p-10 text-center text-xs text-slate-500 space-y-2">
+                  <ClipboardList className="w-8 h-8 text-slate-300 mx-auto" />
+                  <p>{lang === 'hi' ? 'अभी तक कोई ऑर्डर अनुरोध प्राप्त नहीं हुआ है।' : 'No incoming order requests yet.'}</p>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-200">
+                  {supplierOrders.map((ord) => (
+                    <div key={ord._id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAF9F7]">
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 bg-slate-900 text-white font-mono text-[11px] font-bold">
+                            {ord.orderCode}
+                          </span>
+                          <span className="px-2 py-0.5 bg-[#FDF3EF] border border-orange-200 text-orange-700 text-[10px] font-bold uppercase">
+                            {ord.status}
+                          </span>
+                          {ord.paymentMethod && (
+                            <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-semibold">
+                              {ord.paymentMethod}
+                            </span>
+                          )}
+                          <span className="text-[11px] text-slate-400">
+                            {new Date(ord.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="text-sm font-bold text-slate-950">
+                          {ord.contractorName} • <span className="text-orange-600">{ord.phone}</span>
+                        </div>
+                        <div className="text-xs text-slate-600">{ord.siteAddress}</div>
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {(ord.items || []).map((it, idx) => (
+                            <span key={idx} className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-800">
+                              {it.brand || it.materialType}: {it.quantity} {it.unit}
+                            </span>
+                          ))}
+                        </div>
+                        {ord.totalEstimatedAmount > 0 && (
+                          <div className="text-xs font-extrabold text-slate-900 pt-0.5">
+                            Est. Total: ₹{Number(ord.totalEstimatedAmount).toLocaleString('en-IN')}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                        <a
+                          href={`https://wa.me/91${String(ord.phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${ord.contractorName}, regarding your order ${ord.orderCode} at ${owner?.storeName}: `)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap"
+                        >
+                          WhatsApp
+                        </a>
+                        <select
+                          value={ord.status}
+                          onChange={(e) => handleSupplierOrderStatusChange(ord._id, e.target.value)}
+                          className="px-3 py-2 bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:border-orange-600"
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="Quoted">Quoted</option>
+                          <option value="Confirmed">Confirmed</option>
+                          <option value="Dispatched">Dispatched</option>
+                          <option value="Delivered">Delivered</option>
+                          <option value="Cancelled">Cancelled</option>
+                        </select>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
           {/* Top Greeting + Action Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -471,6 +678,10 @@ export const ProfileView = ({
                     ? lang === 'hi'
                       ? 'प्रोफाइल विवरण अपडेट करें'
                       : 'Edit Profile Information'
+                    : activeTab === 'referral'
+                    ? lang === 'hi'
+                      ? 'रेफर करें और इनाम कमाएं'
+                      : 'Refer & Earn Rewards'
                     : lang === 'hi'
                     ? 'व्यक्तिगत एवं खाता विवरण'
                     : 'Personal & Account Details'}
@@ -481,7 +692,115 @@ export const ProfileView = ({
                 </span>
               </div>
 
-              {activeTab === 'edit' ? (
+              {activeTab === 'referral' ? (
+                (() => {
+                  const rawPrefix = (personalName || 'USER').replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'USER';
+                  const rawId = String((isSupplier ? owner?.id || owner?._id : buyerUser?.id || buyerUser?._id) || '2026').slice(-4).toUpperCase();
+                  const referralCode = `BP-${rawPrefix}${rawId}`;
+                  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://buildplus.onrender.com';
+                  const referralLink = `${origin}/?ref=${referralCode}`;
+
+                  return (
+                    <div className="p-5 sm:p-6 space-y-5 text-xs">
+                      <div className="p-4 bg-[#FDF3EF] border border-orange-200 space-y-2">
+                        <div className="flex items-center gap-2 font-extrabold text-sm text-slate-950">
+                          <Gift className="w-5 h-5 text-orange-600" />
+                          <span>
+                            {lang === 'hi'
+                              ? 'हर सफल रेफरल पर ₹250 से ₹500 तक कमाएं!'
+                              : 'Earn ₹250 – ₹500 Reward Credits on Every Referral!'}
+                          </span>
+                        </div>
+                        <p className="text-slate-700 leading-relaxed">
+                          {lang === 'hi'
+                            ? 'अपने ठेकेदार दोस्तों या शॉपकीपर को BUILDPLUS पर आमंत्रित करें। पहले ऑर्डर या शॉप लाइव होने पर इनाम सीधे आपके खाते में जुड़ता है।'
+                            : 'Share your unique referral link or QR code with fellow contractors and shopkeepers. Earn ₹250 when a buyer places their first order, and ₹500 when a shopkeeper registers their depot.'}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="p-4 bg-[#FAF9F7] border border-slate-200 space-y-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                            {lang === 'hi' ? 'आपका रेफरल कोड' : 'Your Referral Code'}
+                          </span>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-extrabold text-lg text-slate-950 tracking-wider">
+                              {referralCode}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(referralCode);
+                                setRefCopied(true);
+                                setTimeout(() => setRefCopied(false), 2000);
+                              }}
+                              className="px-3 py-1.5 bg-slate-900 text-white font-bold inline-flex items-center gap-1"
+                            >
+                              {refCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                              <span>{refCopied ? 'Copied' : 'Copy'}</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="p-4 bg-[#FAF9F7] border border-slate-200 space-y-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                            {lang === 'hi' ? 'रेफरल वॉलेट बैलेंस' : 'Referral Rewards Earned'}
+                          </span>
+                          <div className="font-extrabold text-2xl text-emerald-700">₹0</div>
+                          <span className="text-[11px] text-slate-500 block">
+                            {lang === 'hi' ? 'शेयर करके कमाना शुरू करें' : 'Share your link below to start earning'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="block font-bold text-slate-700">
+                          {lang === 'hi' ? 'आपका रेफरल लिंक' : 'Shareable Referral Link'}
+                        </label>
+                        <div className="flex items-center gap-2 p-2.5 bg-[#FAF9F7] border border-slate-300">
+                          <span className="flex-1 font-mono text-slate-800 truncate select-all">
+                            {referralLink}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(referralLink);
+                              setRefCopied(true);
+                              setTimeout(() => setRefCopied(false), 2000);
+                            }}
+                            className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white font-bold shrink-0"
+                          >
+                            {lang === 'hi' ? 'लिंक कॉपी' : 'Copy Link'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(`Join BUILDPLUS for direct yard rates on Steel, Cement, Sand & Bricks! Use my referral code ${referralCode}: ${referralLink}`)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          <span>{lang === 'hi' ? 'WhatsApp पर रेफर करें' : 'Share on WhatsApp'}</span>
+                        </a>
+
+                        {onOpenWebsiteQr && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenWebsiteQr(referralLink, `Invite via ${referralCode}`)}
+                            className="px-4 py-2.5 border border-slate-300 hover:border-slate-900 bg-white text-slate-900 font-bold inline-flex items-center gap-1.5"
+                          >
+                            <QrCode className="w-4 h-4 text-orange-600" />
+                            <span>{lang === 'hi' ? 'रेफरल QR कोड दिखाएं' : 'Show Referral QR'}</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()
+              ) : activeTab === 'edit' ? (
                 <form onSubmit={handleSaveProfile} className="p-5 sm:p-6 space-y-4 text-xs">
                   {isSupplier ? (
                     <>
@@ -802,7 +1121,7 @@ export const ProfileView = ({
                   </h3>
                   <button
                     type="button"
-                    onClick={isSupplier ? onNavigateSupplierDesk : onNavigateOrders}
+                    onClick={() => (isSupplier ? setActiveTab('orders') : onNavigateOrders())}
                     className="text-[11px] font-bold text-orange-600 hover:underline"
                   >
                     {lang === 'hi' ? 'सभी देखें' : 'See All'}
@@ -848,7 +1167,15 @@ export const ProfileView = ({
                 </h3>
                 <button
                   type="button"
-                  onClick={isSupplier ? onNavigateSupplierDesk : onNavigateMarketplace}
+                  onClick={() => {
+                    if (isSupplier) {
+                      setActiveTab('supplier_desk');
+                    } else if (marketplaceProps) {
+                      setActiveTab('marketplace');
+                    } else if (onNavigateMarketplace) {
+                      onNavigateMarketplace();
+                    }
+                  }}
                   className="px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-950 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
                 >
                   <span>
@@ -866,6 +1193,8 @@ export const ProfileView = ({
             </div>
 
           </div>
+            </>
+          )}
         </main>
       </div>
     </div>

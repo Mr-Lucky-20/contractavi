@@ -31,10 +31,24 @@ const orderItemSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    unitCost: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
     subtotal: {
       type: Number,
       default: 0,
       min: 0,
+    },
+    lineCost: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    lineProfit: {
+      type: Number,
+      default: null,
     },
   },
   { _id: false }
@@ -101,6 +115,35 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: 0,
+    },
+    subtotalAmount: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    discountAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    taxAmount: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    totalCost: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
+    netProfit: {
+      type: Number,
+      default: null,
+    },
+    paymentMethod: {
+      type: String,
+      enum: ['UPI', 'Cash', 'Card', 'Bank Transfer', 'Credit'],
+      default: 'UPI',
     },
     orderType: {
       type: String,

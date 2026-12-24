@@ -176,14 +176,6 @@ export const LandingPageView = ({
                   <Calculator className="w-4 h-4" />
                   <span>{lang === 'hi' ? 'सिविल BOQ कैलकुलेटर' : 'BOQ Estimator'}</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={onNavigateOrders}
-                  className="w-full sm:w-auto px-5 py-3.5 bg-slate-950/50 hover:bg-slate-950/75 backdrop-blur-sm border border-white/30 text-white font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>{lang === 'hi' ? 'ऑर्डर हिस्ट्री' : 'Order History'}</span>
-                </button>
               </div>
             </div>
 
@@ -446,14 +438,6 @@ export const LandingPageView = ({
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
             {lang === 'hi' ? 'ठेकेदारों का विश्वास' : 'Our contractor testimonial'}
           </h2>
-          <button
-            type="button"
-            onClick={onNavigateOrders}
-            className="px-4 py-2 border border-slate-300 hover:border-slate-900 text-slate-900 text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
-          >
-            <span>{lang === 'hi' ? 'ऑर्डर हिस्ट्री' : 'Order History'}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center bg-[#FAF9F7] border border-slate-200 p-6 sm:p-8">

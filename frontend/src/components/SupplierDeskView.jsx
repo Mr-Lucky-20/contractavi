@@ -15,10 +15,12 @@ import {
   User,
   Store,
   LogOut,
+  QrCode,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import api from '../services/api';
+import SalesAnalyticsDashboard from './SalesAnalyticsDashboard';
 
 const STANDARD_CATEGORIES = [
   { id: 'Cement', label: 'Cement', defaultUnit: 'Bag (50kg)', defaultMin: 50 },
@@ -28,12 +30,24 @@ const STANDARD_CATEGORIES = [
   { id: 'Aggregate', label: 'Aggregate (Gitti)', defaultUnit: 'Cubic Foot (cu.ft)', defaultMin: 200 },
 ];
 
-export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace, onOpenProfile, onLogoutDone }) => {
+export const SupplierDeskView = ({
+  embedded = false,
+  onOpenAuthModal,
+  onSwitchToMarketplace,
+  onOpenProfile,
+  onOpenShopQr,
+  onLogoutDone,
+}) => {
   const { owner, isAuthenticated, logoutSupplier } = useAuth();
   const { t, lang } = useLang();
 
   const [inventory, setInventory] = useState([]);
   const [supplierOrders, setSupplierOrders] = useState([]);
+  const [activeTab, setActiveTab] = useState(() =>
+    typeof window !== 'undefined' && window.location.pathname.includes('/supplier/analytics')
+      ? 'analytics'
+      : 'desk'
+  );
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
@@ -259,10 +273,11 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace, onOpe
     );
   }
 
-  // If logged in: Standalone Supplier Portal Page
+  // If logged in: Standalone Supplier Portal Page (or embedded inside ProfileView)
   return (
-    <div className="min-h-screen bg-[#FAF9F7] text-slate-900">
+    <div className={embedded ? 'text-slate-900' : 'min-h-screen bg-[#FAF9F7] text-slate-900'}>
       {/* Standalone Supplier Header */}
+      {!embedded && (
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -278,6 +293,17 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace, onOpe
           </div>
 
           <div className="flex items-center gap-2">
+            {onOpenShopQr && (
+              <button
+                type="button"
+                onClick={onOpenShopQr}
+                className="px-3 py-2 border border-orange-200 bg-[#FDF3EF] hover:bg-orange-600 hover:text-white text-orange-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                title="Generate Shop QR Code"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{lang === 'hi' ? 'शॉप QR' : 'Shop QR'}</span>
+              </button>
+            )}
             {onOpenProfile && (
               <button
                 type="button"
@@ -310,8 +336,9 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace, onOpe
           </div>
         </div>
       </header>
+      )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <div className={embedded ? 'space-y-6' : 'max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6'}>
       
       {/* Supplier Profile Banner: Industrial Yard Manager Banner with Background Image */}
       <div className="relative rounded-2xl overflow-hidden p-6 sm:p-7 border border-slate-300 shadow-sm bg-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -373,6 +400,36 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace, onOpe
         </div>
       </div>
 
+      {/* Supplier Sub-navigation Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('desk')}
+          className={`px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 border transition-colors ${
+            activeTab === 'desk'
+              ? 'bg-[#163A5F] text-white border-[#163A5F]'
+              : 'bg-white text-slate-700 border-slate-300 hover:border-orange-600'
+          }`}
+        >
+          <span>{lang === 'hi' ? 'इन्वेंटरी और ऑर्डर' : 'Inventory & Orders'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('analytics')}
+          className={`px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 border transition-colors ${
+            activeTab === 'analytics'
+              ? 'bg-orange-600 text-white border-orange-600'
+              : 'bg-white text-slate-700 border-slate-300 hover:border-orange-600'
+          }`}
+        >
+          <span>{lang === 'hi' ? 'सेल्स एनालिटिक्स और एक्सेल (.xlsx)' : 'Sales Analytics & Excel (.xlsx)'}</span>
+        </button>
+      </div>
+
+      {activeTab === 'analytics' ? (
+        <SalesAnalyticsDashboard scope="supplier" />
+      ) : (
+        <>
       {/* Sync Status Banner */}
       {statusMessage && (
         <div
@@ -707,6 +764,14 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace, onOpe
                 </div>
 
                 <div className="flex items-center gap-2 self-start sm:self-center">
+                  <a
+                    href={`https://wa.me/91${String(ord.phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${ord.contractorName}, regarding your order ${ord.orderCode} at ${owner?.storeName}: `)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap"
+                  >
+                    WhatsApp
+                  </a>
                   <select
                     value={ord.status}
                     onChange={(e) => handleOrderStatusChange(ord._id, e.target.value)}
@@ -725,6 +790,8 @@ export const SupplierDeskView = ({ onOpenAuthModal, onSwitchToMarketplace, onOpe
           </div>
         )}
       </div>
+        </>
+      )}
       </div>
     </div>
   );

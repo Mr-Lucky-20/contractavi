@@ -8,6 +8,9 @@ import OrderRequestsView from './components/OrderRequestsView';
 import ProfileView from './components/ProfileView';
 import AdminSecretView from './components/AdminSecretView';
 import CartDrawer from './components/CartDrawer';
+import PrivacyPolicyModal from './components/PrivacyPolicyModal';
+import WhatsAppSupportButton from './components/WhatsAppSupportButton';
+import QrShareModal from './components/QrShareModal';
 import RfqModal from './components/RfqModal';
 import CompareModal from './components/CompareModal';
 import LocationModal from './components/LocationModal';
@@ -23,7 +26,7 @@ import api from './services/api';
 export function AppContent() {
   const { coordinates } = useGeo();
   const { t, lang } = useLang();
-  const { isSupplierAuthenticated } = useAuth();
+  const { isSupplierAuthenticated, owner } = useAuth();
   const { setIsCartOpen } = useCart();
 
   // Navigation: 'landing' | 'marketplace' | 'estimator' | 'portal' | 'admin'
@@ -38,6 +41,8 @@ export function AppContent() {
   const [rfqVendor, setRfqVendor] = useState(null);
   const [rfqInitialData, setRfqInitialData] = useState(null);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const [qrModal, setQrModal] = useState(null);
 
   // Marketplace Vendors State
   const [vendors, setVendors] = useState([]);
@@ -50,20 +55,32 @@ export function AppContent() {
   const [selectedRadius, setSelectedRadius] = useState(35);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Secret URL Detection: /admin-secret-access or ?admin=portal or #admin-secret-access
+  // Long Encrypted Secret URL Detection for Developer / Admin Console
   useEffect(() => {
     const handleUrlRoute = () => {
       const search = window.location.search || '';
-      const hash = window.location.hash || '';
       const path = window.location.pathname || '';
+      const SECRET_DEV_TOKEN = '9f4e2a7c8b1d03e6f5a94c2e8d7b1a60f3c4e982b71d55a0';
 
       if (
-        search.includes('admin') ||
-        hash === '#admin-secret-access' ||
-        path.includes('admin-secret') ||
-        path.includes('buildplus-admin')
+        path.includes(`/dev-portal-${SECRET_DEV_TOKEN}`) ||
+        search.includes(`dev_access=bp_enc_${SECRET_DEV_TOKEN}`)
       ) {
         setActiveView('admin');
+      } else if (path.includes('/supplier/analytics')) {
+        setActiveView('portal');
+      }
+
+      const params = new URLSearchParams(search);
+      const depotId = params.get('depot');
+      if (depotId) {
+        setActiveView('marketplace');
+      }
+      const refCode = params.get('ref');
+      if (refCode) {
+        try {
+          localStorage.setItem('buildplus_referred_by', refCode);
+        } catch {}
       }
     };
 
@@ -125,6 +142,28 @@ export function AppContent() {
     }
   };
 
+  const openWebsiteQr = (customUrl = null, customBadge = null) => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://buildplus.onrender.com';
+    setQrModal({
+      title: 'BUILDPLUS',
+      subtitle: 'Your Local Construction Materials Marketplace',
+      url: customUrl || origin,
+      badgeText: customBadge || 'COMPLETE WEBSITE QR',
+    });
+  };
+
+  const openShopQr = (vendorObj) => {
+    if (!vendorObj) return;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://buildplus.onrender.com';
+    const vId = vendorObj._id || vendorObj.id;
+    setQrModal({
+      title: vendorObj.storeName,
+      subtitle: `${vendorObj.city || 'Chhattisgarh'}${vendorObj.pincode ? ` (${vendorObj.pincode})` : ''}`,
+      url: `${origin}/?depot=${vId}`,
+      badgeText: 'VERIFIED SHOP QR',
+    });
+  };
+
   // If in Secret Admin View, render the Admin Console directly
   if (activeView === 'admin') {
     return (
@@ -142,26 +181,49 @@ export function AppContent() {
   // Standalone Profile Page (separate from main site header/footer)
   if (activeView === 'profile') {
     return (
-      <ProfileView
-        onNavigateOrders={() => setActiveView('orders')}
-        onNavigateSupplierDesk={() => setActiveView('portal')}
-        onNavigateMarketplace={() => setActiveView('marketplace')}
-        onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
-        onOpenSupplierLogin={() => setIsSupplierAuthModalOpen(true)}
-        onLogoutDone={() => setActiveView('landing')}
-      />
+      <>
+        <ProfileView
+          onNavigateOrders={() => setActiveView('orders')}
+          onNavigateSupplierDesk={() => setActiveView('portal')}
+          onNavigateMarketplace={() => setActiveView('marketplace')}
+          onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
+          onOpenSupplierLogin={() => setIsSupplierAuthModalOpen(true)}
+          onOpenShopQr={isSupplierAuthenticated && owner ? () => openShopQr(owner) : null}
+          onOpenWebsiteQr={(url, badge) => openWebsiteQr(url, badge)}
+          onLogoutDone={() => setActiveView('landing')}
+        />
+        <QrShareModal
+          isOpen={!!qrModal}
+          onClose={() => setQrModal(null)}
+          title={qrModal?.title}
+          subtitle={qrModal?.subtitle}
+          url={qrModal?.url}
+          badgeText={qrModal?.badgeText}
+        />
+      </>
     );
   }
 
   // Standalone Supplier Portal Page (opened on Supplier Login, separate from main site)
   if (activeView === 'portal' && isSupplierAuthenticated) {
     return (
-      <SupplierDeskView
-        onOpenAuthModal={() => setIsSupplierAuthModalOpen(true)}
-        onSwitchToMarketplace={() => setActiveView('marketplace')}
-        onOpenProfile={() => setActiveView('profile')}
-        onLogoutDone={() => setActiveView('landing')}
-      />
+      <>
+        <SupplierDeskView
+          onOpenAuthModal={() => setIsSupplierAuthModalOpen(true)}
+          onSwitchToMarketplace={() => setActiveView('marketplace')}
+          onOpenProfile={() => setActiveView('profile')}
+          onOpenShopQr={owner ? () => openShopQr(owner) : null}
+          onLogoutDone={() => setActiveView('landing')}
+        />
+        <QrShareModal
+          isOpen={!!qrModal}
+          onClose={() => setQrModal(null)}
+          title={qrModal?.title}
+          subtitle={qrModal?.subtitle}
+          url={qrModal?.url}
+          badgeText={qrModal?.badgeText}
+        />
+      </>
     );
   }
 
@@ -175,6 +237,8 @@ export function AppContent() {
         onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
         onOpenSupplierLogin={() => setIsSupplierAuthModalOpen(true)}
         onOpenLocationModal={() => setIsLocationModalOpen(true)}
+        onOpenAdmin={() => setActiveView('admin')}
+        onOpenWebsiteQr={() => openWebsiteQr()}
       />
 
       {/* 2. Main Page Views */}
@@ -212,6 +276,7 @@ export function AppContent() {
               setRfqInitialData(null);
             }}
             onOpenCompare={() => setIsCompareOpen(true)}
+            onOpenQr={(v) => openShopQr(v)}
             onRefreshVendors={fetchVendors}
           />
         )}
@@ -249,8 +314,30 @@ export function AppContent() {
             onNavigateOrders={() => setActiveView('orders')}
             onNavigateSupplierDesk={() => setActiveView('portal')}
             onNavigateMarketplace={() => setActiveView('marketplace')}
+            marketplaceProps={{
+              vendors,
+              loading,
+              error,
+              selectedMaterial,
+              setSelectedMaterial,
+              selectedSort,
+              setSelectedSort,
+              selectedRadius,
+              setSelectedRadius,
+              searchQuery,
+              setSearchQuery,
+              onOpenRfq: (v) => {
+                setRfqVendor(v);
+                setRfqInitialData(null);
+              },
+              onOpenCompare: () => setIsCompareOpen(true),
+              onOpenQr: (v) => openShopQr(v),
+              onRefreshVendors: fetchVendors,
+            }}
             onOpenUserLogin={() => setIsUserAuthModalOpen(true)}
             onOpenSupplierLogin={() => setIsSupplierAuthModalOpen(true)}
+            onOpenShopQr={() => openShopQr(owner)}
+            onOpenWebsiteQr={(url, title) => openWebsiteQr(url, title)}
             onLogoutDone={() => setActiveView('landing')}
           />
         )}
@@ -275,10 +362,35 @@ export function AppContent() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap justify-center">
+          <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap justify-center">
             <span>{t('footer.cities')}</span>
             <span>•</span>
-            <span>{t('footer.standards')}</span>
+            <button
+              type="button"
+              onClick={() => openWebsiteQr()}
+              className="text-slate-700 hover:text-orange-600 font-semibold"
+            >
+              {lang === 'hi' ? 'वेबसाइट QR' : 'Website QR'}
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => setIsPrivacyOpen(true)}
+              className="text-slate-700 hover:text-orange-600 font-semibold underline"
+            >
+              {lang === 'hi' ? 'गोपनीयता नीति एवं सुरक्षा' : 'Privacy Policy & Security'}
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => {
+                if (isSupplierAuthenticated) setActiveView('portal');
+                else setIsSupplierAuthModalOpen(true);
+              }}
+              className="text-slate-700 hover:text-orange-600 font-semibold"
+            >
+              {lang === 'hi' ? 'शॉपकीपर डैशबोर्ड' : 'Shopkeeper Dashboard'}
+            </button>
           </div>
         </div>
       </footer>
@@ -327,6 +439,22 @@ export function AppContent() {
 
       <CartDrawer
         onViewOrderHistory={() => setActiveView('orders')}
+      />
+
+      <PrivacyPolicyModal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
+      />
+
+      <WhatsAppSupportButton />
+
+      <QrShareModal
+        isOpen={!!qrModal}
+        onClose={() => setQrModal(null)}
+        title={qrModal?.title}
+        subtitle={qrModal?.subtitle}
+        url={qrModal?.url}
+        badgeText={qrModal?.badgeText}
       />
 
     </div>

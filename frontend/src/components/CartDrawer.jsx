@@ -38,6 +38,7 @@ export const CartDrawer = ({ onViewOrderHistory }) => {
     locationName ? `${locationName}${pincode ? ` (${pincode})` : ''}` : ''
   );
   const [projectNotes, setProjectNotes] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [createdOrders, setCreatedOrders] = useState(null);
@@ -104,6 +105,7 @@ export const CartDrawer = ({ onViewOrderHistory }) => {
           email: buyerUser?.email || '',
           siteAddress: siteAddress.trim(),
           projectNotes: projectNotes.trim(),
+          paymentMethod,
           buyerUserId: buyerUser?._id || buyerUser?.id || null,
           ownerId: group.ownerId,
           storeName: group.storeName,
@@ -360,6 +362,23 @@ export const CartDrawer = ({ onViewOrderHistory }) => {
                       className="w-full pl-8 pr-3 py-2 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    {lang === 'hi' ? 'भुगतान का तरीका' : 'Payment Mode'}
+                  </label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="w-full px-3 py-2 bg-[#FAF9F7] border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                  >
+                    <option value="UPI">UPI</option>
+                    <option value="Cash">Cash on Delivery</option>
+                    <option value="Bank Transfer">Bank Transfer (NEFT/RTGS)</option>
+                    <option value="Card">Card</option>
+                    <option value="Credit">Site Credit</option>
+                  </select>
                 </div>
 
                 <div>

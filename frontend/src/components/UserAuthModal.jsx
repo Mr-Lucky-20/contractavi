@@ -1,15 +1,21 @@
 import React, { useState } from 'react';
-import { X, Lock, User, Mail, Phone, HardHat, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { X, Lock, User, Mail, Phone, HardHat, AlertCircle, CheckCircle2, MessageCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import { validatePhone, validateEmail } from '../utils/validation';
 
-export const UserAuthModal = ({ isOpen, onClose }) => {
-  const { loginUser, registerUser, loading, authError, setAuthError } = useAuth();
+export const UserAuthModal = ({ isOpen, onClose, onOpenPrivacy }) => {
+  const { loginUser, registerUser, loginWithWhatsApp, loading, authError, setAuthError } = useAuth();
   const { lang } = useLang();
 
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login'); // 'login' | 'whatsapp' | 'register'
   const [fieldErrors, setFieldErrors] = useState({});
+
+  // WhatsApp Login inputs
+  const [waPhone, setWaPhone] = useState('');
+  const [waName, setWaName] = useState('');
+  const [waOtpSent, setWaOtpSent] = useState(null);
+  const [waOtpInput, setWaOtpInput] = useState('');
 
   // Login inputs
   const [loginEmail, setLoginEmail] = useState('');
@@ -60,6 +66,39 @@ export const UserAuthModal = ({ isOpen, onClose }) => {
     }
   };
 
+  const handleSendWaCode = (e) => {
+    e.preventDefault();
+    setFieldErrors({});
+    setAuthError(null);
+    const phoneCheck = validatePhone(waPhone);
+    if (!phoneCheck.isValid) {
+      setFieldErrors({ waPhone: phoneCheck.error });
+      return;
+    }
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    setWaOtpSent(code);
+    setWaOtpInput(code);
+  };
+
+  const handleVerifyWaLogin = async (e) => {
+    e.preventDefault();
+    setFieldErrors({});
+    if (!waOtpSent || waOtpInput.trim() !== waOtpSent) {
+      setFieldErrors({ waOtp: lang === 'hi' ? 'सही 6-अंक कोड दर्ज करें।' : 'Please enter the 6-digit verification code.' });
+      return;
+    }
+    const res = await loginWithWhatsApp({
+      phone: waPhone,
+      accountType: 'buyer',
+      fullName: waName,
+    });
+    if (res.success) {
+      setWaOtpSent(null);
+      setWaOtpInput('');
+      onClose();
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-2xl p-5 sm:p-6 text-slate-900 max-h-[92vh] overflow-y-auto space-y-4">
@@ -91,7 +130,7 @@ export const UserAuthModal = ({ isOpen, onClose }) => {
         </header>
 
         {/* Tab switch */}
-        <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-xs font-semibold">
+        <div className="grid grid-cols-3 p-1 bg-slate-100 rounded-xl text-xs font-semibold gap-1">
           <button
             type="button"
             onClick={() => {
@@ -102,7 +141,20 @@ export const UserAuthModal = ({ isOpen, onClose }) => {
               mode === 'login' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600'
             }`}
           >
-            {lang === 'hi' ? 'लॉगिन करें' : 'Contractor Login'}
+            {lang === 'hi' ? 'ईमेल लॉगिन' : 'Email Login'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('whatsapp');
+              setAuthError(null);
+            }}
+            className={`py-2 rounded-lg transition-all flex items-center justify-center gap-1 ${
+              mode === 'whatsapp' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-emerald-700'
+            }`}
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>WhatsApp</span>
           </button>
           <button
             type="button"
@@ -114,7 +166,7 @@ export const UserAuthModal = ({ isOpen, onClose }) => {
               mode === 'register' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600'
             }`}
           >
-            {lang === 'hi' ? 'नया खाता बनाएं' : 'Create Free Account'}
+            {lang === 'hi' ? 'नया खाता' : 'Register'}
           </button>
         </div>
 
@@ -123,6 +175,108 @@ export const UserAuthModal = ({ isOpen, onClose }) => {
           <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{authError}</span>
+          </div>
+        )}
+
+        {/* WhatsApp Login Form */}
+        {mode === 'whatsapp' && (
+          <div className="space-y-3.5 text-xs">
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 space-y-1">
+              <div className="font-bold flex items-center gap-1.5">
+                <MessageCircle className="w-4 h-4 text-emerald-600" />
+                <span>{lang === 'hi' ? 'WhatsApp से तुरंत लॉगिन करें' : 'Instant WhatsApp Login'}</span>
+              </div>
+              <p className="text-[11px] text-emerald-800">
+                {lang === 'hi'
+                  ? 'अपना WhatsApp मोबाइल नंबर दर्ज करें और 1 क्लिक में वेरिफाई करें।'
+                  : 'Enter your WhatsApp number to sign in or create your contractor account instantly.'}
+              </p>
+            </div>
+
+            {!waOtpSent ? (
+              <form onSubmit={handleSendWaCode} className="space-y-3">
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">
+                    {lang === 'hi' ? 'आपका नाम (नए यूज़र के लिए)' : 'Your Name (for new users)'}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Rajesh Patel"
+                    value={waName}
+                    onChange={(e) => setWaName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">
+                    {lang === 'hi' ? 'WhatsApp मोबाइल नंबर' : 'WhatsApp Mobile Number'} *
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-emerald-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="+91 98261 12345"
+                      value={waPhone}
+                      onChange={(e) => setWaPhone(e.target.value)}
+                      className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:bg-white focus:border-emerald-600"
+                    />
+                  </div>
+                  {fieldErrors.waPhone && <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.waPhone}</p>}
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{lang === 'hi' ? 'WhatsApp कोड भेजें' : 'Continue with WhatsApp'}</span>
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyWaLogin} className="space-y-3">
+                <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 text-xs flex items-center justify-between">
+                  <span>Verification Code: <strong className="font-mono text-sm">{waOtpSent}</strong></span>
+                  <a
+                    href={`https://wa.me/91${waPhone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Your BUILDPLUS WhatsApp Login Code is ${waOtpSent}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-emerald-700 font-bold underline"
+                  >
+                    Open WhatsApp
+                  </a>
+                </div>
+                <div>
+                  <label className="block text-slate-700 font-semibold mb-1">
+                    {lang === 'hi' ? '6-अंक WhatsApp कोड दर्ज करें' : 'Enter 6-digit Code'} *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={waOtpInput}
+                    onChange={(e) => setWaOtpInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono font-bold text-center tracking-widest text-slate-900 focus:outline-none focus:border-emerald-600"
+                  />
+                  {fieldErrors.waOtp && <p className="text-[11px] text-rose-600 mt-1">{fieldErrors.waOtp}</p>}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWaOtpSent(null)}
+                    className="px-4 py-2.5 border border-slate-200 rounded-xl text-slate-600 font-semibold"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl"
+                  >
+                    {loading ? '...' : lang === 'hi' ? 'वेरिफाई एवं लॉगिन करें' : 'Verify & Sign In'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         )}
 

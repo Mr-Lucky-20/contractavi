@@ -12,6 +12,8 @@ import {
   AlertTriangle,
   ShoppingCart,
   Check,
+  MessageCircle,
+  QrCode,
 } from 'lucide-react';
 import api from '../services/api';
 import { useLang } from '../context/LangContext';
@@ -22,6 +24,7 @@ export const DepotCard = ({
   selectedMaterial,
   onOpenRfq,
   onOpenCompare,
+  onOpenQr,
   onVendorUpdated,
 }) => {
   const { t, lang } = useLang();
@@ -408,14 +411,25 @@ export const DepotCard = ({
 
       {/* 3. Depot Action Buttons */}
       <footer className="p-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 text-xs font-semibold">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <a
             href={`tel:${contact}`}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 transition-colors shadow-xs"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 transition-colors shadow-xs"
             title="Call Depot Manager"
           >
             <Phone className="w-3.5 h-3.5 text-orange-600" />
-            <span>{t('list.callDepot')}: {contact}</span>
+            <span>{t('list.callDepot')}</span>
+          </a>
+
+          <a
+            href={`https://wa.me/91${String(contact || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${storeName}, I saw your material rates on BUILDPLUS and want to enquire.`)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-xs"
+            title="Chat on WhatsApp"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>WhatsApp</span>
           </a>
 
           <button
@@ -427,6 +441,18 @@ export const DepotCard = ({
             <GitCompare className="w-3.5 h-3.5 text-slate-400" />
             <span>{t('list.compare')}</span>
           </button>
+
+          {onOpenQr && (
+            <button
+              type="button"
+              onClick={() => onOpenQr(vendor)}
+              className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-[#FDF3EF] border border-orange-200 text-orange-700 hover:bg-orange-600 hover:text-white transition-colors shadow-xs"
+              title="Generate Shop QR"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>{lang === 'hi' ? 'शॉप QR' : 'Shop QR'}</span>
+            </button>
+          )}
         </div>
 
         <button

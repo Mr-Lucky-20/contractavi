@@ -12,6 +12,7 @@ import authRoutes from './routes/authRoutes.js';
 import vendorRoutes from './routes/vendorRoutes.js';
 import inventoryRoutes from './routes/inventoryRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
+import { analyticsRouter, exportRouter } from './routes/analyticsRoutes.js';
 import { Owner } from './models/Owner.js';
 import { seedDatabase } from './utils/seedData.js';
 
@@ -57,6 +58,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/vendors', vendorRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/analytics', analyticsRouter);
+app.use('/api/export', exportRouter);
 
 if (fs.existsSync(frontendDistPath)) {
   app.use(express.static(frontendDistPath));

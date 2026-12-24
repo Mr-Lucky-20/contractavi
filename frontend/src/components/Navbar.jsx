@@ -8,6 +8,8 @@ import {
   Building,
   User,
   ShoppingCart,
+  ShieldCheck,
+  QrCode,
 } from 'lucide-react';
 import { useGeo } from '../context/GeoContext';
 import { useAuth } from '../context/AuthContext';
@@ -21,6 +23,8 @@ export default function Navbar({
   onOpenUserLogin,
   onOpenSupplierLogin,
   onOpenLocationModal,
+  onOpenAdmin,
+  onOpenWebsiteQr,
 }) {
   const { locationName, isGpsActive } = useGeo();
   const {
@@ -40,9 +44,7 @@ export default function Navbar({
     { id: 'landing', label: t('nav.home') },
     { id: 'marketplace', label: t('nav.market') },
     { id: 'estimator', label: t('nav.estimator') },
-    ...(isSupplierAuthenticated
-      ? [{ id: 'portal', label: t('nav.supplier') }]
-      : [{ id: 'orders', label: lang === 'hi' ? 'ऑर्डर हिस्ट्री' : 'Order Requests' }]),
+    ...(isSupplierAuthenticated ? [{ id: 'portal', label: t('nav.supplier') }] : []),
     ...((isSupplierAuthenticated || isUserAuthenticated)
       ? [{ id: 'profile', label: lang === 'hi' ? 'प्रोफाइल' : 'Profile' }]
       : []),
@@ -117,6 +119,19 @@ export default function Navbar({
               </span>
               <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
             </button>
+
+            {/* Complete Website QR Share Button */}
+            {onOpenWebsiteQr && (
+              <button
+                type="button"
+                onClick={onOpenWebsiteQr}
+                className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 border border-slate-300 hover:border-orange-600 bg-white text-slate-900 text-xs font-bold transition-colors"
+                title={lang === 'hi' ? 'वेबसाइट QR और लिंक शेयर करें' : 'Share Website QR & Link'}
+              >
+                <QrCode className="w-4 h-4 text-orange-600" />
+                <span className="hidden xl:inline">QR</span>
+              </button>
+            )}
 
             {/* Cart Button (shown for Buyers / Guests, hidden when Supplier is logged in) */}
             {!isSupplierAuthenticated && (
@@ -206,7 +221,7 @@ export default function Navbar({
                   </button>
 
                   {isLoginDropdownOpen && (
-                    <div className="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 shadow-xl p-1.5 space-y-1 z-50 text-xs">
+                    <div className="absolute right-0 mt-1.5 w-60 bg-white border border-slate-200 shadow-xl p-1.5 space-y-1 z-50 text-xs">
                       <button
                         onClick={() => {
                           setIsLoginDropdownOpen(false);
@@ -224,8 +239,8 @@ export default function Navbar({
                         }}
                         className="w-full text-left px-3 py-2.5 hover:bg-[#FDF3EF] text-slate-900 font-semibold flex items-center gap-2 border-t border-slate-100"
                       >
-                        <Building className="w-3.5 h-3.5 text-slate-700" />
-                        <span>{t('nav.supplierLogin')}</span>
+                        <Building className="w-3.5 h-3.5 text-orange-600" />
+                        <span>{lang === 'hi' ? 'शॉपकीपर डैशबोर्ड लॉगिन' : 'Shopkeeper Dashboard'}</span>
                       </button>
                     </div>
                   )}

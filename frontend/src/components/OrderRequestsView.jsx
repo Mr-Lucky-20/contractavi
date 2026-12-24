@@ -11,6 +11,10 @@ import {
   Truck,
   ArrowRight,
   ShoppingCart,
+  Edit3,
+  Save,
+  X,
+  MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -35,6 +39,58 @@ export const OrderRequestsView = ({ onNavigateMarketplace, onOpenCart }) => {
   const [loading, setLoading] = useState(false);
   const [lookupPhone, setLookupPhone] = useState(buyerUser?.phone || '');
   const [statusFilter, setStatusFilter] = useState('All');
+
+  // Inline Order / Enquiry Adjustment State
+  const [editingOrderId, setEditingOrderId] = useState(null);
+  const [editDraft, setEditDraft] = useState({ items: [], siteAddress: '', projectNotes: '' });
+  const [savingAdjust, setSavingAdjust] = useState(false);
+
+  const startAdjustOrder = (ord) => {
+    setEditingOrderId(ord._id || ord.orderCode);
+    setEditDraft({
+      items: (ord.items || []).map((it) => ({ ...it })),
+      siteAddress: ord.siteAddress || '',
+      projectNotes: ord.projectNotes || '',
+    });
+  };
+
+  const handleSaveAdjustment = async (ord) => {
+    if (!ord._id) {
+      setEditingOrderId(null);
+      return;
+    }
+    setSavingAdjust(true);
+    try {
+      const res = await api.patch(`/orders/${ord._id}`, {
+        items: editDraft.items,
+        siteAddress: editDraft.siteAddress,
+        projectNotes: editDraft.projectNotes,
+      });
+      if (res.data?.success && res.data?.order) {
+        setOrders((prev) =>
+          prev.map((o) => (o._id === ord._id ? res.data.order : o))
+        );
+        setEditingOrderId(null);
+      }
+    } catch (err) {
+      console.error('Failed to adjust order:', err);
+    } finally {
+      setSavingAdjust(false);
+    }
+  };
+
+  const handleCancelOrder = async (ord) => {
+    if (!ord._id) return;
+    if (!window.confirm(lang === 'hi' ? 'क्या आप इस ऑर्डर को रद्द करना चाहते हैं?' : 'Cancel this order/enquiry request?')) return;
+    try {
+      const res = await api.patch(`/orders/${ord._id}`, { status: 'Cancelled' });
+      if (res.data?.success && res.data?.order) {
+        setOrders((prev) => prev.map((o) => (o._id === ord._id ? res.data.order : o)));
+      }
+    } catch (err) {
+      console.error('Failed to cancel order:', err);
+    }
+  };
 
   const fetchOrders = useCallback(async (overridePhone = null) => {
     setLoading(true);
@@ -291,14 +347,38 @@ export const OrderRequestsView = ({ onNavigateMarketplace, onOpenCart }) => {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {(ord.items || []).map((item, idx) => (
+                        {(editingOrderId === (ord._id || ord.orderCode) ? editDraft.items : ord.items || []).map((item, idx) => (
                           <tr key={idx}>
                             <td className="py-2.5 px-3 font-semibold text-slate-900">
                               {item.materialType}
                             </td>
                             <td className="py-2.5 px-3 text-slate-700">{item.brand}</td>
                             <td className="py-2.5 px-3 font-bold text-slate-900">
-                              {item.quantity} {item.unit}
+                              {editingOrderId === (ord._id || ord.orderCode) ? (
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    value={item.quantity}
+                                    onChange={(e) => {
+                                      const val = Math.max(1, Number(e.target.value) || 1);
+                                      setEditDraft((prev) => {
+                                        const nextItems = [...prev.items];
+                                        nextItems[idx] = {
+                                          ...nextItems[idx],
+                                          quantity: val,
+                                          subtotal: Math.round(val * (Number(nextItems[idx].unitPrice) || 0)),
+                                        };
+                                        return { ...prev, items: nextItems };
+                                      });
+                                    }}
+                                    className="w-20 px-2 py-1 border border-orange-400 bg-white text-slate-900 font-bold"
+                                  />
+                                  <span className="text-[11px] text-slate-500">{item.unit}</span>
+                                </div>
+                              ) : (
+                                `${item.quantity} ${item.unit}`
+                              )}
                             </td>
                             <td className="py-2.5 px-3 text-right font-semibold text-slate-900">
                               {item.subtotal > 0 ? formatINR(item.subtotal) : 'Quote Requested'}
@@ -309,18 +389,99 @@ export const OrderRequestsView = ({ onNavigateMarketplace, onOpenCart }) => {
                     </table>
                   </div>
 
-                  {/* Delivery Site Info */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 pt-1">
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-orange-600 shrink-0" />
-                      <span>
-                        <strong className="text-slate-800">{ord.contractorName}</strong> ({ord.phone}) • {ord.siteAddress}
-                      </span>
+                  {/* Delivery Site Info or Edit Fields */}
+                  {editingOrderId === (ord._id || ord.orderCode) ? (
+                    <div className="p-3 bg-[#FAF9F7] border border-slate-200 space-y-2.5 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'डिलीवरी पता बदलें' : 'Adjust Delivery Address'}
+                          </label>
+                          <input
+                            type="text"
+                            value={editDraft.siteAddress}
+                            onChange={(e) => setEditDraft({ ...editDraft, siteAddress: e.target.value })}
+                            className="w-full px-3 py-2 bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-slate-700 mb-1">
+                            {lang === 'hi' ? 'नोट्स / निर्देश' : 'Notes / Instructions'}
+                          </label>
+                          <input
+                            type="text"
+                            value={editDraft.projectNotes}
+                            onChange={(e) => setEditDraft({ ...editDraft, projectNotes: e.target.value })}
+                            className="w-full px-3 py-2 bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-orange-600"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingOrderId(null)}
+                          className="px-3 py-1.5 border border-slate-300 bg-white text-slate-700 font-bold inline-flex items-center gap-1"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          <span>{lang === 'hi' ? 'रद्द' : 'Cancel'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingAdjust}
+                          onClick={() => handleSaveAdjustment(ord)}
+                          className="px-4 py-1.5 bg-orange-600 hover:bg-orange-700 text-white font-bold inline-flex items-center gap-1"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          <span>{savingAdjust ? '...' : lang === 'hi' ? 'सेव करें' : 'Save Adjustment'}</span>
+                        </button>
+                      </div>
                     </div>
-                    {ord.projectNotes && (
-                      <div className="text-slate-500 italic">Note: {ord.projectNotes}</div>
-                    )}
-                  </div>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 pt-1">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-orange-600 shrink-0" />
+                          <span>
+                            <strong className="text-slate-800">{ord.contractorName}</strong> ({ord.phone}) • {ord.siteAddress}
+                          </span>
+                        </div>
+                        {ord.projectNotes && (
+                          <div className="text-slate-500 italic">Note: {ord.projectNotes}</div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {(ord.status === 'Pending' || ord.status === 'Quoted') && ord._id && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => startAdjustOrder(ord)}
+                              className="px-3 py-1.5 border border-slate-300 bg-white hover:border-orange-500 text-slate-800 font-bold inline-flex items-center gap-1"
+                            >
+                              <Edit3 className="w-3 h-3 text-orange-600" />
+                              <span>{lang === 'hi' ? 'मात्रा/पता बदलें' : 'Adjust Order'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCancelOrder(ord)}
+                              className="px-3 py-1.5 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold"
+                            >
+                              {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
+                            </button>
+                          </>
+                        )}
+                        <a
+                          href={`https://wa.me/919826100000?text=${encodeURIComponent(`Hello BUILDPLUS, regarding Order ${ord.orderCode} (${ord.storeName}): `)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1"
+                        >
+                          <MessageCircle className="w-3 h-3" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </article>
             ))}

@@ -4,6 +4,7 @@ import {
   getBuyerOrders,
   getSupplierOrders,
   updateOrderStatus,
+  adjustOrder,
   createOrderSchema,
   updateOrderStatusSchema,
 } from '../controllers/orderController.js';
@@ -15,6 +16,7 @@ const router = Router();
 // Public / Buyer Order Endpoints
 router.post('/', validate(createOrderSchema), createOrder);
 router.get('/my-orders', getBuyerOrders);
+router.patch('/:id', adjustOrder);
 
 // Supplier Order Management Endpoints
 router.get('/supplier', requireAuth, getSupplierOrders);

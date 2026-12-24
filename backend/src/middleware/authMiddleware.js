@@ -27,3 +27,27 @@ export const requireAuth = async (req, res, next) => {
     return res.status(401).json({ success: false, message: 'Session expired' });
   }
 };
+
+export const requireAdmin = (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ success: false, message: 'Admin authorization required' });
+    }
+
+    const token = authHeader.split(' ')[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'super_secret_jwt_key_cg_2026');
+
+    if (!decoded || decoded.role !== 'SUPER_ADMIN' || !decoded.isAdmin) {
+      return res.status(403).json({ success: false, message: 'Forbidden: Admin privileges required' });
+    }
+
+    req.admin = {
+      role: decoded.role,
+      username: decoded.username || 'admin@buildplus.cg',
+    };
+    next();
+  } catch (err) {
+    return res.status(401).json({ success: false, message: 'Invalid or expired admin token' });
+  }
+};

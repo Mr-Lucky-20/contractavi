@@ -237,23 +237,84 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // --- Admin Secret Login Methods ---
-  const loginAdmin = (secretKey, username = 'admin@buildplus.cg') => {
-    // Secret admin key
-    if (secretKey === 'CG_ADMIN_2026' || secretKey === 'admin123' || secretKey === 'buildplus_secret_admin') {
-      const adminSession = {
-        role: 'SUPER_ADMIN',
-        username,
-        sessionStart: new Date().toISOString(),
+  const loginWithWhatsApp = async ({ phone, accountType = 'buyer', fullName = '', preferredCity = 'Bhilai' }) => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const res = await api.post('/auth/whatsapp-login', {
+        phone,
+        accountType,
+        fullName,
+        preferredCity,
+      });
+
+      if (accountType === 'supplier' && res.data?.owner) {
+        localStorage.removeItem('buildplus_user_token');
+        localStorage.removeItem('buildplus_buyer_user');
+        setUserToken(null);
+        setBuyerUser(null);
+
+        localStorage.setItem('struct_auth_token', res.data.token);
+        localStorage.setItem('struct_auth_owner', JSON.stringify(res.data.owner));
+        setToken(res.data.token);
+        setOwner(res.data.owner);
+        return { success: true, owner: res.data.owner };
+      }
+
+      if (res.data?.user) {
+        localStorage.removeItem('struct_auth_token');
+        localStorage.removeItem('struct_auth_owner');
+        setToken(null);
+        setOwner(null);
+
+        localStorage.setItem('buildplus_user_token', res.data.token);
+        localStorage.setItem('buildplus_buyer_user', JSON.stringify(res.data.user));
+        setUserToken(res.data.token);
+        setBuyerUser(res.data.user);
+        return { success: true, user: res.data.user };
+      }
+
+      return { success: false, message: 'WhatsApp authentication failed.' };
+    } catch (err) {
+      const message = err.response?.data?.message || 'WhatsApp login failed.';
+      setAuthError(message);
+      return {
+        success: false,
+        message,
+        needsRegistration: Boolean(err.response?.data?.needsRegistration),
       };
-      localStorage.setItem('buildplus_admin_session', JSON.stringify(adminSession));
-      setAdmin(adminSession);
-      return { success: true };
+    } finally {
+      setLoading(false);
     }
-    return { success: false, message: 'Invalid Admin Secret Key.' };
+  };
+  // --- Admin Secret Login Methods ---
+  const loginAdmin = async (secretKey, username = 'admin@buildplus.cg') => {
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const res = await api.post('/auth/admin/login', { secretKey, username });
+      if (res.data?.success && res.data?.token) {
+        const adminSession = res.data.admin || {
+          role: 'SUPER_ADMIN',
+          username,
+          sessionStart: new Date().toISOString(),
+        };
+        localStorage.setItem('buildplus_admin_token', res.data.token);
+        localStorage.setItem('buildplus_admin_session', JSON.stringify(adminSession));
+        setAdmin(adminSession);
+        return { success: true, admin: adminSession, token: res.data.token };
+      }
+      return { success: false, message: 'Invalid Admin Secret Key.' };
+    } catch (err) {
+      const message = err.response?.data?.message || 'Invalid Admin Secret Key.';
+      return { success: false, message };
+    } finally {
+      setLoading(false);
+    }
   };
 
   const logoutAdmin = () => {
+    localStorage.removeItem('buildplus_admin_token');
     localStorage.removeItem('buildplus_admin_session');
     setAdmin(null);
   };
@@ -282,6 +343,7 @@ export const AuthProvider = ({ children }) => {
         registerUser,
         logoutUser,
         updateUserProfile,
+        loginWithWhatsApp,
 
         // Admin
         admin,

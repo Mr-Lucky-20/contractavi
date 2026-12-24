@@ -7,6 +7,8 @@ import {
   loginUser,
   updateSupplierProfile,
   updateUserProfile,
+  whatsappLogin,
+  adminLogin,
   registerOwnerSchema,
   loginOwnerSchema,
 } from '../controllers/authController.js';
@@ -26,5 +28,11 @@ router.put('/profile', requireAuth, updateSupplierProfile);
 router.post('/user/register', authLimiter, registerUser);
 router.post('/user/login', authLimiter, loginUser);
 router.put('/user/profile', updateUserProfile);
+
+// WhatsApp Login endpoint (Buyer & Supplier)
+router.post('/whatsapp-login', authLimiter, whatsappLogin);
+
+// Admin Secret Login endpoint
+router.post('/admin/login', authLimiter, adminLogin);
 
 export default router;

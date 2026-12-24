@@ -21,6 +21,7 @@ import { useAuth, AuthProvider } from './context/AuthContext';
 import { GeoProvider } from './context/GeoContext';
 import { LangProvider, useLang } from './context/LangContext';
 import { CartProvider, useCart } from './context/CartContext';
+import BuildPlusLogo from './components/BuildPlusLogo';
 import api from './services/api';
 
 export function AppContent() {
@@ -348,14 +349,7 @@ export function AppContent() {
       <footer className="bg-white border-t border-slate-200 py-6 px-4 sm:px-6 mt-auto text-xs text-slate-500">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div className="flex items-center gap-2.5">
-            <img
-              src="/buildplus-logo.jpg"
-              alt="BUILDPLUS"
-              className="h-7 w-auto object-contain rounded"
-            />
-            <span className="font-bold text-slate-900 text-sm">
-              BUILD<span className="text-orange-600">PLUS</span>
-            </span>
+            <BuildPlusLogo size="sm" />
             <span className="text-slate-300">•</span>
             <span className="text-slate-600 text-xs">
               {t('footer.tagline')}

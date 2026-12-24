@@ -14,6 +14,7 @@ import {
 import { useGeo } from '../context/GeoContext';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
+import BuildPlusLogo from './BuildPlusLogo';
 import { useCart } from '../context/CartContext';
 import { LANGUAGES } from '../i18n';
 
@@ -58,16 +59,9 @@ export default function Navbar({
           {/* Left: Brand Wordmark + Logo */}
           <button
             onClick={() => setActiveView('landing')}
-            className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 text-left"
+            className="flex items-center shrink-0 text-left"
           >
-            <img
-              src="/buildplus-logo.jpg"
-              alt="BuildPlus"
-              className="h-7 sm:h-8 w-auto object-contain"
-            />
-            <span className="text-base sm:text-lg font-extrabold tracking-tight text-slate-950 uppercase">
-              BUILD<span className="text-orange-600">PLUS</span>
-            </span>
+            <BuildPlusLogo size="md" />
           </button>
 
           {/* Center: Clean Editorial Navigation */}

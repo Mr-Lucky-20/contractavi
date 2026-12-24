@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { MANDI_BENCHMARKS } from './MandiSpotGrid';
 import SalesAnalyticsDashboard from './SalesAnalyticsDashboard';
+import BuildPlusLogo from './BuildPlusLogo';
 import api from '../services/api';
 
 const formatINR = (val) =>
@@ -152,15 +153,10 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-lg p-6 sm:p-8 space-y-5">
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div className="flex items-center gap-3">
-              <img src="/buildplus-logo.jpg" alt="BUILDPLUS" className="h-9 w-auto object-contain rounded" />
-              <div>
-                <h1 className="font-extrabold text-base sm:text-lg text-slate-950 tracking-tight uppercase">
-                  BUILD<span className="text-orange-600">PLUS</span> ADMIN
-                </h1>
-                <span className="text-[11px] text-slate-500 font-medium">
-                  Developer &amp; Root Control Dashboard
-                </span>
-              </div>
+              <BuildPlusLogo size="md" />
+              <span className="text-[11px] text-slate-500 font-medium hidden sm:inline">
+                Admin Control
+              </span>
             </div>
             <div className="w-9 h-9 rounded-xl bg-[#FDF3EF] text-orange-600 flex items-center justify-center">
               <Lock className="w-4 h-4" />
@@ -259,15 +255,10 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <img src="/buildplus-logo.jpg" alt="BUILDPLUS" className="h-8 w-auto object-contain rounded" />
-            <div>
-              <div className="font-extrabold text-slate-950 text-sm sm:text-base tracking-tight">
-                BUILD<span className="text-orange-600">PLUS</span>
-              </div>
-              <span className="text-[10px] text-slate-500 font-semibold block -mt-0.5">
-                Admin Control
-              </span>
-            </div>
+            <BuildPlusLogo size="md" />
+            <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-[#FDF3EF] border border-orange-200 text-orange-700 text-[10px] font-bold uppercase">
+              Admin
+            </span>
           </div>
 
           {/* Center Floating Pill Nav (scrollable on mobile) */}

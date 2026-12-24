@@ -21,6 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LangContext';
 import api from '../services/api';
 import SalesAnalyticsDashboard from './SalesAnalyticsDashboard';
+import BuildPlusLogo from './BuildPlusLogo';
 
 const STANDARD_CATEGORIES = [
   { id: 'Cement', label: 'Cement', defaultUnit: 'Bag (50kg)', defaultMin: 50 },
@@ -281,15 +282,10 @@ export const SupplierDeskView = ({
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <img src="/buildplus-logo.jpg" alt="BUILDPLUS" className="h-8 w-auto object-contain" />
-            <div>
-              <span className="text-base sm:text-lg font-extrabold tracking-tight text-slate-950 uppercase">
-                BUILD<span className="text-orange-600">PLUS</span>
-              </span>
-              <span className="hidden sm:inline-block ml-2 px-2 py-0.5 bg-[#FDF3EF] border border-orange-200 text-orange-700 text-[10px] font-bold uppercase tracking-wider">
-                {lang === 'hi' ? 'सप्लायर पोर्टल' : 'Supplier Portal'}
-              </span>
-            </div>
+            <BuildPlusLogo size="md" />
+            <span className="hidden sm:inline-block px-2 py-0.5 bg-[#FDF3EF] border border-orange-200 text-orange-700 text-[10px] font-bold uppercase tracking-wider">
+              {lang === 'hi' ? 'सप्लायर पोर्टल' : 'Supplier Portal'}
+            </span>
           </div>
 
           <div className="flex items-center gap-2">

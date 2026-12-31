@@ -105,7 +105,7 @@ export const LandingPageView = ({
 
   return (
     <div className="w-full bg-white text-slate-900">
-      
+
       {/* 1. Full-Bleed Architectural Hero (BRICKLINE Editorial Style) */}
       <section className="relative min-h-[450px] sm:min-h-[540px] lg:min-h-[580px] flex items-end sm:items-center overflow-hidden border-b border-slate-200">
         {/* Background Image */}
@@ -119,7 +119,7 @@ export const LandingPageView = ({
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
-            
+
             {/* Left Editorial Headline */}
             <div className="max-w-2xl space-y-5">
               <span className="inline-flex items-center gap-2 px-3.5 py-1 bg-white/20 backdrop-blur-sm border border-white/30 text-white text-[11px] font-bold tracking-wider uppercase">
@@ -261,9 +261,8 @@ export const LandingPageView = ({
               <div
                 key={idx}
                 onClick={hl.action}
-                className={`bg-[#FDF3EF] p-5 sm:p-7 flex flex-col justify-between space-y-5 cursor-pointer hover:bg-[#FCE8E0] transition-colors border border-orange-100 ${
-                  idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
-                }`}
+                className={`bg-[#FDF3EF] p-5 sm:p-7 flex flex-col justify-between space-y-5 cursor-pointer hover:bg-[#FCE8E0] transition-colors border border-orange-100 ${idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
+                  }`}
               >
                 <div className="space-y-4">
                   <Icon className="w-7 h-7 text-orange-600 stroke-[1.5]" />
@@ -321,9 +320,8 @@ export const LandingPageView = ({
                 onSelectCategory(mat.id);
                 onNavigateMarketplace();
               }}
-              className={`group cursor-pointer flex flex-col justify-between bg-white border border-slate-200 hover:border-slate-400 transition-all ${
-                idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
-              }`}
+              className={`group cursor-pointer flex flex-col justify-between bg-white border border-slate-200 hover:border-slate-400 transition-all ${idx === 2 ? 'sm:col-span-2 lg:col-span-1' : ''
+                }`}
             >
               <div className="relative h-60 overflow-hidden bg-slate-100">
                 <img
@@ -344,17 +342,12 @@ export const LandingPageView = ({
                   </div>
                   <p className="text-xs text-slate-500">{mat.spec} • {mat.subPrice}</p>
                 </div>
-
                 <button
                   type="button"
-                  className={`w-full py-2.5 px-4 text-[11px] font-bold uppercase tracking-wider flex items-center justify-between transition-colors ${
-                    idx === 0
-                      ? 'bg-orange-600 text-white group-hover:bg-orange-700'
-                      : 'bg-white border border-slate-300 text-slate-900 group-hover:bg-slate-900 group-hover:text-white'
-                  }`}
+                  className="w-full py-3 px-4 bg-white border border-orange-100 text-black text-[11px] font-bold uppercase tracking-wider flex items-center justify-between rounded-sm shadow-[0_2px_6px_rgba(0,0,0,0.15)] hover:bg-orange-600 hover:text-white hover:border-orange-500 hover:shadow-md transition-all duration-300 group/btn"
                 >
                   <span>{lang === 'hi' ? 'भाव देखें' : 'View Details'}</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4 text-orange-500 group-hover/btn:text-white transition-all duration-300 group-hover/btn:translate-x-1" />
                 </button>
               </div>
             </div>

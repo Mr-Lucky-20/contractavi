@@ -32,6 +32,8 @@ import { useCart } from '../context/CartContext';
 import api from '../services/api';
 import SupplierDeskView from './SupplierDeskView';
 import MarketplaceView from './MarketplaceView';
+import BuildCoinIcon from './BuildCoinIcon';
+import BillingReceiptModal from './BillingReceiptModal';
 
 export const ProfileView = ({
   onNavigateOrders,
@@ -68,6 +70,17 @@ export const ProfileView = ({
   const [supplierOrders, setSupplierOrders] = useState([]);
   const [supplierStats, setSupplierStats] = useState({ itemsCount: 0, ordersCount: 0, recentOrders: [] });
   const [buyerOrders, setBuyerOrders] = useState([]);
+  const [walletData, setWalletData] = useState(null);
+  const [rewardConfig, setRewardConfig] = useState({
+    coinsPerBuyerReferral: 20,
+    coinsPerSupplierReferral: 40,
+    coinsPerRupee: 4,
+    minRedeemCoins: 20,
+  });
+  const [exchangeInput, setExchangeInput] = useState('20');
+  const [exchangeBusy, setExchangeBusy] = useState(false);
+  const [exchangeMsg, setExchangeMsg] = useState(null);
+  const [receiptOrder, setReceiptOrder] = useState(null);
 
   const isSupplier = isSupplierAuthenticated;
 
@@ -144,7 +157,51 @@ export const ProfileView = ({
           setBuyerOrders(getLocalOrdersCache());
         });
     }
+
+    // Fetch live BP Coin wallet & admin-configured rates
+    const activeToken = isSupplier
+      ? localStorage.getItem('struct_auth_token')
+      : localStorage.getItem('buildplus_user_token');
+    if (activeToken) {
+      api
+        .get('/rewards/wallet', { headers: { Authorization: `Bearer ${activeToken}` } })
+        .then((res) => {
+          if (res.data?.success) {
+            setWalletData(res.data.wallet);
+            if (res.data.config) setRewardConfig(res.data.config);
+          }
+        })
+        .catch(() => {});
+    }
   }, [isSupplier, isUserAuthenticated, buyerUser]);
+
+  const handleExchangeCoins = async (e) => {
+    e.preventDefault();
+    setExchangeMsg(null);
+    const activeToken = isSupplier
+      ? localStorage.getItem('struct_auth_token')
+      : localStorage.getItem('buildplus_user_token');
+    if (!activeToken) return;
+    setExchangeBusy(true);
+    try {
+      const res = await api.post(
+        '/rewards/exchange',
+        { coins: Number(exchangeInput) || 0 },
+        { headers: { Authorization: `Bearer ${activeToken}` } }
+      );
+      if (res.data?.success) {
+        setWalletData(res.data.wallet);
+        setExchangeMsg({ type: 'success', text: res.data.message });
+      }
+    } catch (err) {
+      setExchangeMsg({
+        type: 'error',
+        text: err.response?.data?.message || 'Exchange failed.',
+      });
+    } finally {
+      setExchangeBusy(false);
+    }
+  };
 
   // Not logged in state
   if (!isSupplierAuthenticated && !isUserAuthenticated) {
@@ -492,7 +549,14 @@ export const ProfileView = ({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setReceiptOrder(ord)}
+                          className="px-3 py-2 bg-[#163A5F] hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap"
+                        >
+                          Receipt / Bill
+                        </button>
                         <a
                           href={`https://wa.me/91${String(ord.phone || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${ord.contractorName}, regarding your order ${ord.orderCode} at ${owner?.storeName}: `)}`}
                           target="_blank"
@@ -696,35 +760,65 @@ export const ProfileView = ({
                 (() => {
                   const rawPrefix = (personalName || 'USER').replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'USER';
                   const rawId = String((isSupplier ? owner?.id || owner?._id : buyerUser?.id || buyerUser?._id) || '2026').slice(-4).toUpperCase();
-                  const referralCode = `BP-${rawPrefix}${rawId}`;
-                  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://buildplus.onrender.com';
+                  const referralCode = walletData?.referralCode || `BP-${rawPrefix}${rawId}`;
+                  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://buildplus.shop';
                   const referralLink = `${origin}/?ref=${referralCode}`;
+                  const coinsPerRupee = rewardConfig?.coinsPerRupee || 4;
+                  const coinBalance = walletData?.coinBalance ?? 0;
+                  const previewRupees = (Math.max(0, Number(exchangeInput) || 0) / coinsPerRupee).toFixed(2);
 
                   return (
                     <div className="p-5 sm:p-6 space-y-5 text-xs">
-                      <div className="p-4 bg-[#FDF3EF] border border-orange-200 space-y-2">
-                        <div className="flex items-center gap-2 font-extrabold text-sm text-slate-950">
-                          <Gift className="w-5 h-5 text-orange-600" />
-                          <span>
+                      {/* BP Coin Hero Banner */}
+                      <div className="p-4 bg-[#FDF3EF] border border-orange-200 flex flex-col sm:flex-row sm:items-center gap-4">
+                        <BuildCoinIcon size={52} />
+                        <div className="space-y-1 flex-1">
+                          <div className="font-extrabold text-sm text-slate-950">
                             {lang === 'hi'
-                              ? 'हर सफल रेफरल पर ₹250 से ₹500 तक कमाएं!'
-                              : 'Earn ₹250 – ₹500 Reward Credits on Every Referral!'}
-                          </span>
+                              ? `हर रेफरल पर ${rewardConfig.coinsPerBuyerReferral}–${rewardConfig.coinsPerSupplierReferral} BP कॉइन कमाएं!`
+                              : `Earn ${rewardConfig.coinsPerBuyerReferral}–${rewardConfig.coinsPerSupplierReferral} BP Coins per Referral!`}
+                          </div>
+                          <p className="text-slate-700 leading-relaxed">
+                            {lang === 'hi'
+                              ? `लाइव एक्सचेंज रेट: ${coinsPerRupee} BP कॉइन = ₹1 (बायर रेफर: ${rewardConfig.coinsPerBuyerReferral} कॉइन, सप्लायर रेफर: ${rewardConfig.coinsPerSupplierReferral} कॉइन)।`
+                              : `Live exchange rate: ${coinsPerRupee} BP Coins = ₹1 (Buyer invite: ${rewardConfig.coinsPerBuyerReferral} coins, Supplier invite: ${rewardConfig.coinsPerSupplierReferral} coins).`}
+                          </p>
                         </div>
-                        <p className="text-slate-700 leading-relaxed">
-                          {lang === 'hi'
-                            ? 'अपने ठेकेदार दोस्तों या शॉपकीपर को BUILDPLUS पर आमंत्रित करें। पहले ऑर्डर या शॉप लाइव होने पर इनाम सीधे आपके खाते में जुड़ता है।'
-                            : 'Share your unique referral link or QR code with fellow contractors and shopkeepers. Earn ₹250 when a buyer places their first order, and ₹500 when a shopkeeper registers their depot.'}
-                        </p>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="p-4 bg-[#FAF9F7] border border-slate-200 space-y-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                            {lang === 'hi' ? 'आपका रेफरल कोड' : 'Your Referral Code'}
+                      {/* Wallet Cards */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div className="p-4 bg-[#FAF9F7] border border-slate-200 space-y-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                            {lang === 'hi' ? 'उपलब्ध BP कॉइन' : 'BP Coin Balance'}
+                          </span>
+                          <div className="flex items-center gap-2 font-extrabold text-2xl text-slate-950">
+                            <BuildCoinIcon size={24} />
+                            <span>{coinBalance}</span>
+                          </div>
+                          <span className="text-[11px] text-slate-500 block">
+                            ≈ ₹{(coinBalance / coinsPerRupee).toFixed(2)} value
+                          </span>
+                        </div>
+
+                        <div className="p-4 bg-[#FAF9F7] border border-slate-200 space-y-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                            {lang === 'hi' ? 'वॉलेट बैलेंस (₹)' : 'Exchanged Wallet (₹)'}
+                          </span>
+                          <div className="font-extrabold text-2xl text-emerald-700">
+                            ₹{(walletData?.rewardWalletBalance ?? 0).toFixed(2)}
+                          </div>
+                          <span className="text-[11px] text-slate-500 block">
+                            {walletData?.referralCount ?? 0} {lang === 'hi' ? 'सफल रेफरल' : 'referrals joined'}
+                          </span>
+                        </div>
+
+                        <div className="p-4 bg-[#FAF9F7] border border-slate-200 space-y-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                            {lang === 'hi' ? 'रेफरल कोड' : 'Referral Code'}
                           </span>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono font-extrabold text-lg text-slate-950 tracking-wider">
+                            <span className="font-mono font-extrabold text-sm text-slate-950 truncate">
                               {referralCode}
                             </span>
                             <button
@@ -734,24 +828,68 @@ export const ProfileView = ({
                                 setRefCopied(true);
                                 setTimeout(() => setRefCopied(false), 2000);
                               }}
-                              className="px-3 py-1.5 bg-slate-900 text-white font-bold inline-flex items-center gap-1"
+                              className="px-2 py-1 bg-slate-900 text-white text-[10px] font-bold inline-flex items-center gap-1 shrink-0"
                             >
-                              {refCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                              <span>{refCopied ? 'Copied' : 'Copy'}</span>
+                              {refCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                              <span>{refCopied ? 'OK' : 'Copy'}</span>
                             </button>
                           </div>
                         </div>
+                      </div>
 
-                        <div className="p-4 bg-[#FAF9F7] border border-slate-200 space-y-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                            {lang === 'hi' ? 'रेफरल वॉलेट बैलेंस' : 'Referral Rewards Earned'}
+                      {/* Coin Exchange System */}
+                      <form
+                        onSubmit={handleExchangeCoins}
+                        className="p-4 bg-white border border-slate-200 space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-extrabold text-xs uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                            <BuildCoinIcon size={18} />
+                            <span>{lang === 'hi' ? 'BP कॉइन को ₹ में बदलें' : 'Exchange BP Coins to ₹ Wallet'}</span>
                           </span>
-                          <div className="font-extrabold text-2xl text-emerald-700">₹0</div>
-                          <span className="text-[11px] text-slate-500 block">
-                            {lang === 'hi' ? 'शेयर करके कमाना शुरू करें' : 'Share your link below to start earning'}
+                          <span className="px-2 py-0.5 bg-[#FDF3EF] border border-orange-200 text-orange-700 text-[10px] font-bold">
+                            {coinsPerRupee} Coins = ₹1 • Min {rewardConfig.minRedeemCoins}
                           </span>
                         </div>
-                      </div>
+
+                        {exchangeMsg && (
+                          <div
+                            className={`p-2.5 border text-xs font-semibold ${
+                              exchangeMsg.type === 'success'
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                                : 'bg-rose-50 border-rose-200 text-rose-700'
+                            }`}
+                          >
+                            {exchangeMsg.text}
+                          </div>
+                        )}
+
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                          <input
+                            type="number"
+                            min={rewardConfig.minRedeemCoins}
+                            step="1"
+                            value={exchangeInput}
+                            onChange={(e) => setExchangeInput(e.target.value)}
+                            className="flex-1 px-3 py-2 bg-[#FAF9F7] border border-slate-300 text-xs font-bold text-slate-950 focus:outline-none focus:border-orange-600"
+                            placeholder="Coins to exchange"
+                          />
+                          <div className="px-3 py-2 bg-[#FAF9F7] border border-slate-200 text-xs font-bold text-emerald-700 text-center">
+                            = ₹{previewRupees}
+                          </div>
+                          <button
+                            type="submit"
+                            disabled={exchangeBusy}
+                            className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+                          >
+                            {exchangeBusy
+                              ? '...'
+                              : lang === 'hi'
+                              ? 'एक्सचेंज करें'
+                              : 'Exchange Now'}
+                          </button>
+                        </div>
+                      </form>
 
                       <div className="space-y-2">
                         <label className="block font-bold text-slate-700">
@@ -773,6 +911,29 @@ export const ProfileView = ({
                             {lang === 'hi' ? 'लिंक कॉपी' : 'Copy Link'}
                           </button>
                         </div>
+
+                      {/* Coin Transaction History */}
+                      {(walletData?.transactions || []).length > 0 && (
+                        <div className="pt-2 space-y-2">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            {lang === 'hi' ? 'हाल के कॉइन लेन-देन' : 'Recent Coin Activity'}
+                          </div>
+                          <div className="divide-y divide-slate-100 border border-slate-200 bg-white">
+                            {walletData.transactions.slice(0, 6).map((tx, i) => (
+                              <div key={i} className="px-3 py-2 flex items-center justify-between text-[11px]">
+                                <span className="text-slate-700 truncate pr-2">{tx.note}</span>
+                                <span
+                                  className={`font-extrabold shrink-0 ${
+                                    tx.type === 'earn' ? 'text-emerald-700' : 'text-orange-600'
+                                  }`}
+                                >
+                                  {tx.type === 'earn' ? `+${tx.coins} Coins` : `-${tx.coins} → ₹${tx.rupees}`}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -1197,6 +1358,13 @@ export const ProfileView = ({
           )}
         </main>
       </div>
+
+      <BillingReceiptModal
+        isOpen={!!receiptOrder}
+        onClose={() => setReceiptOrder(null)}
+        order={receiptOrder}
+        shopInfo={isSupplier ? owner : null}
+      />
     </div>
   );
 };

@@ -39,6 +39,7 @@ export const MarketplaceView = ({
   onOpenRfq,
   onOpenCompare,
   onOpenQr,
+  onOpenShop,
   onRefreshVendors,
 }) => {
   const { t, lang } = useLang();
@@ -447,6 +448,7 @@ export const MarketplaceView = ({
                   onOpenRfq={onOpenRfq}
                   onOpenCompare={onOpenCompare}
                   onOpenQr={onOpenQr}
+                  onOpenShop={onOpenShop}
                   onVendorUpdated={onRefreshVendors}
                 />
               ))}

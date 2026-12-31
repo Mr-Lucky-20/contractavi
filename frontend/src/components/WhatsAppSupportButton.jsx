@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { MessageCircle, X, Send, ShieldCheck } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 
-const SUPPORT_WHATSAPP_NUMBER = '919826100000';
+const SUPPORT_WHATSAPP_NUMBER = '919926587416';
 
 export const WhatsAppSupportButton = () => {
   const { lang } = useLang();

@@ -1,9 +1,12 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { Owner } from '../models/Owner.js';
 import { User } from '../models/User.js';
 import { Inventory } from '../models/Inventory.js';
 import { validatePhoneNumber, validateEmail } from '../utils/validationHelpers.js';
+import { getJwtSecret } from '../middleware/authMiddleware.js';
+import { buildReferralCode, awardReferralCoins } from './rewardController.js';
 
 export const registerOwnerSchema = z.object({
   storeName: z.string().min(2).max(100),
@@ -26,9 +29,15 @@ export const loginOwnerSchema = z.object({
 });
 
 const generateToken = (id) => {
-  const secret = process.env.JWT_SECRET || 'super_secret_jwt_key_cg_2026';
-  return jwt.sign({ id }, secret, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+  return jwt.sign({ id }, getJwtSecret(), { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 };
+
+function safeTimingEqual(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
 export const register = async (req, res) => {
   try {
@@ -241,7 +250,7 @@ export const getMe = async (req, res) => {
 
 export const registerUser = async (req, res) => {
   try {
-    const { fullName, email, password, phone, role, preferredCity } = req.body;
+    const { fullName, email, password, phone, role, preferredCity, referralCode } = req.body;
     const emailCheck = validateEmail(email);
     if (!emailCheck.isValid) {
       return res.status(400).json({ success: false, message: emailCheck.error });
@@ -250,14 +259,29 @@ export const registerUser = async (req, res) => {
     if (existing) {
       return res.status(409).json({ success: false, message: 'Email already registered.' });
     }
+    if (!password || String(password).length < 8) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 8 characters long.' });
+    }
     const user = await User.create({
       fullName: fullName || 'Site Contractor',
       email: emailCheck.email,
-      password: password || 'password123',
+      password: String(password),
       phone: phone || '',
       role: role || 'Contractor',
       preferredCity: preferredCity || 'Bhilai',
+      referredBy: referralCode ? String(referralCode).trim().toUpperCase() : null,
     });
+    user.referralCode = buildReferralCode(user.fullName, user._id);
+    await user.save();
+
+    if (referralCode) {
+      awardReferralCoins({
+        referralCode,
+        newAccountType: 'buyer',
+        newAccountName: user.fullName,
+      }).catch(() => {});
+    }
+
     const token = generateToken(user._id);
     return res.status(201).json({
       success: true,
@@ -270,6 +294,7 @@ export const registerUser = async (req, res) => {
         phone: user.phone,
         role: user.role,
         preferredCity: user.preferredCity,
+        referralCode: user.referralCode,
       },
     });
   } catch (err) {
@@ -380,8 +405,7 @@ export const updateUserProfile = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Authentication required.' });
     }
     const token = authHeader.split(' ')[1];
-    const secret = process.env.JWT_SECRET || 'super_secret_jwt_key_cg_2026';
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, getJwtSecret());
 
     const user = await User.findById(decoded.id);
     if (!user) {
@@ -463,8 +487,8 @@ export const whatsappLogin = async (req, res) => {
     if (!user) {
       user = await User.create({
         fullName: (fullName && fullName.trim()) || `WhatsApp User (${digits.slice(-4)})`,
-        email: `wa_${digits}@whatsapp.buildplus.in`,
-        password: `wa_${digits}_auth_2026`,
+        email: `wa_${digits}@whatsapp.buildplus.shop`,
+        password: crypto.randomBytes(24).toString('hex'),
         phone: phoneCheck.formatted,
         role: 'Contractor',
         preferredCity: preferredCity || 'Bhilai',
@@ -490,24 +514,27 @@ export const whatsappLogin = async (req, res) => {
   }
 };
 
-// POST /api/auth/admin/login - Server-verified Admin JWT login
+// POST /api/auth/admin/login - Server-verified Admin JWT login (timing-safe, env-only)
 export const adminLogin = async (req, res) => {
   try {
-    const { secretKey, username = 'admin@buildplus.cg' } = req.body || {};
-    const validKeys = [
-      process.env.ADMIN_SECRET_KEY,
-      'CG_ADMIN_2026',
-      'buildplus_secret_admin',
-      'admin123',
-    ].filter(Boolean);
+    const { secretKey, username = 'admin@buildplus.shop' } = req.body || {};
+    const configuredKey = process.env.ADMIN_SECRET_KEY ? String(process.env.ADMIN_SECRET_KEY).trim() : '';
 
-    if (!secretKey || !validKeys.includes(String(secretKey).trim())) {
+    if (!configuredKey) {
+      return res.status(503).json({
+        success: false,
+        message: 'Admin authentication is not configured on the server. Set ADMIN_SECRET_KEY in environment variables.',
+      });
+    }
+
+    const providedKey = secretKey ? String(secretKey).trim() : '';
+    if (!providedKey || !safeTimingEqual(providedKey, configuredKey)) {
       return res.status(401).json({ success: false, message: 'Invalid Admin Secret Key.' });
     }
 
     const token = jwt.sign(
-      { role: 'SUPER_ADMIN', isAdmin: true, username: String(username).trim() || 'admin@buildplus.cg' },
-      process.env.JWT_SECRET || 'super_secret_jwt_key_cg_2026',
+      { role: 'SUPER_ADMIN', isAdmin: true, username: String(username).trim() || 'admin@buildplus.shop' },
+      getJwtSecret(),
       { expiresIn: '24h' }
     );
 
@@ -516,7 +543,7 @@ export const adminLogin = async (req, res) => {
       token,
       admin: {
         role: 'SUPER_ADMIN',
-        username: String(username).trim() || 'admin@buildplus.cg',
+        username: String(username).trim() || 'admin@buildplus.shop',
         sessionStart: new Date().toISOString(),
       },
     });

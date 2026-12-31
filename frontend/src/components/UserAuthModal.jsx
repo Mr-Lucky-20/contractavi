@@ -129,8 +129,8 @@ export const UserAuthModal = ({ isOpen, onClose, onOpenPrivacy }) => {
           </button>
         </header>
 
-        {/* Tab switch */}
-        <div className="grid grid-cols-3 p-1 bg-slate-100 rounded-xl text-xs font-semibold gap-1">
+        {/* Tab switch (WhatsApp Login hidden until server-side OTP provider is configured) */}
+        <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-xs font-semibold gap-1">
           <button
             type="button"
             onClick={() => {
@@ -142,19 +142,6 @@ export const UserAuthModal = ({ isOpen, onClose, onOpenPrivacy }) => {
             }`}
           >
             {lang === 'hi' ? 'ईमेल लॉगिन' : 'Email Login'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('whatsapp');
-              setAuthError(null);
-            }}
-            className={`py-2 rounded-lg transition-all flex items-center justify-center gap-1 ${
-              mode === 'whatsapp' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-emerald-700'
-            }`}
-          >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>WhatsApp</span>
           </button>
           <button
             type="button"
@@ -178,8 +165,8 @@ export const UserAuthModal = ({ isOpen, onClose, onOpenPrivacy }) => {
           </div>
         )}
 
-        {/* WhatsApp Login Form */}
-        {mode === 'whatsapp' && (
+        {/* WhatsApp Login Form (Temporarily hidden) */}
+        {false && mode === 'whatsapp' && (
           <div className="space-y-3.5 text-xs">
             <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 space-y-1">
               <div className="font-bold flex items-center gap-1.5">

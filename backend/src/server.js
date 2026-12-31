@@ -13,6 +13,7 @@ import vendorRoutes from './routes/vendorRoutes.js';
 import inventoryRoutes from './routes/inventoryRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import { analyticsRouter, exportRouter } from './routes/analyticsRoutes.js';
+import rewardRoutes from './routes/rewardRoutes.js';
 import { Owner } from './models/Owner.js';
 import { seedDatabase } from './utils/seedData.js';
 
@@ -30,6 +31,8 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+app.disable('x-powered-by');
+
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -38,9 +41,28 @@ app.use(
   })
 );
 
+const allowedOrigins = [
+  'https://buildplus.shop',
+  'https://www.buildplus.shop',
+  'http://localhost:5173',
+  'http://localhost:5000',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5000',
+  ...(process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    : []),
+];
+
 app.use(
   cors({
-    origin: true,
+    origin: (origin, callback) => {
+      // Allow same-origin / server-to-server requests with no Origin header
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin) || /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origin not allowed by CORS policy'));
+    },
     credentials: true,
   })
 );
@@ -60,6 +82,7 @@ app.use('/api/inventory', inventoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/export', exportRouter);
+app.use('/api/rewards', rewardRoutes);
 
 if (fs.existsSync(frontendDistPath)) {
   app.use(express.static(frontendDistPath));
@@ -77,10 +100,11 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-  const status = err.statusCode || 500;
+  const status = err.statusCode || (err.message === 'Origin not allowed by CORS policy' ? 403 : 500);
+  const isProd = process.env.NODE_ENV === 'production';
   res.status(status).json({
     success: false,
-    message: err.message || 'Server error',
+    message: isProd && status >= 500 ? 'Internal server error' : err.message || 'Server error',
   });
 });
 
@@ -88,9 +112,12 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    const ownerCount = await Owner.countDocuments();
-    if (ownerCount === 0) {
-      await seedDatabase();
+    const shouldSeed = process.env.NODE_ENV !== 'production' || process.env.ENABLE_SEED === 'true';
+    if (shouldSeed) {
+      const ownerCount = await Owner.countDocuments();
+      if (ownerCount === 0) {
+        await seedDatabase();
+      }
     }
 
     app.listen(PORT, () => {

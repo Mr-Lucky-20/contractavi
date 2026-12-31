@@ -6,11 +6,13 @@ import {
 import { ReportSync } from '../models/ReportSync.js';
 
 function parseFilters(query = {}) {
-  const allowedRanges = new Set(['today', '7d', '30d', 'multi_month', 'all']);
+  const allowedRanges = new Set(['1h', 'today', '7d', '30d', 'multi_month', 'all', 'custom']);
   const dateRange = allowedRanges.has(query.dateRange) ? query.dateRange : 'all';
+  const customStart = query.startDate ? String(query.startDate).trim() : null;
+  const customEnd = query.endDate ? String(query.endDate).trim() : null;
   const category = query.category && String(query.category).trim() ? String(query.category).trim() : 'all';
   const supplierId = query.supplierId && String(query.supplierId).trim() ? String(query.supplierId).trim() : 'all';
-  return { dateRange, category, supplierId };
+  return { dateRange, customStart, customEnd, category, supplierId };
 }
 
 /**

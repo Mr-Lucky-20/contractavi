@@ -123,8 +123,10 @@ If you prefer setting up manually without Blueprint:
 4. Scroll down to **Environment Variables** -> Click **Add Environment Variable**:
    - `NODE_ENV` = `production`
    - `PORT` = `10000`
-   - `JWT_SECRET` = `super_secret_jwt_key_chhattisgarh_2026`
-   - `MONGODB_URI` = `mongodb+srv://admin:StrongPass123!@cluster0.abcde.mongodb.net/hyperlocal_construction?retryWrites=true&w=majority`
+   - `JWT_SECRET` = `<generate-a-random-64-char-secret>`
+   - `ADMIN_SECRET_KEY` = `<generate-a-strong-admin-passkey>`
+   - `MONGODB_URI` = `<your-mongodb-atlas-connection-string>`
+   - `ALLOWED_ORIGINS` = `https://buildplus.shop,https://www.buildplus.shop`
 5. Click **Create Web Service**.
 
 ---
@@ -150,9 +152,7 @@ If you prefer setting up manually without Blueprint:
    - On the Free tier, Render automatically spins down services after **15 minutes** of no traffic to save computing resources.
    - When someone visits your URL after it went to sleep, it takes **~30 to 50 seconds** to wake up. This is completely normal on Render's free tier.
    - Once awake, all requests respond instantly.
-2. **Pre-Seeded Accounts Ready to Test**:
-   - When the server boots for the first time, it automatically populates the database with certified Chhattisgarh yards in Bhilai, Bilaspur, Raipur, Korba, and Raigarh!
-   - You can log into the Supplier Hub with:
-     - **Email**: `bhilai.steel@example.com`
-     - **Password**: `password123`
-     *(Or `mahanadi.materials@example.com` / `password123`)*
+2. **Production Account Security**:
+   - Automatic demo seeding is **disabled** when `NODE_ENV=production` (unless `ENABLE_SEED=true` is explicitly set).
+   - Register your real Supplier and Buyer accounts through the UI after deployment.
+   - Admin login requires `ADMIN_SECRET_KEY` to be set in Render's Environment Variables.

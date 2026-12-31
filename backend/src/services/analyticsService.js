@@ -14,9 +14,16 @@ const MON_TO_SUN_ORDER = [1, 2, 3, 4, 5, 6, 0];
 /**
  * Compute start Date for supported dateRange presets.
  */
-export function resolveDateRangeStart(dateRange = 'all', now = new Date()) {
+export function resolveDateRangeStart(dateRange = 'all', now = new Date(), customStart = null) {
+  if (dateRange === 'custom' && customStart) {
+    const parsed = new Date(customStart);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
   const ref = new Date(now);
   switch (dateRange) {
+    case '1h': {
+      return new Date(ref.getTime() - 60 * 60 * 1000);
+    }
     case 'today': {
       const start = new Date(ref);
       start.setHours(0, 0, 0, 0);
@@ -156,15 +163,29 @@ export function normalizeOrderFinancials(order, categoryFilter = 'all') {
  */
 export function aggregateAnalyticsFromOrders(
   rawOrders,
-  { scope = 'supplier', supplierMap = {}, dateRange = 'all', category = 'all', supplierId = 'all', now = new Date() } = {}
+  {
+    scope = 'supplier',
+    supplierMap = {},
+    dateRange = 'all',
+    customStart = null,
+    customEnd = null,
+    category = 'all',
+    supplierId = 'all',
+    now = new Date(),
+  } = {}
 ) {
-  const startDate = resolveDateRangeStart(dateRange, now);
+  const startDate = resolveDateRangeStart(dateRange, now, customStart);
+  const endDate =
+    dateRange === 'custom' && customEnd && !Number.isNaN(new Date(customEnd).getTime())
+      ? new Date(customEnd)
+      : null;
 
   const activeOrders = [];
   for (const raw of rawOrders) {
     if (raw.status === 'Cancelled') continue;
     const created = raw.createdAt ? new Date(raw.createdAt) : new Date();
     if (startDate && created < startDate) continue;
+    if (endDate && created > endDate) continue;
     if (scope === 'admin' && supplierId && supplierId !== 'all') {
       if (String(raw.ownerId) !== String(supplierId)) continue;
     }
@@ -475,6 +496,8 @@ export async function getAnalyticsData({
   scope,
   ownerId = null,
   dateRange = 'all',
+  customStart = null,
+  customEnd = null,
   category = 'all',
   supplierId = 'all',
 } = {}) {
@@ -491,9 +514,15 @@ export async function getAnalyticsData({
     }
   }
 
-  const startDate = resolveDateRangeStart(dateRange);
-  if (startDate) {
-    query.createdAt = { $gte: startDate };
+  const startDate = resolveDateRangeStart(dateRange, new Date(), customStart);
+  const endDate =
+    dateRange === 'custom' && customEnd && !Number.isNaN(new Date(customEnd).getTime())
+      ? new Date(customEnd)
+      : null;
+  if (startDate || endDate) {
+    query.createdAt = {};
+    if (startDate) query.createdAt.$gte = startDate;
+    if (endDate) query.createdAt.$lte = endDate;
   }
 
   if (category && category !== 'all') {
@@ -519,6 +548,8 @@ export async function getAnalyticsData({
     scope,
     supplierMap,
     dateRange,
+    customStart,
+    customEnd,
     category,
     supplierId: scope === 'admin' ? supplierId : 'all',
   });

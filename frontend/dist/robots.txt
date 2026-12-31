@@ -1,0 +1,12 @@
+# BUILDPLUS — robots.txt (buildplus.shop)
+
+User-agent: *
+Allow: /
+
+# Protect API routes and private developer/admin URL from search indexing
+Disallow: /api/
+Disallow: /dev-portal-9f4e2a7c8b1d03e6f5a94c2e8d7b1a60f3c4e982b71d55a0
+Disallow: /admin/
+Disallow: /supplier/analytics
+
+Sitemap: https://buildplus.shop/sitemap.xml

@@ -25,6 +25,7 @@ export const DepotCard = ({
   onOpenRfq,
   onOpenCompare,
   onOpenQr,
+  onOpenShop,
   onVendorUpdated,
 }) => {
   const { t, lang } = useLang();
@@ -92,6 +93,16 @@ export const DepotCard = ({
     >
       {/* 1. Header Information */}
       <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/60">
+        {onOpenShop && (
+          <button
+            type="button"
+            onClick={() => onOpenShop(vendor)}
+            className="mb-2 text-[11px] font-bold text-orange-600 hover:underline inline-flex items-center gap-1"
+          >
+            <span>{lang === 'hi' ? 'पूरी दुकान का मेन्यू और थीम देखें' : 'Open Shop Menu & All Materials'}</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        )}
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="space-y-1.5 min-w-0 flex-1">
             {/* Badges strip */}

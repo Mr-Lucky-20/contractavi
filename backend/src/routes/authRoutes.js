@@ -29,8 +29,13 @@ router.post('/user/register', authLimiter, registerUser);
 router.post('/user/login', authLimiter, loginUser);
 router.put('/user/profile', updateUserProfile);
 
-// WhatsApp Login endpoint (Buyer & Supplier)
-router.post('/whatsapp-login', authLimiter, whatsappLogin);
+// WhatsApp Login endpoint (temporarily disabled until server-side OTP provider is configured)
+router.post('/whatsapp-login', authLimiter, (req, res) => {
+  return res.status(503).json({
+    success: false,
+    message: 'WhatsApp login is temporarily disabled. Please use Email & Password login.',
+  });
+});
 
 // Admin Secret Login endpoint
 router.post('/admin/login', authLimiter, adminLogin);

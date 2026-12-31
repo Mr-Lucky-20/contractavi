@@ -118,6 +118,10 @@ export const createOrder = async (req, res) => {
   }
 };
 
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 export const getBuyerOrders = async (req, res) => {
   try {
     const { buyerUserId, phone, email, orderCodes } = req.query;
@@ -132,7 +136,7 @@ export const getBuyerOrders = async (req, res) => {
     if (phone && phone.trim()) {
       const digits = phone.replace(/\D/g, '').slice(-10);
       if (digits.length >= 8) {
-        orConditions.push({ phone: new RegExp(digits + '$') });
+        orConditions.push({ phone: new RegExp(escapeRegex(digits) + '$') });
       }
     }
     if (orderCodes && orderCodes.trim()) {
@@ -230,6 +234,20 @@ export const adjustOrder = async (req, res) => {
     const order = await Order.findById(id);
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order / Enquiry not found.' });
+    }
+
+    // Strict ownership check (prevent IDOR): only Admin, order's Supplier, or order's Buyer may adjust
+    const isAdminActor = Boolean(req.admin?.role === 'SUPER_ADMIN');
+    const isOwnerActor = Boolean(req.owner && String(order.ownerId) === String(req.owner._id));
+    const isBuyerActor = Boolean(
+      req.user && order.buyerUserId && String(order.buyerUserId) === String(req.user._id)
+    );
+
+    if (!isAdminActor && !isOwnerActor && !isBuyerActor) {
+      return res.status(403).json({
+        success: false,
+        message: 'Forbidden: you do not have permission to modify this order.',
+      });
     }
 
     if (Array.isArray(items) && items.length > 0) {

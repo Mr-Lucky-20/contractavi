@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import { Owner } from '../models/Owner.js';
@@ -6,13 +7,17 @@ import { connectDB, closeDB } from '../config/db.js';
 
 dotenv.config();
 
+// Never bake a weak shared password into source control.
+const getSeedPassword = () =>
+  process.env.SEED_DEFAULT_PASSWORD || crypto.randomBytes(16).toString('base64url');
+
 export const initialSuppliers = [
   {
     storeName: 'Bhilai Ispat & TMT Steel Depot',
     contactPerson: 'Arunav Agrawal',
     contact: '+91 94252 88411',
     email: 'bhilai.steel@example.com',
-    password: 'password123',
+    password: getSeedPassword(),
     physicalAddress: 'Plot 12-B, Light Industrial Area, Nandini Road, Bhilai',
     city: 'Bhilai',
     pincode: '490026',
@@ -84,7 +89,7 @@ export const initialSuppliers = [
     contactPerson: 'Suresh Chandra Sharma',
     contact: '+91 98271 22980',
     email: 'mahanadi.materials@example.com',
-    password: 'password123',
+    password: getSeedPassword(),
     physicalAddress: 'Sector C, Sirgitti Industrial Area, Bilaspur',
     city: 'Bilaspur',
     pincode: '495004',
@@ -156,7 +161,7 @@ export const initialSuppliers = [
     contactPerson: 'Pradeep Dewangan',
     contact: '+91 97555 33214',
     email: 'raipur.infra@example.com',
-    password: 'password123',
+    password: getSeedPassword(),
     physicalAddress: 'Ring Road No. 2, Near Tatibandh Chowk, Raipur',
     city: 'Raipur',
     pincode: '492099',
@@ -228,7 +233,7 @@ export const initialSuppliers = [
     contactPerson: 'Kailash Verma',
     contact: '+91 98261 77334',
     email: 'korba.ash@example.com',
-    password: 'password123',
+    password: getSeedPassword(),
     physicalAddress: 'Industrial Area, Near Transport Nagar, Korba',
     city: 'Korba',
     pincode: '495677',
@@ -300,7 +305,7 @@ export const initialSuppliers = [
     contactPerson: 'Dharmendra Sahu',
     contact: '+91 94060 99120',
     email: 'raigarh.steel@example.com',
-    password: 'password123',
+    password: getSeedPassword(),
     physicalAddress: 'Raigarh-Gharghoda Highway, Industrial Area, Raigarh',
     city: 'Raigarh',
     pincode: '496001',

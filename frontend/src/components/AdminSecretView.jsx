@@ -20,11 +20,13 @@ import {
   MessageCircle,
   Download,
   IndianRupee,
+  Coins,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { MANDI_BENCHMARKS } from './MandiSpotGrid';
 import SalesAnalyticsDashboard from './SalesAnalyticsDashboard';
 import BuildPlusLogo from './BuildPlusLogo';
+import BuildCoinIcon from './BuildCoinIcon';
 import api from '../services/api';
 
 const formatINR = (val) =>
@@ -66,6 +68,47 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
   const [overviewData, setOverviewData] = useState(null);
   const [selectedOrderIdx, setSelectedOrderIdx] = useState(0);
   const [orderStatusFilter, setOrderStatusFilter] = useState('All');
+  const [rewardForm, setRewardForm] = useState({
+    coinsPerBuyerReferral: 20,
+    coinsPerSupplierReferral: 40,
+    coinsPerRupee: 4,
+    minRedeemCoins: 20,
+  });
+  const [rewardSaving, setRewardSaving] = useState(false);
+
+  const fetchRewardConfig = useCallback(async () => {
+    try {
+      const res = await api.get('/rewards/config');
+      if (res.data?.success && res.data?.config) {
+        setRewardForm({
+          coinsPerBuyerReferral: res.data.config.coinsPerBuyerReferral,
+          coinsPerSupplierReferral: res.data.config.coinsPerSupplierReferral,
+          coinsPerRupee: res.data.config.coinsPerRupee,
+          minRedeemCoins: res.data.config.minRedeemCoins,
+        });
+      }
+    } catch {}
+  }, []);
+
+  const handleSaveRewardConfig = async (e) => {
+    e.preventDefault();
+    const token = localStorage.getItem('buildplus_admin_token');
+    if (!token) return;
+    setRewardSaving(true);
+    try {
+      const res = await api.put('/rewards/config', rewardForm, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.data?.success) {
+        setSaveSuccess('Updated BP Coin referral rewards & exchange rate.');
+        setTimeout(() => setSaveSuccess(null), 3500);
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || 'Failed to update coin settings.');
+    } finally {
+      setRewardSaving(false);
+    }
+  };
 
   const fetchOverviewAnalytics = useCallback(async () => {
     const token = localStorage.getItem('buildplus_admin_token');
@@ -86,8 +129,9 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
   useEffect(() => {
     if (isAdminAuthenticated) {
       fetchOverviewAnalytics();
+      fetchRewardConfig();
     }
-  }, [isAdminAuthenticated, fetchOverviewAnalytics]);
+  }, [isAdminAuthenticated, fetchOverviewAnalytics, fetchRewardConfig]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -268,6 +312,7 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
               { id: 'analytics', label: 'Analytics & Excel', icon: BarChart3 },
               { id: 'depots', label: 'Depots', icon: Store },
               { id: 'mandi', label: 'Mandi Rates', icon: TrendingUp },
+              { id: 'rewards', label: 'Coins & Rewards', icon: Coins },
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = adminTab === tab.id;
@@ -332,6 +377,98 @@ export const AdminSecretView = ({ vendors = [], onRefreshVendors, onExitAdmin })
 
         {adminTab === 'analytics' ? (
           <SalesAnalyticsDashboard scope="admin" />
+        ) : adminTab === 'rewards' ? (
+          /* BP Coin Rewards & Exchange Rate Controller */
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5 max-w-3xl">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+              <BuildCoinIcon size={44} />
+              <div>
+                <h2 className="font-extrabold text-base sm:text-lg text-slate-950">
+                  BP Coin Referral &amp; Exchange Controller
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Control how many coins users earn per referral and how much each coin is worth in ₹.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveRewardConfig} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Coins per Buyer Referral
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={rewardForm.coinsPerBuyerReferral}
+                    onChange={(e) => setRewardForm({ ...rewardForm, coinsPerBuyerReferral: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F7] border border-slate-300 font-bold text-slate-950 focus:outline-none focus:border-orange-600"
+                  />
+                  <span className="text-[11px] text-slate-500 mt-1 block">
+                    Worth ₹{(rewardForm.coinsPerBuyerReferral / Math.max(0.1, rewardForm.coinsPerRupee)).toFixed(2)} per invite
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Coins per Supplier Referral
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={rewardForm.coinsPerSupplierReferral}
+                    onChange={(e) => setRewardForm({ ...rewardForm, coinsPerSupplierReferral: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F7] border border-slate-300 font-bold text-slate-950 focus:outline-none focus:border-orange-600"
+                  />
+                  <span className="text-[11px] text-slate-500 mt-1 block">
+                    Worth ₹{(rewardForm.coinsPerSupplierReferral / Math.max(0.1, rewardForm.coinsPerRupee)).toFixed(2)} per depot invite
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Exchange Rate: Coins = ₹1
+                  </label>
+                  <input
+                    type="number"
+                    min="0.1"
+                    step="0.5"
+                    value={rewardForm.coinsPerRupee}
+                    onChange={(e) => setRewardForm({ ...rewardForm, coinsPerRupee: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F7] border border-slate-300 font-bold text-slate-950 focus:outline-none focus:border-orange-600"
+                  />
+                  <span className="text-[11px] text-orange-600 font-semibold mt-1 block">
+                    1 BP Coin = ₹{(1 / Math.max(0.1, rewardForm.coinsPerRupee)).toFixed(2)}
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Minimum Coins to Exchange
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={rewardForm.minRedeemCoins}
+                    onChange={(e) => setRewardForm({ ...rewardForm, minRedeemCoins: Number(e.target.value) })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F7] border border-slate-300 font-bold text-slate-950 focus:outline-none focus:border-orange-600"
+                  />
+                  <span className="text-[11px] text-slate-500 mt-1 block">
+                    Min redemption = ₹{(rewardForm.minRedeemCoins / Math.max(0.1, rewardForm.coinsPerRupee)).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={rewardSaving}
+                className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-wider disabled:opacity-60"
+              >
+                {rewardSaving ? 'Saving...' : 'Save Coin Settings'}
+              </button>
+            </form>
+          </div>
         ) : adminTab === 'depots' ? (
           /* Full Depot Registry Tab */
           <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-4">

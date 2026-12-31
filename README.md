@@ -260,8 +260,8 @@ POST /api/auth/login
 Content-Type: application/json
 
 {
-  "email": "bhilai.steel@example.com",
-  "password": "password123"
+  "email": "<your-supplier-email>",
+  "password": "<your-strong-password>"
 }
 ```
 
@@ -336,17 +336,11 @@ Authorization: Bearer <TOKEN>
 
 ---
 
-## Pre-Configured Demo Accounts
+## Supplier Accounts & Local Seeding
 
-The database comes pre-seeded with operational suppliers across Chhattisgarh. You can log into any of these accounts in the **Supplier Hub** to test rate overwrites and catalog additions:
+No demo passwords are exposed or enabled in production. Register a new supplier account via the **Supplier Login** modal (or `/api/auth/register`).
 
-| Supplier Yard Name | Email | Password | Hub & State | Delivery Fleet |
-| :--- | :--- | :--- | :--- | :--- |
-| **Bhilai Ispat & TMT Steel Depot** | `bhilai.steel@example.com` | `password123` | Bhilai, CG (490026) | Yes |
-| **Mahanadi Building Materials & UltraTech Hub** | `mahanadi.materials@example.com` | `password123` | Bilaspur, CG (495004) | Yes |
-| **Raipur Mega Cement & Infrastructure Depot** | `raipur.infra@example.com` | `password123` | Raipur, CG (492001) | Yes |
-| **Korba Power Ash & Masonry Products** | `korba.ash@example.com` | `password123` | Korba, CG (495677) | Yes |
-| **Raigarh Steel & Regional Building Yard** | `raigarh.steel@example.com` | `password123` | Raigarh, CG (496001) | Yes |
+For local development only, set `ENABLE_SEED=true` and `SEED_DEFAULT_PASSWORD=<your-strong-local-password>` in `backend/.env` before starting the server. If `SEED_DEFAULT_PASSWORD` is omitted, each seeded yard receives a random CSPRNG password.
 
 ---
 

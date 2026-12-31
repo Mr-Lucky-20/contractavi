@@ -16,9 +16,9 @@ export const SupplierAuthModal = ({ isOpen, onClose, onSuccess }) => {
   const [waOtpSent, setWaOtpSent] = useState(null);
   const [waOtpInput, setWaOtpInput] = useState('');
 
-  // Login inputs
-  const [loginEmail, setLoginEmail] = useState('bhilai.steel@example.com');
-  const [loginPassword, setLoginPassword] = useState('password123');
+  // Login inputs (empty by default — no prefilled demo credentials)
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
 
   // Register inputs
   const [regData, setRegData] = useState({
@@ -139,8 +139,8 @@ export const SupplierAuthModal = ({ isOpen, onClose, onSuccess }) => {
           </button>
         </header>
 
-        {/* Tab switch */}
-        <div className="grid grid-cols-3 p-1 bg-slate-100 rounded-xl text-xs font-semibold gap-1">
+        {/* Tab switch (WhatsApp Login hidden until server-side OTP provider is configured) */}
+        <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-xs font-semibold gap-1">
           <button
             type="button"
             onClick={() => {
@@ -152,19 +152,6 @@ export const SupplierAuthModal = ({ isOpen, onClose, onSuccess }) => {
             }`}
           >
             {lang === 'hi' ? 'ईमेल लॉगिन' : 'Email Login'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('whatsapp');
-              setAuthError(null);
-            }}
-            className={`py-2 rounded-lg transition-all flex items-center justify-center gap-1 ${
-              mode === 'whatsapp' ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-emerald-700'
-            }`}
-          >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>WhatsApp</span>
           </button>
           <button
             type="button"
@@ -188,8 +175,8 @@ export const SupplierAuthModal = ({ isOpen, onClose, onSuccess }) => {
           </div>
         )}
 
-        {/* WhatsApp Login Form */}
-        {mode === 'whatsapp' && (
+        {/* WhatsApp Login Form (Temporarily hidden) */}
+        {false && mode === 'whatsapp' && (
           <div className="space-y-3.5 text-xs">
             <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 space-y-1">
               <div className="font-bold flex items-center gap-1.5">
@@ -275,15 +262,6 @@ export const SupplierAuthModal = ({ isOpen, onClose, onSuccess }) => {
         {/* Login Form */}
         {mode === 'login' && (
           <form onSubmit={handleLogin} className="space-y-3 text-xs">
-            {/* Demo Helper */}
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-600 text-xs">
-              <span className="font-semibold text-slate-800 block mb-1">
-                {lang === 'hi' ? 'डेमो डिपो क्रेडेंशियल्स:' : 'Demo Yard Credentials:'}
-              </span>
-              <div>Email: <strong className="text-slate-900">bhilai.steel@example.com</strong></div>
-              <div>Password: <strong className="text-slate-900">password123</strong></div>
-            </div>
-
             <div>
               <label className="block text-slate-700 font-semibold text-xs mb-1">
                 {lang === 'hi' ? 'रजिस्टर्ड ईमेल' : 'Registered Email'}

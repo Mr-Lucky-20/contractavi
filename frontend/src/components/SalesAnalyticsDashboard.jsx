@@ -131,6 +131,8 @@ function DonutChart({ segments, centerLabel, centerValue }) {
 
 export const SalesAnalyticsDashboard = ({ scope = 'supplier' }) => {
   const [dateRange, setDateRange] = useState('all');
+  const [customStart, setCustomStart] = useState('');
+  const [customEnd, setCustomEnd] = useState('');
   const [category, setCategory] = useState('all');
   const [supplierId, setSupplierId] = useState('all');
   const [analytics, setAnalytics] = useState(null);
@@ -153,6 +155,10 @@ export const SalesAnalyticsDashboard = ({ scope = 'supplier' }) => {
     try {
       const endpoint = scope === 'admin' ? '/analytics/admin' : '/analytics/supplier';
       const params = { dateRange, category };
+      if (dateRange === 'custom') {
+        if (customStart) params.startDate = new Date(customStart).toISOString();
+        if (customEnd) params.endDate = new Date(customEnd).toISOString();
+      }
       if (scope === 'admin' && supplierId !== 'all') {
         params.supplierId = supplierId;
       }
@@ -171,7 +177,7 @@ export const SalesAnalyticsDashboard = ({ scope = 'supplier' }) => {
     } finally {
       setLoading(false);
     }
-  }, [scope, dateRange, category, supplierId, getAuthHeaders]);
+  }, [scope, dateRange, customStart, customEnd, category, supplierId, getAuthHeaders]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -324,12 +330,34 @@ export const SalesAnalyticsDashboard = ({ scope = 'supplier' }) => {
           onChange={(e) => setDateRange(e.target.value)}
           className="px-3 py-1.5 bg-[#FAF9F7] border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:border-orange-600"
         >
+          <option value="1h">Last 1 Hour</option>
           <option value="today">Today</option>
           <option value="7d">Last 7 Days</option>
           <option value="30d">Last 30 Days</option>
           <option value="multi_month">Last 6 Months</option>
           <option value="all">All Time</option>
+          <option value="custom">Custom Range...</option>
         </select>
+
+        {dateRange === 'custom' && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <input
+              type="datetime-local"
+              value={customStart}
+              onChange={(e) => setCustomStart(e.target.value)}
+              className="px-2.5 py-1.5 bg-[#FAF9F7] border border-slate-300 text-slate-800 font-semibold focus:outline-none focus:border-orange-600"
+              aria-label="Custom start date and time"
+            />
+            <span className="text-slate-500 font-semibold">to</span>
+            <input
+              type="datetime-local"
+              value={customEnd}
+              onChange={(e) => setCustomEnd(e.target.value)}
+              className="px-2.5 py-1.5 bg-[#FAF9F7] border border-slate-300 text-slate-800 font-semibold focus:outline-none focus:border-orange-600"
+              aria-label="Custom end date and time"
+            />
+          </div>
+        )}
 
         <select
           value={category}

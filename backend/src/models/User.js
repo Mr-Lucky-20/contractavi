@@ -46,6 +46,46 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '490026',
     },
+    referralCode: {
+      type: String,
+      default: '',
+      index: true,
+    },
+    referredBy: {
+      type: String,
+      default: null,
+    },
+    referralCount: {
+      type: Number,
+      default: 0,
+    },
+    coinBalance: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    rewardWalletBalance: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    totalEarnedCoins: {
+      type: Number,
+      default: 0,
+    },
+    totalExchangedRupees: {
+      type: Number,
+      default: 0,
+    },
+    coinTransactions: [
+      {
+        type: { type: String, enum: ['earn', 'exchange'], required: true },
+        coins: { type: Number, required: true },
+        rupees: { type: Number, default: 0 },
+        note: { type: String, default: '' },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,

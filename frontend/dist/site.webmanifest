@@ -1,0 +1,16 @@
+{
+  "name": "BUILDPLUS — Your Local Construction Marketplace",
+  "short_name": "BUILDPLUS",
+  "description": "Procure Cement, TMT Steel, Sand, Aggregate, and Bricks directly from verified local depots in Chhattisgarh.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F7",
+  "theme_color": "#EA580C",
+  "icons": [
+    {
+      "src": "/buildplus-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -57,6 +57,53 @@ function computeTimestampVerification(lastUpdatedDate) {
   };
 }
 
+const SEARCH_SYNONYMS = {
+  cement: ['cement', 'cemnt', 'sement', 'ciment', 'simnt', 'cment', 'simet', 'cements', 'opc', 'ppc', 'psc', 'white'],
+  'steel/saria': ['steel', 'stel', 'saria', 'sariya', 'sarya', 'tmt', 'rebar', 'rod', 'iron', 'bar', 'fe550'],
+  sand: ['sand', 'snd', 'reti', 'ret', 'baalu', 'balu', 'msand', 'river'],
+  aggregate: ['aggregate', 'agregate', 'agg', 'gitti', 'giti', 'metal', 'gravel', 'stone', '20mm', '10mm'],
+  bricks: ['brick', 'bricks', 'brik', 'briks', 'eent', 'eint', 'it', 'block', 'aac', 'flyash', 'kiln'],
+};
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i += 1) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j += 1) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function fuzzyMatchesText(query, targetText) {
+  const q = String(query || '').toLowerCase().trim();
+  const text = String(targetText || '').toLowerCase();
+  if (!q) return true;
+  if (text.includes(q)) return true;
+
+  // Check synonym expansions (handles common misspellings & Hinglish terms)
+  for (const [canonical, aliases] of Object.entries(SEARCH_SYNONYMS)) {
+    const qMatchesAlias = aliases.some((al) => al === q || (q.length >= 3 && levenshtein(q, al) <= 2));
+    if (qMatchesAlias && (text.includes(canonical.split('/')[0]) || aliases.some((al) => text.includes(al)))) {
+      return true;
+    }
+  }
+
+  // Word-by-word Levenshtein tolerance (allows 1-2 typos per token)
+  const qTokens = q.split(/\s+/).filter(Boolean);
+  const tWords = text.split(/[^a-z0-9]+/).filter(Boolean);
+  return qTokens.every((qt) => {
+    const maxDist = qt.length <= 4 ? 1 : 2;
+    return tWords.some((tw) => tw.includes(qt) || levenshtein(qt, tw) <= maxDist);
+  });
+}
+
 export const getNearestVendors = async (req, res) => {
   try {
     let {
@@ -80,18 +127,8 @@ export const getNearestVendors = async (req, res) => {
       userLng = matchedCity.lng;
     }
 
-    let ownerQuery = {};
-    if (search && search.trim()) {
-      const searchRegex = new RegExp(search.trim(), 'i');
-      ownerQuery.$or = [
-        { storeName: searchRegex },
-        { physicalAddress: searchRegex },
-        { city: searchRegex },
-        { pincode: searchRegex },
-      ];
-    }
-
-    const owners = await Owner.find(ownerQuery).lean();
+    const rawSearch = search && search.trim() ? search.trim().slice(0, 80) : '';
+    const owners = await Owner.find({}, { password: 0, __v: 0 }).lean();
     const ownerIds = owners.map((o) => o._id);
     const inventoryItems = await Inventory.find({ ownerId: { $in: ownerIds } }).lean();
 
@@ -111,7 +148,23 @@ export const getNearestVendors = async (req, res) => {
       const [ownerLng, ownerLat] = coords;
       const distanceKm = calculateHaversineDistance(userLat, userLng, ownerLat, ownerLng);
 
-      let items = inventoryMap.get(owner._id.toString()) || [];
+      const fullInventory = inventoryMap.get(owner._id.toString()) || [];
+      let items = fullInventory;
+
+      if (rawSearch) {
+        const ownerText = `${owner.storeName || ''} ${owner.physicalAddress || ''} ${owner.city || ''} ${owner.pincode || ''}`;
+        const ownerMatched = fuzzyMatchesText(rawSearch, ownerText);
+        const matchingItems = fullInventory.filter((it) =>
+          fuzzyMatchesText(rawSearch, `${it.materialType || ''} ${it.brand || ''} ${it.spec || ''}`)
+        );
+        if (!ownerMatched && matchingItems.length === 0) {
+          continue;
+        }
+        // On search cards, show ONLY matching items (Shop Menu page uses fullInventory)
+        if (matchingItems.length > 0) {
+          items = matchingItems;
+        }
+      }
 
       if (material && material !== 'All') {
         items = items.filter(
@@ -143,6 +196,7 @@ export const getNearestVendors = async (req, res) => {
         reviewCount: owner.reviewCount || 12,
         distanceKm: Math.round(distanceKm * 10) / 10,
         inventory: items,
+        fullInventory,
         hasFlashDeal,
         lowestPrice: lowestPrice === Infinity ? null : lowestPrice,
         verification,

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import JSZip from 'jszip';
 
-import { requireAdmin, requireAuth } from '../src/middleware/authMiddleware.js';
+import { requireAdmin, requireAuth, getJwtSecret } from '../src/middleware/authMiddleware.js';
 import { aggregateAnalyticsFromOrders } from '../src/services/analyticsService.js';
 import {
   buildAnalyticsWorkbookBuffer,
@@ -11,7 +11,8 @@ import {
   escapeXml,
 } from '../src/services/excelExportService.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key_cg_2026';
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test_only_ephemeral_secret_value_123456';
+const JWT_SECRET = getJwtSecret();
 
 function createMockRes() {
   const res = {

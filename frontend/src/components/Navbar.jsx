@@ -306,13 +306,13 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile & Tablet tabs */}
+      {/* Mobile & Tablet Navigation Row (zero overlap with shrink-0) */}
       <div className="lg:hidden flex items-stretch border-t border-slate-200 bg-white overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveView(tab.id)}
-            className={`flex-1 min-w-[74px] py-2.5 px-2.5 text-[11px] font-bold uppercase tracking-wider text-center transition-colors whitespace-nowrap ${
+            className={`shrink-0 flex-1 py-2.5 px-3.5 text-[11px] font-bold uppercase tracking-wider text-center transition-colors whitespace-nowrap ${
               activeView === tab.id
                 ? 'text-orange-600 border-b-2 border-orange-600 bg-[#FDF3EF]'
                 : 'text-slate-600 hover:text-slate-900'
@@ -321,11 +321,15 @@ export default function Navbar({
             {tab.label}
           </button>
         ))}
-        <div className="sm:hidden flex items-stretch border-l border-slate-200 shrink-0 text-[11px] font-bold">
+      </div>
+
+      {/* Mobile Compact Utility Bar: Text Size (A- A A+) | QR | Language */}
+      <div className="sm:hidden flex items-center justify-between px-3 py-1.5 bg-[#FAF9F7] border-t border-slate-200 text-[11px] font-bold">
+        <div className="flex items-center border border-slate-300 bg-white rounded-sm overflow-hidden">
           <button
             type="button"
             onClick={decreaseText}
-            className={`px-2 py-2.5 ${fontScale === 13 ? 'bg-orange-600 text-white' : 'text-slate-700'}`}
+            className={`px-2.5 py-1 ${fontScale === 13 ? 'bg-orange-600 text-white' : 'text-slate-700'}`}
             aria-label="Decrease text size"
           >
             A-
@@ -333,7 +337,7 @@ export default function Navbar({
           <button
             type="button"
             onClick={resetText}
-            className={`px-1.5 py-2.5 border-x border-slate-100 ${fontScale === 16 ? 'bg-slate-900 text-white' : 'text-slate-700'}`}
+            className={`px-2.5 py-1 border-x border-slate-200 ${fontScale === 16 ? 'bg-slate-900 text-white' : 'text-slate-700'}`}
             aria-label="Default text size"
           >
             A
@@ -341,28 +345,33 @@ export default function Navbar({
           <button
             type="button"
             onClick={increaseText}
-            className={`px-2 py-2.5 ${fontScale === 19 ? 'bg-orange-600 text-white' : 'text-slate-700'}`}
+            className={`px-2.5 py-1 ${fontScale === 19 ? 'bg-orange-600 text-white' : 'text-slate-700'}`}
             aria-label="Increase text size"
           >
             A+
           </button>
         </div>
-        {onOpenWebsiteQr && (
+
+        <div className="flex items-center gap-2">
+          {onOpenWebsiteQr && (
+            <button
+              type="button"
+              onClick={onOpenWebsiteQr}
+              className="px-2.5 py-1 border border-slate-300 bg-white text-slate-800 rounded-sm inline-flex items-center gap-1"
+              title="Share Website QR"
+            >
+              <QrCode className="w-3.5 h-3.5 text-orange-600" />
+              <span>QR</span>
+            </button>
+          )}
           <button
             type="button"
-            onClick={onOpenWebsiteQr}
-            className="sm:hidden px-2.5 py-2.5 text-slate-700 border-l border-slate-200 shrink-0 flex items-center"
-            title="QR"
+            onClick={() => switchLang(lang === 'en' ? 'hi' : 'en')}
+            className="px-3 py-1 border border-orange-300 bg-[#FDF3EF] text-orange-700 rounded-sm font-bold"
           >
-            <QrCode className="w-4 h-4 text-orange-600" />
+            {lang === 'en' ? 'हिन्दी' : 'English'}
           </button>
-        )}
-        <button
-          onClick={() => switchLang(lang === 'en' ? 'hi' : 'en')}
-          className="sm:hidden px-2.5 py-2.5 text-xs font-bold text-orange-600 border-l border-slate-200 shrink-0"
-        >
-          {lang === 'en' ? 'हिन्दी' : 'EN'}
-        </button>
+        </div>
       </div>
     </header>
   );

@@ -9,7 +9,6 @@ import ProfileView from './components/ProfileView';
 import AdminSecretView from './components/AdminSecretView';
 import CartDrawer from './components/CartDrawer';
 import PrivacyPolicyModal from './components/PrivacyPolicyModal';
-import HindiVoiceGuide from './components/HindiVoiceGuide';
 import QrShareModal from './components/QrShareModal';
 import ShopMenuPage from './components/ShopMenuPage';
 import RfqModal from './components/RfqModal';
@@ -609,8 +608,6 @@ export function AppContent() {
         isOpen={isPrivacyOpen}
         onClose={() => setIsPrivacyOpen(false)}
       />
-
-      <HindiVoiceGuide activeView={activeView} />
 
       <QrShareModal
         isOpen={!!qrModal}

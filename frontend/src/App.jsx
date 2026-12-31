@@ -474,19 +474,20 @@ export function AppContent() {
               </a>
             </nav>
 
-            {/* Right: Social Icons (Facebook, Instagram, WhatsApp) */}
-            <div className="flex items-center gap-4 text-slate-900 shrink-0">
+            {/* Right: Bigger Branded Support Buttons (WhatsApp, Instagram, Facebook) */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
               <a
-                href="https://www.facebook.com/share/1CNXgVhmWy/"
+                href="https://wa.me/919926587416"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="BUILDPLUS Facebook"
-                title="Facebook"
-                className="hover:text-orange-600 transition-colors"
+                aria-label="BUILDPLUS WhatsApp"
+                title="WhatsApp: +91 99265 87416"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-transform active:scale-95"
               >
-                <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="currentColor" aria-hidden="true">
-                  <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
+                <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2a9.94 9.94 0 0 0-8.49 15.14L2 22l5.02-1.31A9.94 9.94 0 1 0 12.04 2zm5.79 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12a16.4 16.4 0 0 1-1.64-.61c-2.89-1.25-4.78-4.16-4.92-4.35-.14-.19-1.18-1.57-1.18-2.99s.75-2.12 1.01-2.41c.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.3-.12.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.93.29.14.48.22.55.34.07.12.07.7-.17 1.38z" />
                 </svg>
+                <span>WhatsApp</span>
               </a>
               <a
                 href="https://www.instagram.com/buildplus.in?utm_source=qr&evlk=N2cycGZoZmQzandj"
@@ -494,25 +495,27 @@ export function AppContent() {
                 rel="noopener noreferrer"
                 aria-label="BUILDPLUS Instagram"
                 title="Instagram (@buildplus.in)"
-                className="hover:text-orange-600 transition-colors"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs transition-transform active:scale-95"
               >
-                <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
                 </svg>
+                <span>Instagram</span>
               </a>
               <a
-                href="https://wa.me/919926587416"
+                href="https://www.facebook.com/share/1CNXgVhmWy/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="BUILDPLUS WhatsApp"
-                title="WhatsApp: +91 99265 87416"
-                className="hover:text-orange-600 transition-colors"
+                aria-label="BUILDPLUS Facebook"
+                title="Facebook"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#163A5F] hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition-transform active:scale-95"
               >
-                <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="currentColor" aria-hidden="true">
-                  <path d="M12.04 2a9.94 9.94 0 0 0-8.49 15.14L2 22l5.02-1.31A9.94 9.94 0 1 0 12.04 2zm5.79 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12a16.4 16.4 0 0 1-1.64-.61c-2.89-1.25-4.78-4.16-4.92-4.35-.14-.19-1.18-1.57-1.18-2.99s.75-2.12 1.01-2.41c.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.3-.12.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.93.29.14.48.22.55.34.07.12.07.7-.17 1.38z" />
+                <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="currentColor" aria-hidden="true">
+                  <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
                 </svg>
+                <span>Facebook</span>
               </a>
             </div>
           </div>

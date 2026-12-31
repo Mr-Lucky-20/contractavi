@@ -460,6 +460,112 @@ export const LandingPageView = ({
         </div>
       </section>
 
+      {/* 6. Support & Social Highlights (Matching Outstanding Highlights Editorial Style) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
+            {lang === 'hi' ? 'सहायता और सोशल कनेक्ट' : 'Support & social connect'}
+          </h2>
+          <a
+            href="https://wa.me/919926587416"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 border border-slate-300 hover:border-slate-900 text-slate-900 text-[11px] font-bold uppercase tracking-wider transition-colors"
+          >
+            <span>{lang === 'hi' ? 'संपर्क करें' : 'Contact Us'}</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* WhatsApp Box */}
+          <a
+            href="https://wa.me/919926587416"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#FDF3EF] p-6 sm:p-7 flex flex-col justify-between space-y-5 border border-orange-100 hover:bg-[#FCE8E0] transition-colors group"
+          >
+            <div className="space-y-4">
+              <div className="text-emerald-600">
+                <svg viewBox="0 0 24 24" className="w-7 h-7" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2a9.94 9.94 0 0 0-8.49 15.14L2 22l5.02-1.31A9.94 9.94 0 1 0 12.04 2zm5.79 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12a16.4 16.4 0 0 1-1.64-.61c-2.89-1.25-4.78-4.16-4.92-4.35-.14-.19-1.18-1.57-1.18-2.99s.75-2.12 1.01-2.41c.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.3-.12.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.93.29.14.48.22.55.34.07.12.07.7-.17 1.38z" />
+                </svg>
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-extrabold text-slate-950">WhatsApp Support</h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {lang === 'hi'
+                    ? 'सीमेंट, सरिया या ऑर्डर सहायता के लिए सीधे +91 99265 87416 पर हमसे WhatsApp करें।'
+                    : 'Message us directly on +91 99265 87416 for live steel & cement rates, bulk quotes, or order help.'}
+                </p>
+              </div>
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950 group-hover:text-orange-600">
+              <span>{lang === 'hi' ? 'चैट शुरू करें' : 'Chat Now'}</span>
+              <ChevronRight className="w-3.5 h-3.5 text-orange-600" />
+            </div>
+          </a>
+
+          {/* Instagram Box */}
+          <a
+            href="https://www.instagram.com/buildplus.in?utm_source=qr&evlk=N2cycGZoZmQzandj"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#FDF3EF] p-6 sm:p-7 flex flex-col justify-between space-y-5 border border-orange-100 hover:bg-[#FCE8E0] transition-colors group"
+          >
+            <div className="space-y-4">
+              <div className="text-orange-600">
+                <svg viewBox="0 0 24 24" className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-extrabold text-slate-950">Instagram</h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {lang === 'hi'
+                    ? 'ताज़ा मंडी भाव, नए डिपो अपडेट्स और निर्माण टिप्स के लिए @buildplus.in को फॉलो करें।'
+                    : 'Follow @buildplus.in for daily market rate reels, new depot launches, and construction supply tips.'}
+                </p>
+              </div>
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950 group-hover:text-orange-600">
+              <span>{lang === 'hi' ? 'फॉलो करें' : 'Follow Us'}</span>
+              <ChevronRight className="w-3.5 h-3.5 text-orange-600" />
+            </div>
+          </a>
+
+          {/* Facebook Box */}
+          <a
+            href="https://www.facebook.com/share/1CNXgVhmWy/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#FDF3EF] p-6 sm:p-7 flex flex-col justify-between space-y-5 border border-orange-100 hover:bg-[#FCE8E0] transition-colors group"
+          >
+            <div className="space-y-4">
+              <div className="text-[#163A5F]">
+                <svg viewBox="0 0 24 24" className="w-7 h-7" fill="currentColor" aria-hidden="true">
+                  <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
+                </svg>
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-extrabold text-slate-950">Facebook</h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {lang === 'hi'
+                    ? 'भिलाई, रायपुर और छत्तीसगढ़ के ठेकेदारों व सप्लायर समुदाय से हमारे Facebook पेज पर जुड़ें।'
+                    : 'Join our official Facebook page for local supplier announcements, flash deals, and buyer updates.'}
+                </p>
+              </div>
+            </div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950 group-hover:text-orange-600">
+              <span>{lang === 'hi' ? 'पेज देखें' : 'Visit Page'}</span>
+              <ChevronRight className="w-3.5 h-3.5 text-orange-600" />
+            </div>
+          </a>
+        </div>
+      </section>
+
     </div>
   );
 };
